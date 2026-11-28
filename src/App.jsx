@@ -207,7 +207,7 @@ export default function App() {
   const [darkMode, setDarkMode] = useState(true);
   const [activeTab, setActiveTab] = useState('tutor');
   const [toastMsg, setToastMsg] = useState('');
-
+  const [previewImage, setPreviewImage] = useState(null);
   const showToast = (msg) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3500);
@@ -1122,7 +1122,35 @@ export default function App() {
           {toastMsg}
         </div>
       )}
-
+      {previewImage && (
+        <div
+          onClick={() => setPreviewImage(null)}
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4"
+        >
+          <div className="w-full max-w-2xl flex justify-end gap-2 mb-3">
+            <a
+              href={previewImage}
+              download="edunexus-image.jpg"
+              onClick={(e) => e.stopPropagation()}
+              className="bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-full"
+            >
+              ডাউনলোড
+            </a>
+            <button
+              onClick={() => setPreviewImage(null)}
+              className="bg-rose-600 text-white p-1.5 rounded-full"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <img
+            src={previewImage}
+            alt="Full View"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[82vh] max-w-full rounded-2xl object-contain bg-white shadow-2xl"
+          />
+        </div>
+      )}
       {/* প্রিমিয়াম গ্লাসমরফিজম হেডার */}
       <header className="sticky top-0 z-30 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white px-3 py-2.5 shadow-xl">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-1.5">
@@ -1195,7 +1223,7 @@ export default function App() {
                     msg.sender === 'user' ? 'bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-br-sm shadow-md' : darkMode ? 'bg-[#1a2236] text-slate-100 rounded-bl-sm border border-slate-700/60' : 'bg-slate-100 text-slate-800 rounded-bl-sm'
                   }`}>
                     {(msg.images?.length > 0 ? msg.images : msg.image ? [msg.image] : []).map((src, i) => (
-                      <img key={i} src={src} alt="Uploaded" className="max-h-48 rounded-xl mb-2 border border-white/20 bg-white" />
+                      <img key={i} src={src} alt="Uploaded" onClick={() => setPreviewImage(src)} className="max-h-48 rounded-xl mb-2 border border-white/20 bg-white cursor-zoom-in" />
                     ))}
                     {msg.text}
                     {msg.sender === 'ai' && (
@@ -1330,7 +1358,7 @@ export default function App() {
                         </div>
                         <div className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-sm ${isMe ? 'bg-emerald-600 text-white rounded-br-sm' : darkMode ? 'bg-[#1a2236] text-slate-100 rounded-bl-sm' : 'bg-slate-100 text-slate-800'}`}>
                           {m.replyTo && <div className="text-[11px] bg-black/20 border-l-2 border-amber-400 px-2 py-1 rounded mb-1.5 truncate"><strong>{m.replyTo.name}:</strong> {m.replyTo.text}</div>}
-                          {(m.images?.length > 0 ? m.images : m.image ? [m.image] : []).map((src, i) => <img key={i} src={src} alt="Shared" className="max-h-52 rounded-xl mb-1.5 bg-white" />)}
+                                                {(m.images?.length > 0 ? m.images : m.imageUrl ? [m.imageUrl] : []).map((src, i) => <img key={i} src={src} alt="Shared" onClick={(e) => { e.stopPropagation(); setPreviewImage(src); }} className="max-h-52 rounded-xl mb-1.5 bg-white cursor-zoom-in" />)}
                           {m.text && <p className="whitespace-pre-wrap">{m.text}</p>}
                         </div>
                         <div className="flex items-center gap-2 mt-0.5 px-1">
