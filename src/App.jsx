@@ -212,7 +212,47 @@ export default function App() {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3500);
   };
+  const handleExportPrintPdf = (title, content) => {
+    const printWin = window.open('', '_blank');
+    if (!printWin) {
+      showToast("পপ-আপ ব্লক করা আছে, ব্রাউজার থেকে Allow দিন।");
+      return;
+    }
+    const formattedHtml = content
+      .replace(/\n/g, '<br/>')
+      .replace(/▸\s*([^<]+)/g, '<div class="sec-head">$1</div>');
 
+    printWin.document.write(`
+      <!DOCTYPE html>
+      <html lang="bn">
+      <head>
+        <meta charset="UTF-8" />
+        <title>${title || 'EduNexus AI Study Note'}</title>
+        <style>
+          @page { size: A4; margin: 10mm; }
+          body { font-family: 'Noto Sans Bengali', sans-serif; color: #1e293b; line-height: 1.45; font-size: 13px; margin: 0; }
+          .header { background: linear-gradient(90deg, #4f46e5, #7c3aed); color: #fff; padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+          .header h1 { font-size: 16px; margin: 0; }
+          .header span { font-size: 11px; opacity: 0.9; }
+          .sec-head { background: #eef2ff; color: #3730a3; font-weight: bold; padding: 4px 8px; border-left: 3px solid #4f46e5; margin: 8px 0 4px; border-radius: 4px; }
+          .content { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; background: #ffffff; }
+          .footer { margin-top: 8px; text-align: right; font-size: 10px; color: #64748b; }
+          @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>${title || 'স্টাডি নোট'}</h1>
+          <span>EduNexus AI • Smart Study Sheet</span>
+        </div>
+        <div class="content">${formattedHtml}</div>
+        <div class="footer">তারিখ: ${new Date().toLocaleDateString('bn-BD')}</div>
+        <script>window.onload = () => { window.print(); };</script>
+      </body>
+      </html>
+    `);
+    printWin.document.close();
+  };
   const [user, setUser] = useState(null);
   const [userProfile, setUserProfile] = useState(null);
   const [allUsers, setAllUsers] = useState([]);
@@ -1644,6 +1684,7 @@ export default function App() {
                     <button onClick={() => handleSpeakText(generatedNote)} className="inline-flex items-center gap-1 text-indigo-400 font-bold"><Headphones className="w-3.5 h-3.5" /> শুনুন</button>
                     <button onClick={() => handleSaveAnswer(noteTopic || noteType, generatedNote)} className="inline-flex items-center gap-1 text-amber-400 font-bold"><Bookmark className="w-3.5 h-3.5" /> Save</button>
                     <button onClick={() => { navigator.clipboard.writeText(generatedNote); showToast("কপি হয়েছে!"); }} className="inline-flex items-center gap-1 text-emerald-400 font-bold"><Copy className="w-3.5 h-3.5" /> কপি</button>
+                                        <button onClick={() => handleExportPrintPdf(noteTopic || 'স্টাডি নোট', generatedNote)} className="inline-flex items-center gap-1 text-rose-400 font-bold"><FileText className="w-3.5 h-3.5" /> PDF / প্রিন্ট</button>
                   </div>
                 </div>
               )}
