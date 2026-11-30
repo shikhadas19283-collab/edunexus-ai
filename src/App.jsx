@@ -1431,6 +1431,8 @@ export default function App() {
                   })}
                   <div ref={commEndRef} />
                 </div>
+              )}
+
 
                 <div className="mt-2 flex items-center justify-between px-1">
                   <button
