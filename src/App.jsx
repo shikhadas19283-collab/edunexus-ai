@@ -1397,8 +1397,7 @@ export default function App() {
                   </div>
                 )}
 
-                ```react
-                <div className={`rounded-2xl border p-3 overflow-y-auto space-y-3 min-h-[43vh] max-h-[46vh] ${cardBg}`}>
+                                <div className={`rounded-2xl border p-3 overflow-y-auto space-y-3 min-h-[43vh] max-h-[46vh] ${cardBg}`}>
                   {groupMsgs.length === 0 ? <p className="text-center text-xs text-slate-400 py-14">Peer-to-Peer Help বা Anonymous Doubt পোস্ট করুন।</p> : groupMsgs.map((m) => {
                     const isMe = user && m.uid === user.uid;
                     return (
@@ -1431,15 +1430,17 @@ export default function App() {
                       </div>
                     );
                   })}
-                                  </div>
+                  <div ref={commEndRef} />
+                </div>
                 <div className="mt-2 flex items-center justify-between px-1">
                   <button
                     type="button"
                     onClick={() => setIsAnonymousMsg(!isAnonymousMsg)}
+                    className={`text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 ${isAnonymousMsg ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800/40 text-slate-400'}`}
+                  >
                     {isAnonymousMsg ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                     {isAnonymousMsg ? 'Anonymous Doubt চালু (নাম গোপন)' : 'Anonymous Doubt মোড'}
                   </button>
-                  {replyToMsg && (
                     <button onClick={() => setReplyToMsg(null)} className="text-[11px] text-rose-400 flex items-center gap-1">
                       রিপ্লাই বাতিল <X className="w-3 h-3" />
                     </button>
