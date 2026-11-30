@@ -1441,6 +1441,7 @@ export default function App() {
                     {isAnonymousMsg ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                     {isAnonymousMsg ? 'Anonymous Doubt চালু (নাম গোপন)' : 'Anonymous Doubt মোড'}
                   </button>
+                    {replyToMsg && (
                     <button onClick={() => setReplyToMsg(null)} className="text-[11px] text-rose-400 flex items-center gap-1">
                       রিপ্লাই বাতিল <X className="w-3 h-3" />
                     </button>
