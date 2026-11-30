@@ -1407,27 +1407,26 @@ export default function App() {
                           <span className="text-[11px] font-semibold text-indigo-400">{m.userName}</span>
                           {m.senderRole === 'host' && <span className="text-[9px] bg-amber-400 text-black px-1.5 rounded font-bold">HOST</span>}
                           {m.senderRole === 'teacher' && <span className="text-[9px] bg-emerald-400 text-black px-1.5 rounded font-bold">TEACHER</span>}
-                          <button onClick={() => setReplyToMsg(m)} className="text-slate-400 hover:text-indigo-400 ml-1"><Reply className="w-3 h-3" /></button>
-                          {isTeacherOrHost && (<><button onClick={() => handleTogglePinMsg(m)} className="text-amber-400"><Pin className="w-3 h-3" /></button><button onClick={() => deleteDoc(doc(db, 'group_messages', m.id))} className="text-rose-400"><Trash2 className="w-3 h-3" /></button></>)}
-                                              {(currentRole === 'host' || m.uid === user?.uid || (currentRole === 'teacher' && (m.senderRole || 'student') === 'student')) && (
+                                              <button onClick={() => setReplyToMsg(m)} className="text-slate-400 hover:text-indigo-400 ml-1"><Reply className="w-3 h-3" /></button>
+                    {isTeacherOrHost && (<><button onClick={() => handleTogglePinMsg(m)} className="text-amber-400"><Pin className="w-3 h-3" /></button></>)}
+                    {(currentRole === 'host' || m.uid === user?.uid || (currentRole === 'teacher' && (m.senderRole || 'student') === 'student')) && (
                       <button onClick={(e) => { e.stopPropagation(); handleUniversalDelete('group_messages', m); }} className="text-rose-400 hover:text-rose-300 ml-1" title="মুছুন">
                         <Trash2 className="w-3 h-3" />
                       </button>
                     )}
-                        </div>
-                        <div className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-sm ${isMe ? 'bg-emerald-600 text-white rounded-br-sm' : darkMode ? 'bg-[#1a2236] text-slate-100 rounded-bl-sm' : 'bg-slate-100 text-slate-800'}`}>
-                          {m.replyTo && <div className="text-[11px] bg-black/20 border-l-2 border-amber-400 px-2 py-1 rounded mb-1.5 truncate"><strong>{m.replyTo.name}:</strong> {m.replyTo.text}</div>}
-                                                {(m.images?.length > 0 ? m.images : m.imageUrl ? [m.imageUrl] : []).map((src, i) => <img key={i} src={src} alt="Shared" onClick={(e) => { e.stopPropagation(); setPreviewImage(src); }} className="max-h-52 rounded-xl mb-1.5 bg-white cursor-zoom-in" />)}
-                                            <button onClick={(e) => { e.stopPropagation(); setSeenListModal({ title: 'মেসেজ সিন করেছেন', list: m.seenBy || [] }); }} className="text-[10px] text-slate-400 hover:text-indigo-400 underline decoration-dotted flex items-center gap-0.5">
+                  </div>
+                  <div className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-sm ${isMe ? 'bg-emerald-600 text-white rounded-br-sm' : `${cardBg} border rounded-bl-sm`}`}>
+                    {m.replyTo && <div className="text-[11px] bg-black/20 border-l-2 border-amber-400 px-2 py-1 rounded mb-1.5 text-slate-300">↩️ <b>{m.replyTo.name}:</b> {m.replyTo.text}</div>}
+                    {(m.images?.length > 0 ? m.images : m.imageUrl ? [m.imageUrl] : []).map((src, i) => <img key={i} src={src} onClick={() => setPreviewImage(src)} alt="" className="max-h-44 rounded-xl mb-1.5 cursor-pointer" />)}
+                    {m.text && <p className="whitespace-pre-wrap">{m.text}</p>}
+                  </div>
+                  <div className="flex items-center gap-2 mt-0.5 px-1">
+                    <span className="text-[10px] text-slate-400">{m.timeStr}</span>
+                    <button onClick={() => handleLikeMsg(m)} className="text-[11px] text-slate-400 hover:text-amber-400">🤝 Help {m.likes?.length || 0}</button>
+                    <button onClick={(e) => { e.stopPropagation(); setSeenListModal({ title: 'মেসেজ সিন করেছেন', list: m.seenBy || [] }); }} className="text-[10px] text-slate-400 hover:text-indigo-400 underline decoration-dotted flex items-center gap-0.5">
                       <Eye className="w-3 h-3" /> {(m.seenBy || []).length}
                     </button>
-                          <span className="text-[10px] text-slate-400">{m.timeStr}</span>
-                          <button onClick={() => handleLikeMsg(m)} className="text-[11px] text-slate-400 hover:text-amber-400">🤝 Help {(m.likes || []).length}</button>
-                          <span className="text-[10px] text-slate-400 flex items-center gap-0.5" title={(m.seenBy || []).join(', ')}>
-                            <Eye className="w-3 h-3" /> {(m.seenBy || []).length}
-                          </span>
-                        </div>
-                      </div>
+                  </div>
                     );
                   })}
                   <div ref={commEndRef} />
