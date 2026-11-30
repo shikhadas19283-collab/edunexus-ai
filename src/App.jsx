@@ -208,6 +208,28 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('tutor');
   const [toastMsg, setToastMsg] = useState('');
   const [previewImage, setPreviewImage] = useState(null);
+    const [seenListModal, setSeenListModal] = useState(null);
+
+  const handleUniversalDelete = async (collectionName, item) => {
+    if (!user) return;
+    const isChat = collectionName === 'group_messages';
+      const targetRole = item.senderRole || 'student';
+
+    const canDelete = isChat
+      ? (currentRole === 'host' || item.uid === user.uid || (currentRole === 'teacher' && targetRole === 'student'))
+      : (currentRole === 'host' || currentRole === 'teacher');
+
+    if (!canDelete) {
+      showToast("❌ এটি মুছে ফেলার অনুমতি নেই।");
+      return;
+    }
+    try {
+            await deleteDoc(doc(db, collectionName, item.id));
+      showToast("🗑️ সফলভাবে মুছে ফেলা হয়েছে!");
+    } catch {
+      showToast("মুছতে সমস্যা হয়েছে, আবার চেষ্টা করুন।");
+    }
+  };
   const showToast = (msg) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3500);
@@ -1151,6 +1173,38 @@ export default function App() {
           />
         </div>
       )}
+            {seenListModal && (
+        <div
+          onClick={() => setSeenListModal(null)}
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-xs rounded-2xl border p-4 shadow-2xl space-y-3 ${cardBg}`}
+          >
+            <div className="flex items-center justify-between border-b border-slate-700/40 pb-2">
+              <h3 className="text-sm font-bold text-indigo-400">
+                👁️ {seenListModal.title} ({seenListModal.list.length} জন)
+              </h3>
+              <button onClick={() => setSeenListModal(null)} className="text-slate-400 hover:text-rose-400">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {seenListModal.list.length === 0 ? (
+              <p className="text-xs text-slate-400 text-center py-3">এখনো কেউ সিন করেনি।</p>
+            ) : (
+              <div className="max-h-56 overflow-y-auto space-y-1.5">
+                {seenListModal.list.map((person, idx) => (
+                  <div key={idx} className="flex items-center gap-2 text-xs px-2.5 py-1.5 rounded-xl bg-slate-800/40">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span className="font-medium">{person}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       {/* প্রিমিয়াম গ্লাসমরফিজম হেডার */}
       <header className="sticky top-0 z-30 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white px-3 py-2.5 shadow-xl">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-1.5">
@@ -1355,13 +1409,18 @@ export default function App() {
                           {m.senderRole === 'teacher' && <span className="text-[9px] bg-emerald-400 text-black px-1.5 rounded font-bold">TEACHER</span>}
                           <button onClick={() => setReplyToMsg(m)} className="text-slate-400 hover:text-indigo-400 ml-1"><Reply className="w-3 h-3" /></button>
                           {isTeacherOrHost && (<><button onClick={() => handleTogglePinMsg(m)} className="text-amber-400"><Pin className="w-3 h-3" /></button><button onClick={() => deleteDoc(doc(db, 'group_messages', m.id))} className="text-rose-400"><Trash2 className="w-3 h-3" /></button></>)}
+                                              {(currentRole === 'host' || m.uid === user?.uid || (currentRole === 'teacher' && (m.senderRole || 'student') === 'student')) && (
+                      <button onClick={(e) => { e.stopPropagation(); handleUniversalDelete('group_messages', m); }} className="text-rose-400 hover:text-rose-300 ml-1" title="মুছুন">
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
                         </div>
                         <div className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-sm ${isMe ? 'bg-emerald-600 text-white rounded-br-sm' : darkMode ? 'bg-[#1a2236] text-slate-100 rounded-bl-sm' : 'bg-slate-100 text-slate-800'}`}>
                           {m.replyTo && <div className="text-[11px] bg-black/20 border-l-2 border-amber-400 px-2 py-1 rounded mb-1.5 truncate"><strong>{m.replyTo.name}:</strong> {m.replyTo.text}</div>}
                                                 {(m.images?.length > 0 ? m.images : m.imageUrl ? [m.imageUrl] : []).map((src, i) => <img key={i} src={src} alt="Shared" onClick={(e) => { e.stopPropagation(); setPreviewImage(src); }} className="max-h-52 rounded-xl mb-1.5 bg-white cursor-zoom-in" />)}
-                          {m.text && <p className="whitespace-pre-wrap">{m.text}</p>}
-                        </div>
-                        <div className="flex items-center gap-2 mt-0.5 px-1">
+                                            <button onClick={(e) => { e.stopPropagation(); setSeenListModal({ title: 'মেসেজ সিন করেছেন', list: m.seenBy || [] }); }} className="text-[10px] text-slate-400 hover:text-indigo-400 underline decoration-dotted flex items-center gap-0.5">
+                      <Eye className="w-3 h-3" /> {(m.seenBy || []).length}
+                    </button>
                           <span className="text-[10px] text-slate-400">{m.timeStr}</span>
                           <button onClick={() => handleLikeMsg(m)} className="text-[11px] text-slate-400 hover:text-amber-400">🤝 Help {(m.likes || []).length}</button>
                           <span className="text-[10px] text-slate-400 flex items-center gap-0.5" title={(m.seenBy || []).join(', ')}>
@@ -1427,6 +1486,7 @@ export default function App() {
                       <button onClick={() => handleVotePoll(p, 1)} className="p-2.5 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex justify-between font-bold"><span>{p.opt1}</span><span>{(p.votes1 || []).length} ভোট</span></button>
                       <button onClick={() => handleVotePoll(p, 2)} className="p-2.5 rounded-xl bg-emerald-600/20 border border-emerald-500/40 flex justify-between font-bold"><span>{p.opt2}</span><span>{(p.votes2 || []).length} ভোট</span></button>
                     </div>
+                    <div className="flex justify-end pt-1"><button onClick={() => setSeenListModal({ title: 'পোল সিন / ভোট দিয়েছেন', list: p.seenBy || Object.keys(p.voters || {}) })} className="text-[10px] text-slate-400 underline decoration-dotted hover:text-indigo-400">👁️ Seen: {(p.seenBy || Object.keys(p.voters || {})).length} জন</button></div>
                   </div>
                 ))}
 
@@ -1436,7 +1496,7 @@ export default function App() {
                     <p className="text-xs whitespace-pre-wrap">{n.body}</p>
                     <div className="flex justify-between items-center text-[10px] text-slate-400 pt-1">
                       <span>প্রকাশক: {n.authorName} • {n.dateStr}</span>
-                      <span>👁️ Seen: {(n.seenBy || []).length} জন</span>
+                      <button onClick={() => setSeenListModal({ title: 'নোটিশ সিন করেছেন', list: n.seenBy || [] })} className="underline decoration-dotted hover:text-indigo-400">👁️ Seen: {(n.seenBy || []).length} জন</button>
                     </div>
                   </div>
                 ))}
@@ -1463,6 +1523,8 @@ export default function App() {
                   <div key={rt.id} className={`p-3.5 rounded-2xl border flex items-center justify-between gap-2 ${cardBg}`}>
                     <div><span className="text-[11px] font-bold bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full">{rt.day} • {rt.time}</span><h4 className="font-bold text-sm mt-1">{rt.subject}</h4></div>
                     {rt.liveLink && <a href={rt.liveLink} target="_blank" rel="noreferrer" className="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Join Live</a>}
+                      {isTeacherOrHost && <button onClick={() => handleUniversalDelete('routines', rt)} className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}
+
                   </div>
                 ))}
               </div>
@@ -1480,6 +1542,7 @@ export default function App() {
                 )}
                 {resources.map(res => (
                   <div key={res.id} className={`p-3.5 rounded-2xl border flex items-center justify-between ${cardBg}`}>
+                      {isTeacherOrHost && <button onClick={() => handleUniversalDelete('resources', res)} className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}
                     <h4 className="font-bold text-sm">{res.title}</h4>
                     <a href={res.url} target="_blank" rel="noreferrer" className="bg-sky-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">খুলুন</a>
                   </div>
@@ -1502,6 +1565,8 @@ export default function App() {
                     <div key={hw.id} className={`p-4 rounded-2xl border space-y-2 ${cardBg}`}>
                       <h4 className="font-bold text-sm">{hw.title}</h4>
                       <button onClick={() => handleToggleHomeworkDone(hw)} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${isDone ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-200'}`}>{isDone ? '✅ সম্পন্ন' : 'জমা দিন'}</button>
+                        {isTeacherOrHost && <button onClick={() => handleUniversalDelete('homeworks', hw)} className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}
+
                     </div>
                   );
                 })}
@@ -1546,6 +1611,8 @@ export default function App() {
                 {classExams.map(ex => (
                   <div key={ex.id} className={`p-4 rounded-2xl border ${cardBg}`}>
                     <h4 className="font-bold text-sm text-indigo-300">{ex.title}</h4>
+                      {isTeacherOrHost && <button onClick={() => handleUniversalDelete('class_exams', ex)} className="text-rose-400 hover:text-rose-300 float-right"><Trash2 className="w-3.5 h-3.5" /></button>}
+
                     <p className="text-xs whitespace-pre-wrap mt-1">{ex.resultsText}</p>
                   </div>
                 ))}
@@ -1565,6 +1632,7 @@ export default function App() {
                   <div key={rc.id} className={`p-4 rounded-2xl border flex justify-between items-center ${cardBg}`}>
                     <h4 className="font-bold text-sm">{rc.title}</h4>
                     <a href={rc.videoUrl} target="_blank" rel="noreferrer" className="bg-violet-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">ভিডিও দেখুন</a>
+                      {isTeacherOrHost && <button onClick={() => handleUniversalDelete('recorded_classes', rc)} className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}
                   </div>
                 ))}
               </div>
