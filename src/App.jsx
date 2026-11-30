@@ -1397,6 +1397,7 @@ export default function App() {
                   </div>
                 )}
 
+                ```react
                 <div className={`rounded-2xl border p-3 overflow-y-auto space-y-3 min-h-[43vh] max-h-[46vh] ${cardBg}`}>
                   {groupMsgs.length === 0 ? <p className="text-center text-xs text-slate-400 py-14">Peer-to-Peer Help বা Anonymous Doubt পোস্ট করুন।</p> : groupMsgs.map((m) => {
                     const isMe = user && m.uid === user.uid;
@@ -1407,32 +1408,32 @@ export default function App() {
                           <span className="text-[11px] font-semibold text-indigo-400">{m.userName}</span>
                           {m.senderRole === 'host' && <span className="text-[9px] bg-amber-400 text-black px-1.5 rounded font-bold">HOST</span>}
                           {m.senderRole === 'teacher' && <span className="text-[9px] bg-emerald-400 text-black px-1.5 rounded font-bold">TEACHER</span>}
-                                              <button onClick={() => setReplyToMsg(m)} className="text-slate-400 hover:text-indigo-400 ml-1"><Reply className="w-3 h-3" /></button>
-                    {isTeacherOrHost && (<><button onClick={() => handleTogglePinMsg(m)} className="text-amber-400"><Pin className="w-3 h-3" /></button></>)}
-                    {(currentRole === 'host' || m.uid === user?.uid || (currentRole === 'teacher' && (m.senderRole || 'student') === 'student')) && (
-                      <button onClick={(e) => { e.stopPropagation(); handleUniversalDelete('group_messages', m); }} className="text-rose-400 hover:text-rose-300 ml-1" title="মুছুন">
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    )}
-                  </div>
-                  <div className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-sm ${isMe ? 'bg-emerald-600 text-white rounded-br-sm' : `${cardBg} border rounded-bl-sm`}`}>
-                    {m.replyTo && <div className="text-[11px] bg-black/20 border-l-2 border-amber-400 px-2 py-1 rounded mb-1.5 text-slate-300">↩️ <b>{m.replyTo.name}:</b> {m.replyTo.text}</div>}
-                    {(m.images?.length > 0 ? m.images : m.imageUrl ? [m.imageUrl] : []).map((src, i) => <img key={i} src={src} onClick={() => setPreviewImage(src)} alt="" className="max-h-44 rounded-xl mb-1.5 cursor-pointer" />)}
-                    {m.text && <p className="whitespace-pre-wrap">{m.text}</p>}
-                  </div>
-                  <div className="flex items-center gap-2 mt-0.5 px-1">
-                    <span className="text-[10px] text-slate-400">{m.timeStr}</span>
-                    <button onClick={() => handleLikeMsg(m)} className="text-[11px] text-slate-400 hover:text-amber-400">🤝 Help {m.likes?.length || 0}</button>
-                    <button onClick={(e) => { e.stopPropagation(); setSeenListModal({ title: 'মেসেজ সিন করেছেন', list: m.seenBy || [] }); }} className="text-[10px] text-slate-400 hover:text-indigo-400 underline decoration-dotted flex items-center gap-0.5">
-                      <Eye className="w-3 h-3" /> {(m.seenBy || []).length}
-                    </button>
-                  </div>
+                          <button onClick={() => setReplyToMsg(m)} className="text-slate-400 hover:text-indigo-400 ml-1"><Reply className="w-3 h-3" /></button>
+                          {isTeacherOrHost && (<><button onClick={() => handleTogglePinMsg(m)} className="text-amber-400"><Pin className="w-3 h-3" /></button></>)}
+                          {(currentRole === 'host' || m.uid === user?.uid || (currentRole === 'teacher' && (m.senderRole || 'student') === 'student')) && (
+                            <button onClick={(e) => { e.stopPropagation(); handleUniversalDelete('group_messages', m); }} className="text-rose-400 hover:text-rose-300 ml-1" title="মুছুন">
+                              <Trash2 className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
+                        <div className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-sm ${isMe ? 'bg-emerald-600 text-white rounded-br-sm' : `${cardBg} border rounded-bl-sm`}`}>
+                          {m.replyTo && <div className="text-[11px] bg-black/20 border-l-2 border-amber-400 px-2 py-1 rounded mb-1.5 text-slate-300">↩️ <b>{m.replyTo.name}:</b> {m.replyTo.text}</div>}
+                          {(m.images?.length > 0 ? m.images : m.imageUrl ? [m.imageUrl] : []).map((src, i) => <img key={i} src={src} onClick={() => setPreviewImage(src)} alt="" className="max-h-44 rounded-xl mb-1.5 cursor-pointer" />)}
+                          {m.text && <p className="whitespace-pre-wrap">{m.text}</p>}
+                        </div>
+                        <div className="flex items-center gap-2 mt-0.5 px-1">
+                          <span className="text-[10px] text-slate-400">{m.timeStr}</span>
+                          <button onClick={() => handleLikeMsg(m)} className="text-[11px] text-slate-400 hover:text-amber-400">🤝 Help {m.likes?.length || 0}</button>
+                          <button onClick={(e) => { e.stopPropagation(); setSeenListModal({ title: 'মেসেজ সিন করেছেন', list: m.seenBy || [] }); }} className="text-[10px] text-slate-400 hover:text-indigo-400 underline decoration-dotted flex items-center gap-0.5">
+                            <Eye className="w-3 h-3" /> {(m.seenBy || []).length}
+                          </button>
+                        </div>
+                      </div>
                     );
                   })}
                   <div ref={commEndRef} />
                 </div>
-                <div className="mt-2 flex items-center justify-between px-1">
-                  <button
+```
                     type="button"
                     onClick={() => setIsAnonymousMsg(!isAnonymousMsg)}
                     className={`text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 ${isAnonymousMsg ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800/40 text-slate-400'}`}
