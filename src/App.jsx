@@ -1129,9 +1129,9 @@ export default function App() {
   const pinnedMessages = groupMsgs.filter(m => m.pinned);
   const formatTime = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 
-  const bgMain = darkMode ? 'bg-[#070b14] text-slate-100' : 'bg-slate-50 text-slate-900';
-  const cardBg = darkMode ? 'bg-[#111827]/90 border-slate-800/80 backdrop-blur-md shadow-xl' : 'bg-white border-slate-200 shadow-sm';
-  const inputBg = darkMode ? 'bg-[#1a2236] border-slate-700/80 text-white placeholder-slate-400' : 'bg-slate-100 border-slate-300 text-slate-900';
+    const bgMain = darkMode ? 'bg-[#0B0F19] text-slate-100' : 'bg-[#F8FAFC] text-slate-900';
+  const cardBg = darkMode ? 'bg-[#111827] border-slate-800/90 shadow-lg' : 'bg-white border-slate-200/90 shadow-sm';
+  const inputBg = darkMode ? 'bg-[#182032] border-slate-700/80 text-white placeholder-slate-400' : 'bg-slate-50 border-slate-300 text-slate-900';
 
   const roleBadge = () => {
     if (currentRole === 'host') return <span className="bg-amber-400 text-slate-950 text-[9px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-0.5"><Shield className="w-2.5 h-2.5" /> HOST</span>;
