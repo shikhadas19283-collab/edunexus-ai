@@ -26,7 +26,7 @@ const HOST_EMAILS = [
   'shifasarker825@gmail.com',
   'shifasarker528@gmail.com'
 ];
-
+const appId = 'edunexus-ai';
 const firebaseConfig = {
   apiKey: "AIzaSyAXpE49b0F_yVMvSojIOJIqo4dIumYe_cU",
   authDomain: "edunexus-ai-48076.firebaseapp.com",
