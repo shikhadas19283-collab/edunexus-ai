@@ -276,6 +276,7 @@ export default function App() {
     printWin.document.close();
   };
   const [user, setUser] = useState(null);
+    const [showAuthForm, setShowAuthForm] = useState(false);
   const [userProfile, setUserProfile] = useState(null);
   const [allUsers, setAllUsers] = useState([]);
   const [authLoading, setAuthLoading] = useState(true);
