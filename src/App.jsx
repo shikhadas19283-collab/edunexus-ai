@@ -1336,41 +1336,49 @@ export default function App() {
 
       <main className="flex-1 max-w-3xl w-full mx-auto p-3 pb-24 flex flex-col">
         {/* ট্যাব ১: AI STUDIO */}
-        {activeTab === 'tutor' && (
+                {activeTab === 'tutor' && (
           <div className="flex-1 flex flex-col">
-            <div className="flex items-center justify-between mb-2 px-1 gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5"><Brain className="w-4 h-4" /> AI Studio</span>
-              <div className="flex items-center gap-2">
-                <select value={tutorMode} onChange={(e) => setTutorMode(e.target.value)} className={`text-xs px-2.5 py-1.5 rounded-xl border outline-none font-semibold ${cardBg}`}>
-                  <option value="Friendly Tutor">🤖 Friendly Tutor</option>
-                  <option value="Answer Sheet Evaluator">📝 Answer Sheet Evaluator</option>
-                  <option value="Book Page Summary & Translate">📖 বইয়ের পাতা সারাংশ ও অনুবাদ</option>
-                  <option value="Spoken English Partner">🗣️ Spoken English ও গ্রামার</option>
-                  <option value="Teach the AI">🎓 Teach the AI (উল্টো টিউটর)</option>
-                  <option value="AI Debate Arena">⚔️ AI ডিবেট অ্যারেনা</option>
-                  <option value="Step-by-Step Math">🧮 Step-by-Step Math</option>
+            <div className="flex items-center justify-between mb-2.5 px-0.5 gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-blue-500 flex items-center gap-1.5">
+                <Brain className="w-3.5 h-3.5" /> AI Studio
+              </span>
+              <div className="flex items-center gap-1.5">
+                <select value={tutorMode} onChange={(e) => setTutorMode(e.target.value)} className={`text-xs font-medium px-2.5 py-1.5 rounded-lg border outline-none ${inputBg}`}>
+                  <option value="Friendly Tutor">Friendly Tutor</option>
+                  <option value="Answer Sheet Evaluator">Answer Sheet Evaluator</option>
+                  <option value="Book Page Summary & Translate">Book Page Summary &amp; Translate</option>
+                  <option value="Spoken English Partner">Spoken English Partner</option>
+                  <option value="Teach the AI">Teach the AI (উল্টো টিউটর)</option>
+                  <option value="AI Debate Arena">AI Debate Arena</option>
+                  <option value="Step-by-Step Math">Step-by-Step Math</option>
                 </select>
-                <button onClick={handleClearChat} className={`p-1.5 rounded-xl border text-slate-400 hover:text-rose-400 ${cardBg}`}><Trash2 className="w-3.5 h-3.5" /></button>
+                <button onClick={handleClearChat} className={`p-1.5 rounded-lg border text-slate-400 hover:text-rose-500 transition ${cardBg}`} title="Clear Chat">
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
 
-            <div className={`flex-1 rounded-2xl border p-3 overflow-y-auto space-y-3 min-h-[55vh] max-h-[60vh] ${cardBg}`}>
+            <div className={`flex-1 rounded-2xl border p-3.5 overflow-y-auto space-y-3.5 min-h-[58vh] max-h-[64vh] ${cardBg}`}>
               {messages.map((msg) => (
                 <div key={msg.id} className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
-                  <div className={`max-w-[86%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
-                    msg.sender === 'user' ? 'bg-gradient-to-br from-indigo-600 to-violet-600 text-white rounded-br-sm shadow-md' : darkMode ? 'bg-[#1a2236] text-slate-100 rounded-bl-sm border border-slate-700/60' : 'bg-slate-100 text-slate-800 rounded-bl-sm'
+                  <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
+                    msg.sender === 'user'
+                      ? 'bg-blue-600 text-white rounded-br-sm shadow-sm'
+                      : darkMode
+                        ? 'bg-[#182032] border border-slate-800 text-slate-100 rounded-bl-sm'
+                        : 'bg-slate-100 border border-slate-200 text-slate-800 rounded-bl-sm'
                   }`}>
                     {(msg.images?.length > 0 ? msg.images : msg.image ? [msg.image] : []).map((src, i) => (
-                      <img key={i} src={src} alt="Uploaded" onClick={() => setPreviewImage(src)} className="max-h-48 rounded-xl mb-2 border border-white/20 bg-white cursor-zoom-in" />
+                      <img key={i} src={src} alt="Uploaded" onClick={() => setPreviewImage(src)} className="max-h-48 rounded-xl mb-2 cursor-pointer border border-white/10" />
                     ))}
                     {msg.text}
                     {msg.sender === 'ai' && (
-                      <div className="mt-2 flex items-center gap-3 pt-1 border-t border-white/10">
-                        <button onClick={() => handleSpeakText(msg.text)} className="flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 font-semibold">
+                      <div className={`mt-2.5 flex items-center gap-3 pt-2 border-t ${darkMode ? 'border-slate-700/60' : 'border-slate-200'}`}>
+                        <button onClick={() => handleSpeakText(msg.text)} className="flex items-center gap-1 text-[11px] font-medium text-blue-500 hover:text-blue-400 transition">
                           <Volume2 className="w-3.5 h-3.5" /> শুনুন
                         </button>
-                        <button onClick={() => handleSaveAnswer(tutorMode, msg.text)} className="flex items-center gap-1 text-[11px] text-amber-400 hover:text-amber-300 font-semibold">
-                          <Bookmark className="w-3.5 h-3.5" /> Save Answer
+                        <button onClick={() => handleSaveAnswer(tutorMode, msg.text)} className="flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-amber-500 transition">
+                          <Bookmark className="w-3.5 h-3.5" /> Save Note
                         </button>
                       </div>
                     )}
@@ -1379,7 +1387,7 @@ export default function App() {
                 </div>
               ))}
               {isTyping && (
-                <div className="flex items-center gap-2 text-xs text-indigo-400 px-2 py-1">
+                <div className="flex items-center gap-2 text-xs text-blue-500 px-2 py-1 font-medium">
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" /><span>AI বিশ্লেষণ করে উত্তর লিখছে...</span>
                 </div>
               )}
@@ -1387,32 +1395,31 @@ export default function App() {
             </div>
 
             {tutorImages.length > 0 && (
-              <div className="mt-2 flex items-center gap-2 bg-indigo-500/15 border border-indigo-500/30 p-2 rounded-xl overflow-x-auto">
+              <div className="mt-2 flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 p-2 rounded-xl overflow-x-auto">
                 {tutorImages.map((imgSrc, idx) => (
                   <div key={idx} className="relative shrink-0">
                     <img src={imgSrc} alt="Preview" className="w-12 h-12 rounded-lg object-cover bg-white" />
-                    <button type="button" onClick={() => setTutorImages((prev) => prev.filter((_, i) => i !== idx))} className="absolute -top-1 -right-1 bg-rose-600 text-white rounded-full p-0.5"><X className="w-3 h-3" /></button>
+                    <button type="button" onClick={() => setTutorImages((prev) => prev.filter((_, i) => i !== idx))} className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white rounded-full p-0.5"><X className="w-3 h-3" /></button>
                   </div>
                 ))}
               </div>
             )}
 
             <form onSubmit={handleSendMessage} className="mt-2.5 flex gap-1.5 items-center">
-              <label className={`p-3 rounded-xl border cursor-pointer hover:border-indigo-500 ${cardBg}`} title="খাতার ছবি বা বইয়ের পাতা দিন">
-                <Camera className="w-5 h-5 text-indigo-400" />
+              <label className={`p-3 rounded-xl border cursor-pointer hover:border-blue-500 transition ${cardBg}`} title="খাতার ছবি তুলুন">
+                <Camera className="w-5 h-5 text-blue-500" />
                 <input type="file" accept="image/*" multiple onChange={handleTutorImageUpload} className="hidden" />
               </label>
-              <button type="button" onClick={handleVoiceInput} className={`p-3 rounded-xl border ${isListening ? 'bg-rose-600 text-white animate-pulse' : cardBg}`}>
-                <Mic className="w-5 h-5 text-emerald-400" />
+              <button type="button" onClick={handleVoiceInput} className={`p-3 rounded-xl border transition ${isListening ? 'bg-rose-600 text-white border-rose-500 animate-pulse' : `${cardBg} hover:border-emerald-500`}`}>
+                <Mic className={`w-5 h-5 ${isListening ? 'text-white' : 'text-emerald-500'}`} />
               </button>
-              <input type="text" value={inputMsg} onChange={(e) => setInputMsg(e.target.value)} placeholder="প্রশ্ন, খাতার ছবি, ইংরেজি বা বিতর্কের যুক্তি দিন..." className={`flex-1 rounded-xl border px-3 py-3 text-sm outline-none focus:border-indigo-500 ${inputBg}`} />
-              <button type="submit" disabled={isTyping || (!inputMsg.trim() && tutorImages.length === 0)} className="bg-gradient-to-r from-indigo-600 to-violet-600 disabled:opacity-50 text-white p-3 rounded-xl shadow-lg">
+              <input type="text" value={inputMsg} onChange={(e) => setInputMsg(e.target.value)} placeholder="প্রশ্ন লিখুন বা খাতার ছবি দিন..." className={`flex-1 px-3.5 py-3 rounded-xl border text-sm outline-none focus:border-blue-500 transition ${inputBg}`} />
+              <button type="submit" disabled={isTyping || (!inputMsg.trim() && tutorImages.length === 0)} className="p-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white shadow-sm transition">
                 <Send className="w-5 h-5" />
               </button>
             </form>
           </div>
         )}
-
         {/* ট্যাব ২: CLASSROOM */}
         {activeTab === 'classroom' && (
           <div className="space-y-3">
