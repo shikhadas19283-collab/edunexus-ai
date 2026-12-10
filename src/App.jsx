@@ -2057,8 +2057,8 @@ export default function App() {
       </main>
 
       {/* বটম নেভিগেশন বার */}
-      <nav className={`fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-xl ${darkMode ? 'bg-[#0b0f19]/90 border-slate-800' : 'bg-white/95 border-slate-200'}`}>
-        <div className="max-w-3xl mx-auto grid grid-cols-5 py-1.5">
+            <nav className="fixed bottom-3 inset-x-3 z-30 pointer-events-none">
+        <div className={`max-w-md mx-auto pointer-events-auto grid grid-cols-5 p-1.5 rounded-2xl border backdrop-blur-2xl shadow-2xl transition-all ${darkMode ? 'bg-[#0F172A]/85 border-slate-800/90 shadow-black/50' : 'bg-white/90 border-slate-200/90 shadow-slate-300/50'}`}>
           {[
             { id: 'tutor', label: 'AI Studio', icon: Brain },
             { id: 'classroom', label: 'Classroom', icon: Users, badge: unreadNoticeCount },
@@ -2069,10 +2069,24 @@ export default function App() {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
-              <button key={tab.id} onClick={() => { setActiveTab(tab.id); if (tab.id === 'classroom') setUnreadNoticeCount(0); }} className={`relative flex flex-col items-center justify-center py-1.5 text-[11px] font-medium ${isActive ? 'text-indigo-400 font-bold' : 'text-slate-400'}`}>
-                <Icon className={`w-5 h-5 mb-0.5 ${isActive ? 'text-indigo-400' : ''}`} />
-                {tab.badge > 0 && <span className="absolute top-1 right-5 bg-rose-500 text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">{tab.badge}</span>}
-                <span>{tab.label}</span>
+              <button
+                key={tab.id}
+                onClick={() => { setActiveTab(tab.id); if (tab.id === 'classroom') setUnreadNoticeCount(0); }}
+                className={`relative flex flex-col items-center justify-center py-2 rounded-xl text-[10px] font-semibold transition-all duration-200 ${
+                  isActive
+                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 scale-[1.02]'
+                    : darkMode
+                      ? 'text-slate-400 hover:text-slate-200'
+                      : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <Icon className={`w-4 h-4 mb-0.5 ${isActive ? 'stroke-[2.5]' : ''}`} />
+                {tab.badge > 0 && (
+                  <span className="absolute top-1 right-3 bg-rose-500 text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-[#0F172A]">
+                    {tab.badge}
+                  </span>
+                )}
+                <span className="tracking-tight">{tab.label}</span>
               </button>
             );
           })}
