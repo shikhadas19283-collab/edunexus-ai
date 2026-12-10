@@ -2022,26 +2022,31 @@ export default function App() {
             </p>
           )}
 
-          <form
+                    <form
             onSubmit={async (e) => {
               e.preventDefault();
-              const fd = new FormData(e.target);
-              const updatePayload = {
-                status: 'approved',
-                roll: fd.get('roll'),
-                batch: fd.get('batch'),
-                feeStatus: fd.get('feeStatus'),
-                lastPaidMonth: fd.get('lastPaidMonth'),
-                attendance: fd.get('attendance'),
-                resultGrade: fd.get('resultGrade'),
-                officialNote: fd.get('officialNote'),
-                updatedBy: `${displayName} (${isHost ? 'Host' : 'Teacher'})`
-              };
-              if (isHost && fd.get('password')) {
-                updatePayload.password = fd.get('password');
+              try {
+                const fd = new FormData(e.target);
+                const updaterName = userProfile?.displayName || user?.displayName || 'Admin';
+                const updatePayload = {
+                  status: 'approved',
+                  roll: fd.get('roll'),
+                  batch: fd.get('batch'),
+                  feeStatus: fd.get('feeStatus'),
+                  lastPaidMonth: fd.get('lastPaidMonth'),
+                  attendance: fd.get('attendance'),
+                  resultGrade: fd.get('resultGrade'),
+                  officialNote: fd.get('officialNote'),
+                  updatedBy: `${updaterName} (${isHost ? 'Host' : 'Teacher'})`
+                };
+                if (isHost && fd.get('password')) {
+                  updatePayload.password = fd.get('password');
+                }
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users', m.id), updatePayload);
+                showToast(`✅ ${m.name}-এর বেতন ও অফিসিয়াল তথ্য অনুমোদিত হয়েছে!`);
+              } catch (err) {
+                showToast("❌ সেভ এরর: " + err.message);
               }
-              await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users', m.id), updatePayload);
-              showToast(`✅ ${m.name}-এর বেতন ও অফিসিয়াল তথ্য আপডেট হয়েছে!`);
             }}
             className="grid grid-cols-2 gap-1.5 pt-1"
           >
