@@ -1985,6 +1985,91 @@ export default function App() {
                     )}
                   </div>
                 ))}
+                {isTeacherOrHost && (
+  <div className={`p-3.5 rounded-2xl border space-y-3 ${cardBg}`}>
+    <div className="flex items-center justify-between">
+      <h4 className="text-xs font-bold text-blue-400">🎓 Language Classroom সদস্য ও বেতন ব্যবস্থাপনা ({lcAllMembers.length})</h4>
+      <span className="text-[10px] px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 font-semibold">
+        {isHost ? 'Host Full Access' : 'Teacher Edit Access'}
+      </span>
+    </div>
+
+    <div className="space-y-2.5 max-h-80 overflow-y-auto">
+      {lcAllMembers.map((m) => (
+        <div key={m.id} className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2 text-xs">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-bold text-white">
+                {m.name}{' '}
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300">{m.role}</span>
+              </p>
+              <p className="text-[11px] text-slate-400">
+                নম্বর: {m.phone} {m.roll && `| রোল: ${m.roll}`}
+              </p>
+              {m.updatedBy && (
+                <p className="text-[9px] text-slate-500 mt-0.5">সর্বশেষ আপডেট: {m.updatedBy}</p>
+              )}
+            </div>
+            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${m.status === 'approved' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}`}>
+              {m.status === 'approved' ? 'Approved' : 'Pending'}
+            </span>
+          </div>
+
+          {isHost && m.password && (
+            <p className="text-[11px] text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">
+              🔑 গোপন পাসওয়ার্ড (শুধু Host): <b className="select-all">{m.password}</b>
+            </p>
+          )}
+
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              const updatePayload = {
+                status: 'approved',
+                roll: fd.get('roll'),
+                batch: fd.get('batch'),
+                feeStatus: fd.get('feeStatus'),
+                lastPaidMonth: fd.get('lastPaidMonth'),
+                attendance: fd.get('attendance'),
+                resultGrade: fd.get('resultGrade'),
+                officialNote: fd.get('officialNote'),
+                updatedBy: `${displayName} (${isHost ? 'Host' : 'Teacher'})`
+              };
+              if (isHost && fd.get('password')) {
+                updatePayload.password = fd.get('password');
+              }
+              await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users', m.id), updatePayload);
+              showToast(`✅ ${m.name}-এর বেতন ও অফিসিয়াল তথ্য আপডেট হয়েছে!`);
+            }}
+            className="grid grid-cols-2 gap-1.5 pt-1"
+          >
+            <input name="roll" defaultValue={m.roll} placeholder="রোল নম্বর (LC-101)" required className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+            <input name="batch" defaultValue={m.batch === 'Pending' ? '' : m.batch} placeholder="ব্যাচ নাম" required className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+            <input name="feeStatus" defaultValue={m.feeStatus === 'Pending' ? '' : m.feeStatus} placeholder="বেতন (Paid / Due ৳৫০০)" required className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+            <input name="lastPaidMonth" defaultValue={m.lastPaidMonth || ''} placeholder="মাসের নাম (যেমন: ডিসেম্বর)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+            <input name="attendance" defaultValue={m.attendance} placeholder="উপস্থিতি (95%)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+            <input name="resultGrade" defaultValue={m.resultGrade} placeholder="রেজাল্ট / গ্রেড (A+)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+            <input name="officialNote" defaultValue={m.officialNote || ''} placeholder="অফিসিয়াল মন্তব্য / নোটিশ" className={`col-span-2 px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+
+            {isHost ? (
+              <input name="password" defaultValue={m.password} placeholder="পাসওয়ার্ড সেট করুন" required={!m.password} className={`col-span-2 px-2.5 py-1.5 rounded-lg border text-[11px] border-amber-500/40 ${inputBg}`} />
+            ) : (
+              <div className="col-span-2 px-2.5 py-1 rounded-lg bg-slate-800/40 text-[10px] text-slate-400 flex items-center justify-between">
+                <span>🔒 পাসওয়ার্ড শুধুমাত্র Host দ্বারা নিয়ন্ত্রিত</span>
+                <span>Teacher Edit Mode</span>
+              </div>
+            )}
+
+            <button type="submit" className="col-span-2 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">
+              {m.status === 'pending' ? '✅ অনুমোদন (Approve) ও সেভ করুন' : '💾 বেতন ও অফিসিয়াল তথ্য সেভ করুন'}
+            </button>
+          </form>
+        </div>
+      ))}
+    </div>
+  </div>
+)}
               </div>
             )}
           </div>
