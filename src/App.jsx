@@ -2252,6 +2252,94 @@ export default function App() {
         {/* ট্যাব ৫: MY ID */}
         {activeTab === 'profile' && (
           <div className="space-y-4">
+            {!lcUser ? (
+  <div className={`p-4 rounded-2xl border flex items-center justify-between gap-3 ${cardBg}`}>
+    <div>
+      <h3 className="text-xs font-bold text-blue-500">Language Classroom পোর্টাল</h3>
+      <p className="text-[11px] text-slate-400 mt-0.5">সদস্য হলে নম্বর দিয়ে আবেদন করুন অথবা রোল ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
+    </div>
+    <button onClick={() => setShowLcPortalModal(true)} className="shrink-0 px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">
+      Login / Apply
+    </button>
+  </div>
+) : (
+  <div className="space-y-3">
+    <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-[#0F172A] to-blue-950 border border-blue-500/30 p-4 text-white shadow-xl space-y-3">
+      <div className="flex items-center justify-between border-b border-white/10 pb-2">
+        <div className="flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center font-extrabold text-xs">LC</div>
+          <div>
+            <p className="text-xs font-extrabold leading-none">LANGUAGE CLASSROOM</p>
+            <span className="text-[9px] text-blue-400 uppercase tracking-widest">Verified Member ID</span>
+          </div>
+        </div>
+        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase">
+          {lcUser.role}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-3.5">
+        <img src={user?.photoURL || '/logo.png'} alt="" className="w-14 h-14 rounded-xl object-cover border-2 border-blue-500/50 bg-slate-800" />
+        <div className="space-y-0.5 text-xs">
+          <h4 className="font-extrabold text-sm">{lcUser.name}</h4>
+          <p className="text-blue-400 font-bold text-[11px]">রোল: {lcUser.roll} • নম্বর: {lcUser.phone}</p>
+          <p className="text-slate-400 text-[11px]">ব্যাচ: {lcUser.batch}</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
+        <div className="p-2 rounded-xl bg-white/5">
+          <p className="text-[10px] text-slate-400">বেতন / ফি</p>
+          <p className={`text-xs font-extrabold mt-0.5 ${lcUser.feeStatus?.includes('Paid') ? 'text-emerald-400' : 'text-amber-400'}`}>{lcUser.feeStatus}</p>
+          {lcUser.lastPaidMonth && <p className="text-[9px] text-slate-400">{lcUser.lastPaidMonth}</p>}
+        </div>
+        <div className="p-2 rounded-xl bg-white/5">
+          <p className="text-[10px] text-slate-400">উপস্থিতি</p>
+          <p className="text-xs font-extrabold text-blue-400 mt-0.5">{lcUser.attendance || '100%'}</p>
+        </div>
+        <div className="p-2 rounded-xl bg-white/5">
+          <p className="text-[10px] text-slate-400">রেজাল্ট / গ্রেড</p>
+          <p className="text-xs font-extrabold text-purple-400 mt-0.5">{lcUser.resultGrade || 'N/A'}</p>
+        </div>
+      </div>
+
+      {lcUser.officialNote && (
+        <div className="p-2 rounded-xl bg-blue-500/10 border border-blue-400/20 text-[11px] text-blue-200">
+          📌 <b>অফিসিয়াল নোট:</b> {lcUser.officialNote}
+        </div>
+      )}
+    </div>
+
+    <div className="grid grid-cols-3 gap-2">
+      <button onClick={() => window.print()} className="py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">ID প্রিন্ট / Save</button>
+      <a
+        href={`https://language-classroom-e-dyw6.bolt.host/?roll=${encodeURIComponent(lcUser.roll)}&name=${encodeURIComponent(lcUser.name)}&role=${encodeURIComponent(lcUser.role)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold text-center"
+      >
+        Open Classroom
+      </a>
+      <button
+        onClick={() => { setLcUser(null); localStorage.removeItem('edunexus_lc_secure_user'); showToast("লগআউট হয়েছে"); }}
+        className="py-2 rounded-xl border border-rose-500/40 text-rose-400 text-xs font-bold"
+      >
+        Logout
+      </button>
+    </div>
+
+    <form onSubmit={handleChangeOwnLcPassword} className={`p-3.5 rounded-2xl border space-y-2 ${cardBg}`}>
+      <h4 className="text-xs font-bold text-slate-300">🔒 নিজের পাসওয়ার্ড পরিবর্তন করুন</h4>
+      <div className="grid grid-cols-2 gap-2">
+        <input type="password" placeholder="বর্তমান পাসওয়ার্ড" value={oldPass} onChange={(e) => setOldPass(e.target.value)} className={`px-3 py-2 rounded-xl border text-xs ${inputBg}`} required />
+        <input type="password" placeholder="নতুন পাসওয়ার্ড" value={newPass} onChange={(e) => setNewPass(e.target.value)} className={`px-3 py-2 rounded-xl border text-xs ${inputBg}`} required />
+      </div>
+      <button type="submit" className="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
+        পাসওয়ার্ড আপডেট করুন
+      </button>
+    </form>
+  </div>
+)}
             <div className="grid grid-cols-4 gap-2">
               <div className={`p-2.5 rounded-2xl border text-center ${cardBg}`}><Trophy className="w-4 h-4 text-amber-400 mx-auto mb-1" /><div className="text-sm font-bold">{xp}</div><div className="text-[9px] text-slate-400">মোট XP</div></div>
               <div className={`p-2.5 rounded-2xl border text-center ${cardBg}`}><ClipboardCheck className="w-4 h-4 text-emerald-400 mx-auto mb-1" /><div className="text-sm font-bold">{myAttendancePercent}%</div><div className="text-[9px] text-slate-400">উপস্থিতি</div></div>
