@@ -1332,7 +1332,7 @@ export default function App() {
             )}
           </div>
         </div>
-      </header> প
+      </header>
 
       <main className="flex-1 max-w-3xl w-full mx-auto p-3 pb-24 flex flex-col">
         {/* ট্যাব ১: AI STUDIO */}
