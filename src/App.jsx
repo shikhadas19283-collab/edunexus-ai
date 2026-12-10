@@ -2270,51 +2270,99 @@ export default function App() {
   </div>
 ) : (
   <div className="space-y-3">
-    <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-[#0F172A] to-blue-950 border border-blue-500/30 p-4 text-white shadow-xl space-y-3">
-      <div className="flex items-center justify-between border-b border-white/10 pb-2">
-        <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center font-extrabold text-xs">LC</div>
-          <div>
-            <p className="text-xs font-extrabold leading-none">LANGUAGE CLASSROOM</p>
-            <span className="text-[9px] text-blue-400 uppercase tracking-widest">Verified Member ID</span>
-          </div>
-        </div>
-        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase">
-          {lcUser.role}
-        </span>
-      </div>
+                  {/* ১. প্রফেশনাল স্মার্ট ডিজিটাল আইডি কার্ড */}
+              <div
+                id="printable-id-card"
+                className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#0A1128] via-[#0F1E45] to-[#09122C] border-2 border-blue-500/40 text-white shadow-2xl max-w-sm mx-auto"
+              >
+                {/* কার্ডের ওপরের ল্যানইয়ার্ড হোল ও অফিসিয়াল হেডার */}
+                <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 px-4 pt-2.5 pb-3 text-center relative">
+                  <div className="w-12 h-1.5 bg-slate-950/60 rounded-full mx-auto mb-2 border border-white/20"></div>
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-white text-blue-900 flex items-center justify-center font-black text-xs shadow">
+                      LC
+                    </div>
+                    <div className="text-left">
+                      <h3 className="text-xs font-black tracking-wider uppercase leading-none text-white">
+                        LANGUAGE CLASSROOM
+                      </h3>
+                      <p className="text-[9px] text-blue-200 tracking-widest uppercase mt-0.5">
+                        Powered by EduNexus AI
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
-      <div className="flex items-center gap-3.5">
-        <img src={user?.photoURL || '/logo.png'} alt="" className="w-14 h-14 rounded-xl object-cover border-2 border-blue-500/50 bg-slate-800" />
-        <div className="space-y-0.5 text-xs">
-          <h4 className="font-extrabold text-sm">{lcUser.name}</h4>
-          <p className="text-blue-400 font-bold text-[11px]">রোল: {lcUser.roll} • নম্বর: {lcUser.phone}</p>
-          <p className="text-slate-400 text-[11px]">ব্যাচ: {lcUser.batch}</p>
-        </div>
-      </div>
+                {/* প্রোফাইল ছবি, নাম ও পদবি ব্যাজ */}
+                <div className="px-5 pt-4 pb-3 flex flex-col items-center text-center relative">
+                  <div className="relative">
+                    <img
+                      src={user?.photoURL || '/logo.png'}
+                      alt={lcUser.name}
+                      className="w-20 h-20 rounded-2xl object-cover border-2 border-amber-400 shadow-lg bg-slate-800"
+                    />
+                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 shadow">
+                      {lcUser.role}
+                    </span>
+                  </div>
 
-      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
-        <div className="p-2 rounded-xl bg-white/5">
-          <p className="text-[10px] text-slate-400">বেতন / ফি</p>
-          <p className={`text-xs font-extrabold mt-0.5 ${lcUser.feeStatus?.includes('Paid') ? 'text-emerald-400' : 'text-amber-400'}`}>{lcUser.feeStatus}</p>
-          {lcUser.lastPaidMonth && <p className="text-[9px] text-slate-400">{lcUser.lastPaidMonth}</p>}
-        </div>
-        <div className="p-2 rounded-xl bg-white/5">
-          <p className="text-[10px] text-slate-400">উপস্থিতি</p>
-          <p className="text-xs font-extrabold text-blue-400 mt-0.5">{lcUser.attendance || '100%'}</p>
-        </div>
-        <div className="p-2 rounded-xl bg-white/5">
-          <p className="text-[10px] text-slate-400">রেজাল্ট / গ্রেড</p>
-          <p className="text-xs font-extrabold text-purple-400 mt-0.5">{lcUser.resultGrade || 'N/A'}</p>
-        </div>
-      </div>
+                  <h4 className="mt-3.5 text-base font-extrabold tracking-tight text-white">
+                    {lcUser.name}
+                  </h4>
+                  <p className="text-[11px] font-semibold text-blue-300 mt-0.5">
+                    ID / রোল: <span className="text-white font-bold">{lcUser.roll}</span>
+                  </p>
+                </div>
 
-      {lcUser.officialNote && (
-        <div className="p-2 rounded-xl bg-blue-500/10 border border-blue-400/20 text-[11px] text-blue-200">
-          📌 <b>অফিসিয়াল নোট:</b> {lcUser.officialNote}
-        </div>
-      )}
-    </div>
+                {/* কার্ডের বিস্তারিত তথ্য টেবিল */}
+                <div className="px-5 py-2.5 mx-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5 text-[11px]">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">মোবাইল নম্বর:</span>
+                    <span className="font-semibold text-slate-100">{lcUser.phone}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">ব্যাচ / সেকশন:</span>
+                    <span className="font-semibold text-slate-100">{lcUser.batch}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">বেতন / ফি স্ট্যাটাস:</span>
+                    <span className={`font-bold ${lcUser.feeStatus?.includes('Paid') ? 'text-emerald-400' : 'text-amber-300'}`}>
+                      {lcUser.feeStatus} {lcUser.lastPaidMonth ? `(${lcUser.lastPaidMonth})` : ''}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">উপস্থিতি ও গ্রেড:</span>
+                    <span className="font-semibold text-blue-300">{lcUser.attendance || '100%'} • {lcUser.resultGrade || 'N/A'}</span>
+                  </div>
+                  {lcUser.officialNote && (
+                    <div className="pt-1.5 mt-1 border-t border-white/10 text-[10px] text-amber-200">
+                      📌 <b>অফিসিয়াল নোট:</b> {lcUser.officialNote}
+                    </div>
+                  )}
+                </div>
+
+                {/* নিচের ভেরিফিকেশন QR ও অনুমোদিত স্বাক্ষর বার */}
+                <div className="px-5 py-3.5 mt-2 flex items-center justify-between border-t border-white/10 bg-slate-950/40">
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src={`https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(`LC-ID:${lcUser.roll}|Name:${lcUser.name}|Phone:${lcUser.phone}`)}`}
+                      alt="QR"
+                      className="w-11 h-11 rounded-lg bg-white p-1"
+                    />
+                    <div className="text-[9px] text-slate-400 leading-tight">
+                      <p className="text-emerald-400 font-bold uppercase">✓ Verified Digital ID</p>
+                      <p>Scan to verify</p>
+                      <p>membership</p>
+                    </div>
+                  </div>
+
+                  <div className="text-right">
+                    <p className="font-serif italic text-xs text-amber-300/90">EduNexus Host</p>
+                    <div className="w-20 h-[1px] bg-slate-500 my-0.5 ml-auto"></div>
+                    <p className="text-[8px] text-slate-400 uppercase tracking-wider">Authorized Signature</p>
+                  </div>
+                </div>
+              </div>
 
     <div className="grid grid-cols-3 gap-2">
       <button onClick={() => window.print()} className="py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">ID প্রিন্ট / Save</button>
