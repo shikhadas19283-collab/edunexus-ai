@@ -333,13 +333,14 @@ export default function App() {
   const [lcAllMembers, setLcAllMembers] = useState([]);
 
   useEffect(() => {
-    if (!isTeacherOrHost) return;
+    const canManageLc = userProfile?.role === 'host' || userProfile?.role === 'teacher' || (user?.email && HOST_EMAILS.includes(user.email.toLowerCase()));
+    if (!canManageLc) return;
     const qLc = query(collection(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users'), orderBy('createdAt', 'desc'));
     const unsubLc = onSnapshot(qLc, (snap) => {
       setLcAllMembers(snap.docs.map(d => ({ id: d.id, ...d.data() })));
     });
     return () => unsubLc();
-  }, [isTeacherOrHost]);
+  }, [user, userProfile]);
 
   // ১. নম্বর দিয়ে নতুন আবেদন (Apply)
   const handleLcApply = async (e) => {
