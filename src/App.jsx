@@ -315,6 +315,129 @@ export default function App() {
     const saved = localStorage.getItem('edunexus_saved_answers');
     return saved ? JSON.parse(saved) : [];
   });
+  // === Language Classroom সিকিউর পোর্টাল সিস্টেম ===
+  const [lcUser, setLcUser] = useState(() => {
+    const saved = localStorage.getItem('edunexus_lc_secure_user');
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [showLcPortalModal, setShowLcPortalModal] = useState(false);
+  const [lcModalMode, setLcModalMode] = useState('login'); // 'login' | 'apply'
+  const [lcInputId, setLcInputId] = useState('');
+  const [lcInputPass, setLcInputPass] = useState('');
+  const [lcApplyName, setLcApplyName] = useState('');
+  const [lcApplyPhone, setLcApplyPhone] = useState('');
+  const [lcApplyRole, setLcApplyRole] = useState('Student');
+  const [lcLoading, setLcLoading] = useState(false);
+  const [oldPass, setOldPass] = useState('');
+  const [newPass, setNewPass] = useState('');
+  const [lcAllMembers, setLcAllMembers] = useState([]);
+
+  useEffect(() => {
+    if (!isTeacherOrHost) return;
+    const qLc = query(collection(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users'), orderBy('createdAt', 'desc'));
+    const unsubLc = onSnapshot(qLc, (snap) => {
+      setLcAllMembers(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    });
+    return () => unsubLc();
+  }, [isTeacherOrHost]);
+
+  // ১. নম্বর দিয়ে নতুন আবেদন (Apply)
+  const handleLcApply = async (e) => {
+    e.preventDefault();
+    if (!lcApplyName.trim() || !lcApplyPhone.trim()) return;
+    setLcLoading(true);
+    try {
+      const qCheck = query(
+        collection(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users'),
+        where('phone', '==', lcApplyPhone.trim())
+      );
+      const existSnap = await getDocs(qCheck);
+      if (!existSnap.empty) {
+        showToast("⚠️ এই নম্বর দিয়ে ইতিমধ্যে আবেদন করা হয়েছে!");
+        setLcLoading(false);
+        return;
+      }
+      await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users'), {
+        name: lcApplyName.trim(),
+        phone: lcApplyPhone.trim(),
+        role: lcApplyRole,
+        status: 'pending',
+        roll: '',
+        password: '',
+        batch: 'Pending',
+        feeStatus: 'Pending',
+        lastPaidMonth: '',
+        attendance: '100%',
+        resultGrade: 'N/A',
+        officialNote: '',
+        createdAt: serverTimestamp()
+      });
+      setLcApplyName('');
+      setLcApplyPhone('');
+      setShowLcPortalModal(false);
+      showToast("✅ আবেদন জমা হয়েছে! Host বা Teacher অনুমোদন দিলে লগইন করতে পারবেন।");
+    } catch {
+      showToast("আবেদন জমা দিতে সমস্যা হয়েছে।");
+    }
+    setLcLoading(false);
+  };
+
+  // ২. রোল বা নম্বর এবং পাসওয়ার্ড দিয়ে লগইন
+  const handleLcSecureLogin = async (e) => {
+    e.preventDefault();
+    if (!lcInputId.trim() || !lcInputPass.trim()) return;
+    setLcLoading(true);
+    try {
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users');
+      const qPhone = query(colRef, where('phone', '==', lcInputId.trim()), where('status', '==', 'approved'));
+      const qRoll = query(colRef, where('roll', '==', lcInputId.trim()), where('status', '==', 'approved'));
+      const [snapPhone, snapRoll] = await Promise.all([getDocs(qPhone), getDocs(qRoll)]);
+      const foundDoc = !snapPhone.empty ? snapPhone.docs[0] : (!snapRoll.empty ? snapRoll.docs[0] : null);
+
+      if (!foundDoc) {
+        showToast("❌ নম্বর/রোল পাওয়া যায়নি অথবা এখনো অনুমোদন হয়নি!");
+      } else {
+        const data = { id: foundDoc.id, ...foundDoc.data() };
+        if (data.password !== lcInputPass.trim()) {
+          showToast("❌ পাসওয়ার্ড ভুল হয়েছে!");
+        } else {
+          const safeUser = { ...data, password: '***' };
+          setLcUser(safeUser);
+          localStorage.setItem('edunexus_lc_secure_user', JSON.stringify(safeUser));
+          setShowLcPortalModal(false);
+          setLcInputId('');
+          setLcInputPass('');
+          showToast(`🎉 স্বাগতম, ${data.name}! পোর্টাল আনলক হয়েছে।`);
+        }
+      }
+    } catch {
+      showToast("লগইন ত্রুটি হয়েছে।");
+    }
+    setLcLoading(false);
+  };
+
+  // ৩. নিজের পাসওয়ার্ড পরিবর্তন
+  const handleChangeOwnLcPassword = async (e) => {
+    e.preventDefault();
+    if (!lcUser || !oldPass.trim() || newPass.trim().length < 4) {
+      showToast("নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে!");
+      return;
+    }
+    try {
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users', lcUser.id);
+      const snap = await getDoc(docRef);
+      if (!snap.exists() || snap.data().password !== oldPass.trim()) {
+        showToast("❌ বর্তমান পাসওয়ার্ড সঠিক নয়!");
+        return;
+      }
+      await updateDoc(docRef, { password: newPass.trim() });
+      setOldPass('');
+      setNewPass('');
+      showToast("🔒 আপনার পাসওয়ার্ড সফলভাবে পরিবর্তন হয়েছে!");
+    } catch {
+      showToast("পাসওয়ার্ড পরিবর্তন করা যায়নি।");
+    }
+  };
 
   // Classroom & Group States
   const [groups, setGroups] = useState([]);
