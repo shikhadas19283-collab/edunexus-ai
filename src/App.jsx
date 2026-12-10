@@ -1,4 +1,4 @@
-imort React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Sparkles, Send, Brain, Trophy, Sun, Moon, BookOpen,
   Layers, CheckCircle2, XCircle, Trash2, Zap, Award,
