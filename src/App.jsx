@@ -9,7 +9,7 @@ import {
   FileCheck, AlertTriangle, Copy, Medal, Calendar, Reply, Plus,
   CheckSquare, FolderOpen, Target, ExternalLink, Calculator,
   Headphones, Swords, Shuffle, Eye, EyeOff, Bookmark, PenTool,
-  GraduationCap, Scale, FileText, Languages
+    GraduationCap, Scale, FileText, Language, ArrowRight
 } from 'lucide-react';
 import { initializeApp } from 'firebase/app';
 import {
