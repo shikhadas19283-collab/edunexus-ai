@@ -1138,6 +1138,87 @@ export default function App() {
     if (currentRole === 'teacher') return <span className="bg-emerald-400 text-slate-950 text-[9px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-0.5"><UserCheck className="w-2.5 h-2.5" /> TEACHER</span>;
     return <span className="bg-white/20 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">STUDENT</span>;
   };
+    if (!user && !showAuthForm) {
+    return (
+      <div className={`min-h-screen flex flex-col justify-between px-5 py-8 ${bgMain}`}>
+        {/* টপ ব্র্যান্ড হেডার */}
+        <header className="max-w-md mx-auto w-full flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-blue-600/20">
+              E
+            </div>
+            <div>
+              <h1 className="text-base font-extrabold tracking-tight leading-none">EduNexus</h1>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-blue-500">Learning OS</span>
+            </div>
+          </div>
+          <button
+            onClick={() => setShowAuthForm(true)}
+            className="text-xs font-semibold px-3.5 py-2 rounded-lg border border-slate-700/50 hover:bg-slate-800/40 transition"
+          >
+            Sign In
+          </button>
+        </header>
+
+        {/* হিরো সেকশন */}
+        <main className="max-w-md mx-auto w-full my-auto py-8 space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold bg-blue-500/10 text-blue-500 border border-blue-500/20">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Next-Gen AI Classroom &amp; Tutor</span>
+          </div>
+
+          <div className="space-y-3">
+            <h2 className="text-3xl font-extrabold tracking-tight leading-[1.2]">
+              স্মার্ট ক্লাসরুম এবং পার্সোনাল <span className="text-blue-500">AI টিউটর</span> এখন এক প্ল্যাটফর্মে।
+            </h2>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              যেকোনো প্রশ্নের ছবি তুলে ধাপে ধাপে সমাধান নিন, প্রাইভেট ব্যাচে যুক্ত হোন এবং লাইভ কুইজ ও রুটিনের মাধ্যমে পড়াশোনা গুছিয়ে রাখুন।
+            </p>
+          </div>
+
+          {/* প্রফেশনাল ফিচার কার্ডস */}
+          <div className="grid grid-cols-1 gap-2.5 pt-2">
+            <div className={`p-3.5 rounded-xl border flex items-start gap-3 ${cardBg}`}>
+              <div className="p-2 rounded-lg bg-blue-500/10 text-blue-500 shrink-0">
+                <Brain className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-bold">Visual AI Problem Solver</h3>
+                <p className="text-[11px] text-slate-400 mt-0.5">গণিত ও বিজ্ঞানের প্রশ্নের ছবি তুলে তাৎক্ষণিক ব্যাখ্যা ও অডিও শুনুন।</p>
+              </div>
+            </div>
+
+            <div className={`p-3.5 rounded-xl border flex items-start gap-3 ${cardBg}`}>
+              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-500 shrink-0">
+                <Users className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-xs font-bold">Collaborative Smart Classroom</h3>
+                <p className="text-[11px] text-slate-400 mt-0.5">রোল-বেসড কন্ট্রোল, অ্যানোনিমাস ডাউট, পোল এবং রিয়েল-টাইম নোটিশ।</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2 space-y-2.5">
+            <button
+              onClick={() => setShowAuthForm(true)}
+              className="w-full py-3.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-all active:scale-[0.98]"
+            >
+              <span>Get Started Free</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </main>
+
+        {/* প্রফেশনাল ফুটার */}
+        <footer className="max-w-md mx-auto w-full text-center border-t border-slate-800/50 pt-4">
+          <p className="text-[11px] text-slate-500 font-medium">
+            © {new Date().getFullYear()} EduNexus Technologies • All Rights Reserved
+          </p>
+        </footer>
+      </div>
+    );
+  }
   return (
     <div className={`min-h-screen flex flex-col font-sans transition-colors duration-300 ${bgMain}`}>
       {toastMsg && (
