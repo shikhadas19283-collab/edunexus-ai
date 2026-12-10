@@ -1349,6 +1349,90 @@ export default function App() {
           {toastMsg}
         </div>
       )}
+            {showLcPortalModal && (
+        <div onClick={() => setShowLcPortalModal(false)} className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div onClick={(e) => e.stopPropagation()} className={`w-full max-w-sm rounded-2xl border p-5 shadow-2xl space-y-4 ${cardBg}`}>
+            <div className="flex items-center justify-between border-b border-slate-700/40 pb-2.5">
+              <div>
+                <h3 className="text-sm font-bold text-blue-500">Language Classroom Portal</h3>
+                <p className="text-[11px] text-slate-400">সদস্য লগইন অথবা নতুন অনুমোদনের আবেদন</p>
+              </div>
+              <button onClick={() => setShowLcPortalModal(false)} className="text-slate-400 hover:text-rose-500"><X className="w-4 h-4" /></button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-900/60 border border-slate-800">
+              <button
+                type="button"
+                onClick={() => setLcModalMode('login')}
+                className={`py-1.5 rounded-lg text-xs font-bold transition ${lcModalMode === 'login' ? 'bg-blue-600 text-white' : 'text-slate-400'}`}
+              >
+                সদস্য লগইন
+              </button>
+              <button
+                type="button"
+                onClick={() => setLcModalMode('apply')}
+                className={`py-1.5 rounded-lg text-xs font-bold transition ${lcModalMode === 'apply' ? 'bg-blue-600 text-white' : 'text-slate-400'}`}
+              >
+                নম্বর দিয়ে আবেদন
+              </button>
+            </div>
+
+            {lcModalMode === 'login' ? (
+              <form onSubmit={handleLcSecureLogin} className="space-y-3">
+                <input
+                  type="text"
+                  placeholder="অনুমোদিত রোল অথবা মোবাইল নম্বর"
+                  value={lcInputId}
+                  onChange={(e) => setLcInputId(e.target.value)}
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-xs outline-none focus:border-blue-500 ${inputBg}`}
+                  required
+                />
+                <input
+                  type="password"
+                  placeholder="হোস্ট প্রদত্ত পাসওয়ার্ড"
+                  value={lcInputPass}
+                  onChange={(e) => setLcInputPass(e.target.value)}
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-xs outline-none focus:border-blue-500 ${inputBg}`}
+                  required
+                />
+                <button type="submit" disabled={lcLoading} className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+                  {lcLoading ? 'যাচাই হচ্ছে...' : 'লগইন করুন'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleLcApply} className="space-y-3">
+                <input
+                  type="text"
+                  placeholder="আপনার পুরো নাম"
+                  value={lcApplyName}
+                  onChange={(e) => setLcApplyName(e.target.value)}
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-xs outline-none focus:border-blue-500 ${inputBg}`}
+                  required
+                />
+                <input
+                  type="tel"
+                  placeholder="মোবাইল নম্বর (যেমন: 017XXXXXXXX)"
+                  value={lcApplyPhone}
+                  onChange={(e) => setLcApplyPhone(e.target.value)}
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-xs outline-none focus:border-blue-500 ${inputBg}`}
+                  required
+                />
+                <select
+                  value={lcApplyRole}
+                  onChange={(e) => setLcApplyRole(e.target.value)}
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-xs outline-none ${inputBg}`}
+                >
+                  <option value="Student">শিক্ষার্থী (Student)</option>
+                  <option value="Teacher">শিক্ষক (Teacher)</option>
+                </select>
+                <button type="submit" disabled={lcLoading} className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                  {lcLoading ? 'জমা হচ্ছে...' : 'অনুমোদনের জন্য আবেদন পাঠান'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
       {previewImage && (
         <div
           onClick={() => setPreviewImage(null)}
