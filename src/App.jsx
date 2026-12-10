@@ -1288,49 +1288,51 @@ export default function App() {
         </div>
       )}
       {/* প্রিমিয়াম গ্লাসমরফিজম হেডার */}
-      <header className="sticky top-0 z-30 bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white px-3 py-2.5 shadow-xl">
-        <div className="max-w-3xl mx-auto flex items-center justify-between gap-1.5">
-          <div className="flex items-center gap-2">
-            <div className="bg-white/20 p-1.5 rounded-xl shadow-inner"><Sparkles className="w-5 h-5 text-amber-300" /></div>
+            <header className={`sticky top-0 z-30 backdrop-blur-xl border-b px-3.5 py-2.5 transition-colors ${darkMode ? 'bg-[#0B0F19]/85 border-slate-800/80 text-slate-100' : 'bg-white/85 border-slate-200/80 text-slate-900'}`}>
+        <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm shadow-blue-600/30">
+              E
+            </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <h1 className="font-extrabold text-base tracking-tight leading-none">EduNexus AI</h1>
+                <h1 className="font-bold text-sm tracking-tight leading-none">EduNexus</h1>
                 {user && roleBadge()}
               </div>
-              <span className="text-[10px] text-indigo-100/80 font-medium">Smart Classroom OS • {xp} XP</span>
+              <span className="text-[10px] text-slate-400 font-medium">Smart Classroom • <span className="text-blue-500 font-semibold">{xp} XP</span></span>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <button onClick={handleEnableNotifications} className={`p-1.5 rounded-full transition ${notifPermission === 'granted' ? 'bg-emerald-400/25 text-emerald-200' : 'bg-amber-400 text-slate-950 animate-pulse'}`}>
+            <button onClick={handleEnableNotifications} className={`p-1.5 rounded-lg border transition ${darkMode ? 'border-slate-800 bg-slate-900/60 hover:bg-slate-800' : 'border-slate-200 bg-slate-50 hover:bg-slate-100'} ${notifPermission === 'granted' ? 'text-emerald-500' : 'text-slate-400'}`}>
               {notifPermission === 'granted' ? <BellRing className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
             </button>
 
-            <div className="flex items-center gap-1 bg-black/25 px-2 py-1 rounded-full text-[11px] font-mono" title="Study Together Timer">
-              <Clock className="w-3 h-3 text-emerald-300" /><span>{formatTime(timerSeconds)}</span>
-              <button onClick={() => setTimerRunning(!timerRunning)} className="text-amber-300">{timerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}</button>
-              <button onClick={() => { setTimerRunning(false); setTimerSeconds(25 * 60); }} className="text-slate-300"><RotateCcw className="w-3 h-3" /></button>
+            <div className={`flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-mono ${darkMode ? 'bg-slate-900/80 border-slate-800 text-slate-200' : 'bg-slate-100 border-slate-200 text-slate-700'}`} title="Study Timer">
+              <Clock className="w-3 h-3 text-blue-500" /><span>{formatTime(timerSeconds)}</span>
+              <button onClick={() => setTimerRunning(!timerRunning)} className="text-blue-500 hover:text-blue-400 ml-0.5">{timerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}</button>
+              <button onClick={() => { setTimerRunning(false); setTimerSeconds(25 * 60); }} className="text-slate-400 hover:text-slate-300"><RotateCcw className="w-3 h-3" /></button>
             </div>
 
-            <button onClick={() => setDarkMode(!darkMode)} className="p-1.5 rounded-full bg-white/15">
-              {darkMode ? <Sun className="w-4 h-4 text-amber-200" /> : <Moon className="w-4 h-4" />}
+            <button onClick={() => setDarkMode(!darkMode)} className={`p-1.5 rounded-lg border transition ${darkMode ? 'border-slate-800 bg-slate-900/60 text-amber-400 hover:bg-slate-800' : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'}`}>
+              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
             {!authLoading && (
               user ? (
-                <div className="flex items-center gap-1 bg-white/15 pl-1 pr-2 py-1 rounded-full">
-                  <img src={userProfile?.photoURL || user.photoURL || '/logo.png'} alt="User" className="w-6 h-6 rounded-full object-cover bg-white" />
-                  <button onClick={handleLogout} className="text-rose-200 hover:text-white"><LogOut className="w-3.5 h-3.5" /></button>
+                <div className={`flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full border ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'}`}>
+                  <img src={userProfile?.photoURL || user.photoURL || '/logo.png'} alt="User" className="w-6 h-6 rounded-full object-cover" />
+                  <button onClick={handleLogout} className="text-slate-400 hover:text-rose-500 transition" title="Logout"><LogOut className="w-3.5 h-3.5" /></button>
                 </div>
               ) : (
-                <button onClick={handleGoogleSignIn} className="bg-white text-indigo-700 px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 shadow">
+                <button onClick={handleGoogleSignIn} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
                   <LogIn className="w-3.5 h-3.5" /><span>Sign In</span>
                 </button>
               )
             )}
           </div>
         </div>
-      </header>
+      </header> প
 
       <main className="flex-1 max-w-3xl w-full mx-auto p-3 pb-24 flex flex-col">
         {/* ট্যাব ১: AI STUDIO */}
