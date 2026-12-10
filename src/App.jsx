@@ -1404,6 +1404,27 @@ export default function App() {
                 ))}
               </div>
             )}
+            <div className="mt-2 flex items-center gap-1.5 overflow-x-auto pb-1">
+              {[
+                "এই অধ্যায়ের শর্ট নোট দাও",
+                "গুরুত্বপূর্ণ সূত্রগুলো ব্যাখ্যা করো",
+                "ইংরেজি গ্রামার ও অনুবাদ শেখাও",
+                "৫টি MCQ কুইজ ধরো"
+              ].map((chip, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setInputMsg(chip)}
+                  className={`shrink-0 text-[11px] font-medium px-3 py-1.5 rounded-full border transition ${
+                    darkMode
+                      ? 'bg-slate-900/80 border-slate-800 text-slate-300 hover:border-blue-500/50 hover:text-blue-400'
+                      : 'bg-white border-slate-200 text-slate-600 hover:border-blue-500 hover:text-blue-600'
+                  }`}
+                >
+                  {chip}
+                </button>
+              ))}
+            </div>
 
             <form onSubmit={handleSendMessage} className="mt-2.5 flex gap-1.5 items-center">
               <label className={`p-3 rounded-xl border cursor-pointer hover:border-blue-500 transition ${cardBg}`} title="খাতার ছবি তুলুন">
