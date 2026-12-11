@@ -2274,99 +2274,266 @@ export default function App() {
   </div>
 ) : (
   <div className="space-y-3">
-                  {/* ১. প্রফেশনাল স্মার্ট ডিজিটাল আইডি কার্ড */}
-              <div
-                id="printable-id-card"
-                className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#0A1128] via-[#0F1E45] to-[#09122C] border-2 border-blue-500/40 text-white shadow-2xl max-w-sm mx-auto"
-              >
-                {/* কার্ডের ওপরের ল্যানইয়ার্ড হোল ও অফিসিয়াল হেডার */}
-                <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-blue-800 px-4 pt-2.5 pb-3 text-center relative">
-                  <div className="w-12 h-1.5 bg-slate-950/60 rounded-full mx-auto mb-2 border border-white/20"></div>
-                  <div className="flex items-center justify-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-white text-blue-900 flex items-center justify-center font-black text-xs shadow">
-                      LC
+                              {/* ১. প্রিন্ট-রেডি PVC ডিজিটাল আইডি কার্ড (নিজের ছবি আপলোড ও Language Classroom লোগোসহ) */}
+              <div className="space-y-3 max-w-sm mx-auto">
+                {/* কার্ডের ছবি পরিবর্তন ও উল্টানোর কন্ট্রোল বার (প্রিন্টে আসবে না) */}
+                <div className="flex items-center justify-between gap-2 px-1 no-print-btn">
+                  <label className="cursor-pointer text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-600/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600/25 transition flex items-center gap-1">
+                    📷 ছবি বসান / বদলান
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                          const img = new Image();
+                          img.onload = async () => {
+                            const canvas = document.createElement('canvas');
+                            const size = 240;
+                            canvas.width = size;
+                            canvas.height = size;
+                            const ctx = canvas.getContext('2d');
+                            const minSide = Math.min(img.width, img.height);
+                            const sx = (img.width - minSide) / 2;
+                            const sy = (img.height - minSide) / 2;
+                            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                            const updatedUser = { ...lcUser, customPhoto: dataUrl };
+                            setLcUser(updatedUser);
+                            localStorage.setItem('edunexus_lc_secure_user', JSON.stringify(updatedUser));
+                            try {
+                              await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users', lcUser.id), {
+                                customPhoto: dataUrl
+                              });
+                            } catch {}
+                            showToast("✅ ID কার্ডের ছবি আপডেট হয়েছে!");
+                          };
+                          img.src = ev.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const backEl = document.getElementById('id-card-back-face');
+                      const frontEl = document.getElementById('id-card-front-face');
+                      if (backEl && frontEl) {
+                        const isBackHidden = backEl.classList.contains('hidden');
+                        if (isBackHidden) {
+                          frontEl.classList.add('hidden');
+                          backEl.classList.remove('hidden');
+                        } else {
+                          backEl.classList.add('hidden');
+                          frontEl.classList.remove('hidden');
+                        }
+                      }
+                    }}
+                    className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-blue-600/15 text-blue-400 border border-blue-500/30 hover:bg-blue-600/25 transition"
+                  >
+                    🔄 কার্ড উল্টান (Front/Back)
+                  </button>
+                </div>
+
+                {/* প্রিন্টেবল র‍্যাপার (প্রিন্ট করলে দুই পিঠ পাশাপাশি ছাপা হবে) */}
+                <div id="printable-id-card-wrapper" className="flex flex-col items-center">
+                  
+                  {/* ================= সামনের পিঠ (FRONT SIDE) ================= */}
+                  <div
+                    id="id-card-front-face"
+                    className="pvc-card-face w-[290px] min-h-[460px] rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-300 overflow-hidden flex flex-col justify-between relative select-none"
+                  >
+                    {/* হালকা সিকিউরিটি ওয়াটারমার্ক */}
+                    <div className="absolute inset-0 flex items-center justify-center opacity-[0.035] pointer-events-none">
+                      <span className="text-5xl font-black tracking-widest -rotate-45 text-[#12166E]">CLASSROOM</span>
                     </div>
-                    <div className="text-left">
-                      <h3 className="text-xs font-black tracking-wider uppercase leading-none text-white">
+
+                    <div>
+                      {/* টপ অফিসিয়াল হেডার ও আপনার আসল Language Classroom লোগো */}
+                      <div className="bg-gradient-to-r from-[#12166E] via-[#1B2294] to-[#12166E] text-white py-3.5 px-3.5 text-center relative rounded-b-[24px] shadow-sm">
+                        <div className="flex items-center justify-center gap-2.5">
+                          <div className="w-11 h-9 rounded-md bg-white p-0.5 shadow border border-slate-300 flex items-center justify-center shrink-0">
+                            <svg viewBox="0 0 120 90" className="w-full h-full">
+                              <rect x="2" y="2" width="116" height="86" fill="#ffffff" stroke="#1e293b" strokeWidth="3" />
+                              <polygon points="18,86 18,64 46,64 46,44 76,44 76,22 116,22 116,86" fill="#1D2088" />
+                              <text x="12" y="62" fill="#D32F2F" fontSize="14.5" fontWeight="bold" fontFamily="sans-serif" transform="rotate(-38 12,62)">
+                                Language Classroom
+                              </text>
+                            </svg>
+                          </div>
+
+                          <div className="text-left">
+                            <h3 className="text-[12.5px] font-black tracking-wide leading-none text-white">
+                              LANGUAGE CLASSROOM
+                            </h3>
+                            <p className="text-[8px] text-amber-300 font-bold tracking-widest uppercase mt-1">
+                              Academic &amp; Smart Learning
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* পাসপোর্ট সাইজ ছবি (ইউজারের আলাদা কাস্টম ছবি 우선 দেখাবে) */}
+                      <div className="flex justify-center -mt-3 relative z-10">
+                        <img
+                          src={lcUser.customPhoto || user?.photoURL || '/logo.png'}
+                          alt={lcUser.name}
+                          className="w-24 h-24 rounded-xl object-cover border-[3px] border-white shadow-md bg-slate-100 ring-2 ring-[#1B2294]"
+                        />
+                      </div>
+
+                      {/* নাম, পদবি ও আইডি নম্বর */}
+                      <div className="text-center px-4 mt-2">
+                        <span className="inline-block px-3 py-0.5 rounded-full text-[8.5px] font-black uppercase tracking-widest bg-[#12166E] text-amber-300">
+                          {lcUser.role} IDENTITY CARD
+                        </span>
+                        <h4 className="text-[15px] font-black text-slate-900 uppercase tracking-tight mt-1 leading-tight">
+                          {lcUser.name}
+                        </h4>
+                        <p className="text-[11px] font-extrabold text-[#1B2294] mt-0.5">
+                          ID NO: {lcUser.roll}
+                        </p>
+                      </div>
+
+                      {/* পরিচ্ছন্ন তথ্য সারণি */}
+                      <div className="px-4 mt-2.5 space-y-1 text-[10px]">
+                        <div className="flex border-b border-slate-200 pb-1">
+                          <span className="w-20 font-bold text-slate-500">Course</span>
+                          <span className="font-extrabold text-slate-800 truncate">: {lcUser.course || 'Language & Academic'}</span>
+                        </div>
+                        <div className="flex border-b border-slate-200 pb-1">
+                          <span className="w-20 font-bold text-slate-500">Session</span>
+                          <span className="font-extrabold text-slate-800">: {lcUser.session || '2026-2027'}</span>
+                        </div>
+                        <div className="flex border-b border-slate-200 pb-1">
+                          <span className="w-20 font-bold text-slate-500">Batch</span>
+                          <span className="font-extrabold text-slate-800">: {lcUser.batch}</span>
+                        </div>
+                        <div className="flex border-b border-slate-200 pb-1">
+                          <span className="w-20 font-bold text-slate-500">Mobile</span>
+                          <span className="font-extrabold text-slate-800">: {lcUser.phone}</span>
+                        </div>
+                        <div className="flex">
+                          <span className="w-20 font-bold text-slate-500">Valid Thru</span>
+                          <span className="font-extrabold text-emerald-700">: December 2027</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* ফুটার: বারকোড + অফিসিয়াল সিল ও স্বাক্ষর */}
+                    <div className="px-4 pt-2 pb-2.5 bg-slate-50 border-t border-slate-200 flex items-end justify-between">
+                      <div className="text-left">
+                        <img
+                          src={`https://bwipjs-api.metafloor.com/?bcid=code128&text=${encodeURIComponent(lcUser.roll || 'LC-01')}&scale=2&height=8&includetext=false`}
+                          alt="Barcode"
+                          className="h-6 w-24 object-contain"
+                        />
+                        <p className="text-[7.5px] font-mono tracking-widest text-slate-500 mt-0.5">
+                          *{lcUser.roll}*
+                        </p>
+                      </div>
+
+                      <div className="text-right relative">
+                        <div className="w-9 h-9 rounded-full border border-dashed border-blue-900/40 flex items-center justify-center text-[5.5px] font-bold text-blue-900/50 uppercase rotate-12 mx-auto -mb-2.5">
+                          OFFICIAL SEAL
+                        </div>
+                        <p className="font-serif italic text-[10.5px] font-bold text-[#12166E]">Director</p>
+                        <div className="w-20 h-[1px] bg-slate-800 ml-auto"></div>
+                        <p className="text-[7px] font-bold text-slate-600 uppercase">Authorized Signatory</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* ================= পেছনের পিঠ (BACK SIDE) ================= */}
+                  <div
+                    id="id-card-back-face"
+                    className="pvc-card-face hidden w-[290px] min-h-[460px] rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-300 overflow-hidden flex-col justify-between relative select-none"
+                  >
+                    <div>
+                      <div className="bg-[#12166E] py-2 text-center">
+                        <span className="text-[9px] font-black tracking-widest text-amber-300 uppercase">
+                          IMPORTANT INSTRUCTIONS
+                        </span>
+                      </div>
+
+                      <div className="px-5 pt-3 text-center space-y-2.5">
+                        <div className="w-16 h-12 mx-auto rounded border border-slate-300 p-0.5 bg-white shadow-sm">
+                          <svg viewBox="0 0 120 90" className="w-full h-full">
+                            <polygon points="10,88 10,64 42,64 42,42 76,42 76,18 118,18 118,88" fill="#1D2088" />
+                            <text x="8" y="60" fill="#D32F2F" fontSize="15" fontWeight="bold" fontFamily="sans-serif" transform="rotate(-38 8,60)">
+                              Language Classroom
+                            </text>
+                          </svg>
+                        </div>
+
+                        <ul className="text-[9px] text-slate-600 text-left space-y-1.5 list-disc pl-4 leading-relaxed">
+                          <li>এই পরিচয়পত্রটি <b>Language Classroom</b>-এর সম্পত্তি এবং হস্তান্তরযোগ্য নয়।</li>
+                          <li>ক্লাস ও পরীক্ষার সময় এই কার্ডটি সঙ্গে রাখা বাধ্যতামূলক।</li>
+                          <li>কার্ডটি হারিয়ে গেলে নিচের ঠিকানা বা মোবাইল নম্বরে যোগাযোগ করে ফেরত দিন।</li>
+                        </ul>
+
+                        <div className="pt-1 flex flex-col items-center">
+                          <div className="p-1.5 rounded-xl border-2 border-[#12166E] bg-white">
+                            <img
+                              src={`https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(`LANGUAGE CLASSROOM ID | Name: ${lcUser.name} | ID: ${lcUser.roll} | Course: ${lcUser.course || 'Language'} | Session: ${lcUser.session || '2026-2027'} | Phone: ${lcUser.phone}`)}`}
+                              alt="QR Code"
+                              className="w-24 h-24"
+                            />
+                          </div>
+                          <p className="text-[8px] font-bold text-[#1B2294] mt-1">
+                            Scan QR to Verify Official Record
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="bg-[#12166E] text-white px-4 py-3 text-center space-y-0.5">
+                      <p className="text-[10px] font-extrabold tracking-wide text-amber-300">
                         LANGUAGE CLASSROOM
-                      </h3>
-                      <p className="text-[9px] text-blue-200 tracking-widest uppercase mt-0.5">
-                        Powered by EduNexus AI
+                      </p>
+                      <p className="text-[8.5px] text-slate-200 font-medium">
+                        📍 ঠিকানা: ব্রাহ্মণবাড়িয়া, বাংলাদেশ
+                      </p>
+                      <p className="text-[8.5px] text-amber-200 font-bold">
+                        📞 অফিস মোবাইল: 01765-216567
                       </p>
                     </div>
                   </div>
+
                 </div>
 
-                {/* প্রোফাইল ছবি, নাম ও পদবি ব্যাজ */}
-                <div className="px-5 pt-4 pb-3 flex flex-col items-center text-center relative">
-                  <div className="relative">
-                    <img
-                      src={user?.photoURL || '/logo.png'}
-                      alt={lcUser.name}
-                      className="w-20 h-20 rounded-2xl object-cover border-2 border-amber-400 shadow-lg bg-slate-800"
-                    />
-                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 shadow">
-                      {lcUser.role}
-                    </span>
-                  </div>
-
-                  <h4 className="mt-3.5 text-base font-extrabold tracking-tight text-white">
-                    {lcUser.name}
-                  </h4>
-                  <p className="text-[11px] font-semibold text-blue-300 mt-0.5">
-                    ID / রোল: <span className="text-white font-bold">{lcUser.roll}</span>
-                  </p>
-                </div>
-
-                {/* কার্ডের বিস্তারিত তথ্য টেবিল */}
-                <div className="px-5 py-2.5 mx-4 rounded-2xl bg-white/5 border border-white/10 space-y-1.5 text-[11px]">
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">মোবাইল নম্বর:</span>
-                    <span className="font-semibold text-slate-100">{lcUser.phone}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">ব্যাচ / সেকশন:</span>
-                    <span className="font-semibold text-slate-100">{lcUser.batch}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">বেতন / ফি স্ট্যাটাস:</span>
-                    <span className={`font-bold ${lcUser.feeStatus?.includes('Paid') ? 'text-emerald-400' : 'text-amber-300'}`}>
-                      {lcUser.feeStatus} {lcUser.lastPaidMonth ? `(${lcUser.lastPaidMonth})` : ''}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">উপস্থিতি ও গ্রেড:</span>
-                    <span className="font-semibold text-blue-300">{lcUser.attendance || '100%'} • {lcUser.resultGrade || 'N/A'}</span>
+                {/* ২. আলাদা একাডেমিক ও বেতন ড্যাশবোর্ড (ID কার্ডের বাইরে, প্রিন্টে আসবে না) */}
+                <div className={`p-3 rounded-2xl border space-y-2 no-print-btn ${cardBg}`}>
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="p-2 rounded-xl bg-slate-900/50 border border-slate-800">
+                      <p className="text-[10px] text-slate-400">বেতন / ফি</p>
+                      <p className={`text-xs font-extrabold mt-0.5 ${lcUser.feeStatus?.includes('Paid') ? 'text-emerald-400' : 'text-amber-400'}`}>
+                        {lcUser.feeStatus}
+                      </p>
+                      {lcUser.lastPaidMonth && <p className="text-[9px] text-slate-400">{lcUser.lastPaidMonth}</p>}
+                    </div>
+                    <div className="p-2 rounded-xl bg-slate-900/50 border border-slate-800">
+                      <p className="text-[10px] text-slate-400">উপস্থিতি</p>
+                      <p className="text-xs font-extrabold text-blue-400 mt-0.5">{lcUser.attendance || '100%'}</p>
+                    </div>
+                    <div className="p-2 rounded-xl bg-slate-900/50 border border-slate-800">
+                      <p className="text-[10px] text-slate-400">রেজাল্ট / গ্রেড</p>
+                      <p className="text-xs font-extrabold text-purple-400 mt-0.5">{lcUser.resultGrade || 'N/A'}</p>
+                    </div>
                   </div>
                   {lcUser.officialNote && (
-                    <div className="pt-1.5 mt-1 border-t border-white/10 text-[10px] text-amber-200">
-                      📌 <b>অফিসিয়াল নোট:</b> {lcUser.officialNote}
+                    <div className="p-2 rounded-xl bg-blue-500/10 border border-blue-500/20 text-[11px] text-blue-300">
+                      📌 <b>অফিসিয়াল নোটিশ:</b> {lcUser.officialNote}
                     </div>
                   )}
                 </div>
-
-                {/* নিচের ভেরিফিকেশন QR ও অনুমোদিত স্বাক্ষর বার */}
-                <div className="px-5 py-3.5 mt-2 flex items-center justify-between border-t border-white/10 bg-slate-950/40">
-                  <div className="flex items-center gap-2.5">
-                    <img
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(`LC-ID:${lcUser.roll}|Name:${lcUser.name}|Phone:${lcUser.phone}`)}`}
-                      alt="QR"
-                      className="w-11 h-11 rounded-lg bg-white p-1"
-                    />
-                    <div className="text-[9px] text-slate-400 leading-tight">
-                      <p className="text-emerald-400 font-bold uppercase">✓ Verified Digital ID</p>
-                      <p>Scan to verify</p>
-                      <p>membership</p>
-                    </div>
-                  </div>
-
-                  <div className="text-right">
-                    <p className="font-serif italic text-xs text-amber-300/90">EduNexus Host</p>
-                    <div className="w-20 h-[1px] bg-slate-500 my-0.5 ml-auto"></div>
-                    <p className="text-[8px] text-slate-400 uppercase tracking-wider">Authorized Signature</p>
-                  </div>
-                </div>
               </div>
+
 
     <div className="grid grid-cols-3 gap-2">
       <button onClick={() => window.print()} className="py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">ID প্রিন্ট / Save</button>
