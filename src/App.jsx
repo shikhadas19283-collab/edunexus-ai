@@ -2037,6 +2037,8 @@ export default function App() {
                   attendance: fd.get('attendance'),
                   resultGrade: fd.get('resultGrade'),
                   officialNote: fd.get('officialNote'),
+                  course: fd.get('course') || 'Language Course',
+                  session: fd.get('session') || '2026-2027',
                   updatedBy: `${updaterName} (${isHost ? 'Host' : 'Teacher'})`
                 };
                 if (isHost && fd.get('password')) {
@@ -2057,7 +2059,9 @@ export default function App() {
             <input name="attendance" defaultValue={m.attendance} placeholder="উপস্থিতি (95%)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
             <input name="resultGrade" defaultValue={m.resultGrade} placeholder="রেজাল্ট / গ্রেড (A+)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
             <input name="officialNote" defaultValue={m.officialNote || ''} placeholder="অফিসিয়াল মন্তব্য / নোটিশ" className={`col-span-2 px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-
+            <input name="course" defaultValue={m.course || ''} placeholder="কোর্স (যেমন: Spoken English)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+            <input name="session" defaultValue={m.session || '2026-2027'} placeholder="সেশন (যেমন: 2026-2027)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+                      
             {isHost ? (
               <input name="password" defaultValue={m.password} placeholder="পাসওয়ার্ড সেট করুন" required={!m.password} className={`col-span-2 px-2.5 py-1.5 rounded-lg border text-[11px] border-amber-500/40 ${inputBg}`} />
             ) : (
