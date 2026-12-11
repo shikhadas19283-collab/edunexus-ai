@@ -48,23 +48,47 @@ try {
 
 const playNotificationTone = () => {
   try {
+    // ১. মোবাইলে স্পষ্ট ডাবল ভাইব্রেশন
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate([350, 120, 450]);
+    }
+
+    // ২. উচ্চ-ভলিউম ও স্পষ্ট "টিং-টং" ডাবল-চাইম বেল সাউন্ড
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.18);
+
+    const playBell = (freq, startTime, duration) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.75, startTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration);
+    };
+
+    const now = ctx.currentTime;
+    playBell(659.25, now, 0.45);        // প্রথম নোট (টিং)
+    playBell(1046.50, now + 0.25, 0.8); // দ্বিতীয় নোট (টং)
+    playBell(1567.98, now + 0.5, 0.7);  // নিশ্চিতকরণ ইকো
   } catch {}
 };
 
 const triggerDeviceNotification = async (title, body) => {
   playNotificationTone();
+
+  // অ্যাপের ভেতরে ওপরে বড় পপ-আপ ব্যানার দেখানোর ইভেন্ট
+  try {
+    window.dispatchEvent(new CustomEvent('edunexus-live-notice', { detail: { title, body } }));
+  } catch {}
+
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   try {
     if ('serviceWorker' in navigator) {
@@ -74,7 +98,10 @@ const triggerDeviceNotification = async (title, body) => {
           body,
           icon: '/logo.png',
           badge: '/logo.png',
-          vibrate: [200, 100, 200]
+          vibrate: [350, 120, 450],
+          tag: 'lc-alert-' + Date.now(),
+          renotify: true,
+          requireInteraction: true
         });
         return;
       }
