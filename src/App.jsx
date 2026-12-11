@@ -1999,108 +1999,110 @@ export default function App() {
                     )}
                   </div>
                 ))}
-                {isTeacherOrHost && (
-  <div className={`p-3.5 rounded-2xl border space-y-3 ${cardBg}`}>
-    <div className="flex items-center justify-between">
-      <h4 className="text-xs font-bold text-blue-400">🎓 Language Classroom সদস্য ও বেতন ব্যবস্থাপনা ({lcAllMembers.length})</h4>
-      <span className="text-[10px] px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 font-semibold">
-        {isHost ? 'Host Full Access' : 'Teacher Edit Access'}
-      </span>
-    </div>
+                          {/* Host ও Teacher সদস্য ব্যবস্থাপনা (সার্চ বার + ক্লিন লিস্ট) */}
+          {isTeacherOrHost && (
+            <div className={`p-4 rounded-2xl border space-y-3 ${cardBg}`}>
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-bold text-blue-400">
+                  🎓 সদস্য ও আবেদন ডিরেক্টরি ({lcAllMembers.length})
+                </h4>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 font-semibold">
+                  {isHost ? 'Host Full Access' : 'Teacher Mode'}
+                </span>
+              </div>
 
-    <div className="space-y-2.5 max-h-80 overflow-y-auto">
-      {lcAllMembers.map((m) => (
-        <div key={m.id} className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2 text-xs">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-bold text-white">
-                {m.name}{' '}
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300">{m.role}</span>
-              </p>
-              <p className="text-[11px] text-slate-400">
-                নম্বর: {m.phone} {m.roll && `| রোল: ${m.roll}`}
-              </p>
-              {m.updatedBy && (
-                <p className="text-[9px] text-slate-500 mt-0.5">সর্বশেষ আপডেট: {m.updatedBy}</p>
-              )}
+              {/* ১. লাইভ সার্চ বার */}
+              <div className="relative">
+                <input
+                  type="text"
+                  value={lcSearchQuery}
+                  onChange={(e) => setLcSearchQuery(e.target.value)}
+                  placeholder="🔍 নাম, রোল নম্বর বা মোবাইল দিয়ে খুঁজুন..."
+                  className={`w-full px-3.5 py-2 rounded-xl border text-xs outline-none focus:border-blue-500 ${inputBg}`}
+                />
+                {lcSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setLcSearchQuery('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 hover:text-white"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              {/* ২. কুইক ফিল্টার ট্যাব */}
+              <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+                {[
+                  { id: 'all', label: `সব (${lcAllMembers.length})` },
+                  { id: 'pending', label: `অপেক্ষমাণ (${lcAllMembers.filter(x => x.status === 'pending').length})` },
+                  { id: 'Student', label: 'Student' },
+                  { id: 'Teacher', label: 'Teacher' }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setLcRoleFilter(tab.id)}
+                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition shrink-0 ${
+                      lcRoleFilter === tab.id
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-slate-800/60 text-slate-400 hover:text-slate-200'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* ৩. সংক্ষিপ্ত মেম্বার তালিকা (বাইরে কেবল নাম, রোল ও মোবাইল দেখাবে) */}
+              <div className="space-y-2 max-h-80 overflow-y-auto pr-0.5">
+                {lcAllMembers
+                  .filter((m) => {
+                    if (lcRoleFilter === 'pending' && m.status !== 'pending') return false;
+                    if (lcRoleFilter === 'Student' && m.role !== 'Student') return false;
+                    if (lcRoleFilter === 'Teacher' && m.role !== 'Teacher') return false;
+                    const q = lcSearchQuery.trim().toLowerCase();
+                    if (!q) return true;
+                    return (
+                      (m.name || '').toLowerCase().includes(q) ||
+                      (m.roll || '').toLowerCase().includes(q) ||
+                      (m.phone || '').toLowerCase().includes(q)
+                    );
+                  })
+                  .map((m) => (
+                    <div
+                      key={m.id}
+                      onClick={() => setEditingLcMember(m)}
+                      className="p-3 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-800 hover:border-blue-500/40 cursor-pointer transition flex items-center justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <p className="font-bold text-xs text-white truncate">{m.name}</p>
+                          <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
+                            m.role === 'Teacher' ? 'bg-purple-500/20 text-purple-300' : 'bg-blue-500/20 text-blue-300'
+                          }`}>
+                            {m.role}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                          রোল: <b className="text-blue-400">{m.roll || 'অনির্ধারিত'}</b> • 📱 {m.phone}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          m.status === 'approved' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'
+                        }`}>
+                          {m.status === 'approved' ? 'Approved' : 'Pending'}
+                        </span>
+                        <span className="text-xs text-slate-400">›</span>
+                      </div>
+                    </div>
+                  ))}
+              </div>
             </div>
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${m.status === 'approved' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}`}>
-              {m.status === 'approved' ? 'Approved' : 'Pending'}
-            </span>
-          </div>
-
-          {isHost && m.password && (
-            <p className="text-[11px] text-amber-300 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">
-              🔑 গোপন পাসওয়ার্ড (শুধু Host): <b className="select-all">{m.password}</b>
-            </p>
           )}
 
-                    <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              try {
-                const fd = new FormData(e.target);
-                const updaterName = userProfile?.displayName || user?.displayName || 'Admin';
-                const updatePayload = {
-                  status: 'approved',
-                  roll: fd.get('roll'),
-                  batch: fd.get('batch'),
-                  feeStatus: fd.get('feeStatus'),
-                  lastPaidMonth: fd.get('lastPaidMonth'),
-                  attendance: fd.get('attendance'),
-                  resultGrade: fd.get('resultGrade'),
-                  officialNote: fd.get('officialNote'),
-                  course: fd.get('course') || 'Language Course',
-                  session: fd.get('session') || '2026-2027',
-                  updatedBy: `${updaterName} (${isHost ? 'Host' : 'Teacher'})`
-                };
-                if (isHost && fd.get('password')) {
-                  updatePayload.password = fd.get('password');
-                                    } else if (!m.password && m.phone) {
-                    updatePayload.password = m.phone.slice(-4);
-                }
-                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users', m.id), updatePayload);
-                showToast(`✅ ${m.name}-এর বেতন ও অফিসিয়াল তথ্য অনুমোদিত হয়েছে!`);
-              } catch (err) {
-                showToast("❌ সেভ এরর: " + err.message);
-              }
-            }}
-            className="grid grid-cols-2 gap-1.5 pt-1"
-          >
-                        <input name="roll" defaultValue={m.roll} placeholder={m.role === 'Teacher' ? "টিচার আইডি (LC-T01)" : "রোল নম্বর (LC-101)"} required className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-            <input name="course" defaultValue={m.course || ''} placeholder={m.role === 'Teacher' ? "বিষয় / পদবি (যেমন: Senior Teacher)" : "কোর্স (যেমন: Spoken English)"} className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-            <input name="feeStatus" defaultValue={m.feeStatus === 'Pending' ? '' : m.feeStatus} placeholder={m.role === 'Teacher' ? "সম্মানী / বেতন (Paid / ৳৮০০০)" : "বেতন (Paid / Due ৳৫০০)"} required className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-            <input name="lastPaidMonth" defaultValue={m.lastPaidMonth || ''} placeholder="মাসের নাম (যেমন: ডিসেম্বর)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-
-            {m.role !== 'Teacher' && (
-              <>
-                <input name="batch" defaultValue={m.batch === 'Pending' ? '' : m.batch} placeholder="ব্যাচ নাম" required className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-                <input name="session" defaultValue={m.session || '2026-2027'} placeholder="সেশন (2026-2027)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-                <input name="attendance" defaultValue={m.attendance} placeholder="উপস্থিতি (95%)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-                <input name="resultGrade" defaultValue={m.resultGrade} placeholder="রেজাল্ট / গ্রেড (A+)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-              </>
-            )}
-
-            <input name="officialNote" defaultValue={m.officialNote || ''} placeholder="অফিসিয়াল মন্তব্য / নোটিশ" className={`col-span-2 px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-
-            {isHost ? (
-              <input name="password" defaultValue={m.password} placeholder="পাসওয়ার্ড সেট করুন" required={!m.password} className={`col-span-2 px-2.5 py-1.5 rounded-lg border text-[11px] border-amber-500/40 ${inputBg}`} />
-            ) : (
-              <div className="col-span-2 px-2.5 py-1 rounded-lg bg-slate-800/40 text-[10px] text-slate-400 flex items-center justify-between">
-                <span>🔒 পাসওয়ার্ড শুধুমাত্র Host দ্বারা নিয়ন্ত্রিত</span>
-                <span>Teacher Edit Mode</span>
-              </div>
-            )}
-
-            <button type="submit" className="col-span-2 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold">
-              {m.status === 'pending' ? '✅ অনুমোদন (Approve) ও সেভ করুন' : '💾 বেতন ও অফিসিয়াল তথ্য সেভ করুন'}
-            </button>
-          </form>
-        </div>
-      ))}
-    </div>
-  </div>
-)}
               </div>
             )}
           </div>
@@ -2702,6 +2704,204 @@ export default function App() {
           </div>
         )}
       </main>
+      {/* মেম্বার ডিটেইলস ও এডিট মডাল */}
+      {editingLcMember && (
+        <div onClick={() => setEditingLcMember(null)} className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div onClick={(e) => e.stopPropagation()} className={`w-full max-w-md rounded-2xl border p-5 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto ${cardBg}`}>
+            <div className="flex items-center justify-between border-b border-slate-700/40 pb-2.5">
+              <div>
+                <h3 className="text-sm font-bold text-blue-400">
+                  {editingLcMember.name} ({editingLcMember.role})
+                </h3>
+                <p className="text-[11px] text-slate-400">📱 মোবাইল: {editingLcMember.phone}</p>
+              </div>
+              <button onClick={() => setEditingLcMember(null)} className="text-slate-400 hover:text-rose-500">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* কেবল Host পাসওয়ার্ড দেখতে পাবেন */}
+            {isHost && editingLcMember.password && (
+              <div className="text-[11px] text-amber-300 bg-amber-500/10 px-3 py-1.5 rounded-xl border border-amber-500/20 flex items-center justify-between">
+                <span>🔑 বর্তমান পাসওয়ার্ড (শুধু Host):</span>
+                <b className="select-all text-xs">{editingLcMember.password}</b>
+              </div>
+            )}
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                try {
+                  const fd = new FormData(e.target);
+                  const updaterName = userProfile?.displayName || user?.displayName || 'Admin';
+                  const updatePayload = {
+                    status: 'approved',
+                    name: fd.get('name') || editingLcMember.name,
+                    phone: fd.get('phone') || editingLcMember.phone,
+                    roll: fd.get('roll'),
+                    course: fd.get('course') || (editingLcMember.role === 'Teacher' ? 'Faculty' : 'Language Course'),
+                    feeStatus: fd.get('feeStatus'),
+                    lastPaidMonth: fd.get('lastPaidMonth'),
+                    officialNote: fd.get('officialNote'),
+                    updatedBy: `${updaterName} (${isHost ? 'Host' : 'Teacher'})`
+                  };
+
+                  if (editingLcMember.role !== 'Teacher') {
+                    updatePayload.batch = fd.get('batch');
+                    updatePayload.session = fd.get('session') || '2026-2027';
+                    updatePayload.attendance = fd.get('attendance');
+                    updatePayload.resultGrade = fd.get('resultGrade');
+                  }
+
+                  if (isHost && fd.get('password')) {
+                    updatePayload.password = fd.get('password');
+                  } else if (!editingLcMember.password && editingLcMember.phone) {
+                    updatePayload.password = editingLcMember.phone.slice(-4);
+                  }
+
+                  await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users', editingLcMember.id), updatePayload);
+                  showToast(`✅ ${updatePayload.name}-এর তথ্য সেভ হয়েছে!`);
+                  setEditingLcMember(null);
+                } catch (err) {
+                  showToast("❌ সেভ এরর: " + err.message);
+                }
+              }}
+              className="grid grid-cols-2 gap-2 text-xs"
+            >
+              <div className="col-span-2 grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-0.5">নাম</label>
+                  <input name="name" defaultValue={editingLcMember.name} required className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+                </div>
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-0.5">মোবাইল নম্বর</label>
+                  <input name="phone" defaultValue={editingLcMember.phone} required className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] text-slate-400 block mb-0.5">
+                  {editingLcMember.role === 'Teacher' ? 'টিচার আইডি (অটো)' : 'রোল নম্বর (অটো)'}
+                </label>
+                <input
+                  name="roll"
+                  defaultValue={editingLcMember.roll || generateNextLcRoll(editingLcMember.role)}
+                  required
+                  className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] font-bold text-blue-400 ${inputBg}`}
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] text-slate-400 block mb-0.5">
+                  {editingLcMember.role === 'Teacher' ? 'বিষয় / পদবি' : 'কোর্স'}
+                </label>
+                <input
+                  name="course"
+                  defaultValue={editingLcMember.course || ''}
+                  placeholder={editingLcMember.role === 'Teacher' ? 'Senior Teacher' : 'Spoken English'}
+                  className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] text-slate-400 block mb-0.5">
+                  {editingLcMember.role === 'Teacher' ? 'সম্মানী / বেতন' : 'বেতন / ফি'}
+                </label>
+                <input
+                  name="feeStatus"
+                  defaultValue={editingLcMember.feeStatus === 'Pending' ? '' : editingLcMember.feeStatus}
+                  placeholder="Paid / Due ৳৫০০"
+                  required
+                  className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] text-slate-400 block mb-0.5">মাসের নাম</label>
+                <input
+                  name="lastPaidMonth"
+                  defaultValue={editingLcMember.lastPaidMonth || ''}
+                  placeholder="ডিসেম্বর ২০২৬"
+                  className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
+                />
+              </div>
+
+              {editingLcMember.role !== 'Teacher' && (
+                <>
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-0.5">ব্যাচ নাম</label>
+                    <input
+                      name="batch"
+                      defaultValue={editingLcMember.batch === 'Pending' ? '' : editingLcMember.batch}
+                      placeholder="Batch-A"
+                      required
+                      className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-0.5">সেশন</label>
+                    <input
+                      name="session"
+                      defaultValue={editingLcMember.session || '2026-2027'}
+                      className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-0.5">উপস্থিতি (%)</label>
+                    <input
+                      name="attendance"
+                      defaultValue={editingLcMember.attendance || '100%'}
+                      className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] text-slate-400 block mb-0.5">রেজাল্ট / গ্রেড</label>
+                    <input
+                      name="resultGrade"
+                      defaultValue={editingLcMember.resultGrade || 'N/A'}
+                      className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
+                    />
+                  </div>
+                </>
+              )}
+
+              <div className="col-span-2">
+                <label className="text-[10px] text-slate-400 block mb-0.5">অফিসিয়াল মন্তব্য / নোটিশ</label>
+                <input
+                  name="officialNote"
+                  defaultValue={editingLcMember.officialNote || ''}
+                  placeholder="যেকোনো অফিসিয়াল বার্তা..."
+                  className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
+                />
+              </div>
+
+              {isHost ? (
+                <div className="col-span-2">
+                  <label className="text-[10px] text-amber-400 block mb-0.5">পাসওয়ার্ড (শুধু Host)</label>
+                  <input
+                    name="password"
+                    defaultValue={editingLcMember.password}
+                    placeholder="পাসওয়ার্ড সেট করুন"
+                    required={!editingLcMember.password}
+                    className={`w-full px-2.5 py-1.5 rounded-lg border border-amber-500/40 text-[11px] ${inputBg}`}
+                  />
+                </div>
+              ) : (
+                <div className="col-span-2 px-2.5 py-1.5 rounded-lg bg-slate-800/50 text-[10px] text-slate-400">
+                  🔒 প্রাথমিক পাসওয়ার্ড: ফোনের শেষ ৪ ডিজিট (শুধু Host বদলাতে পারবেন)
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="col-span-2 mt-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition"
+              >
+                {editingLcMember.status === 'pending' ? '✅ অনুমোদন (Approve) ও সেভ করুন' : '💾 তথ্য আপডেট করুন'}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* বটম নেভিগেশন বার */}
             <nav className="fixed bottom-3 inset-x-3 z-30 pointer-events-none">
