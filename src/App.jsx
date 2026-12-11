@@ -2043,6 +2043,8 @@ export default function App() {
                 };
                 if (isHost && fd.get('password')) {
                   updatePayload.password = fd.get('password');
+                                    } else if (!m.password && m.phone) {
+                    updatePayload.password = m.phone.slice(-4);
                 }
                 await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users', m.id), updatePayload);
                 showToast(`✅ ${m.name}-এর বেতন ও অফিসিয়াল তথ্য অনুমোদিত হয়েছে!`);
