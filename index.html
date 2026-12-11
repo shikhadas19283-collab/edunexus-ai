@@ -16,22 +16,33 @@
         body * {
           visibility: hidden !important;
         }
-        #printable-id-card, #printable-id-card * {
+        #printable-id-card-wrapper, #printable-id-card-wrapper * {
           visibility: visible !important;
           -webkit-print-color-adjust: exact !important;
           print-color-adjust: exact !important;
         }
-        #printable-id-card {
+        #printable-id-card-wrapper {
           position: fixed !important;
           left: 50% !important;
           top: 50% !important;
           transform: translate(-50%, -50%) !important;
-          width: 340px !important;
-          margin: 0 !important;
-          box-shadow: none !important;
-          border: 2px solid #1e3a8a !important;
+          display: flex !important;
+          flex-direction: row !important;
+          gap: 20px !important;
+          width: auto !important;
+          background: transparent !important;
         }
-            }
+        .pvc-card-face {
+          display: flex !important;
+          width: 310px !important;
+          height: 495px !important;
+          box-shadow: none !important;
+          border: 1.5px solid #cbd5e1 !important;
+        }
+        .no-print-btn {
+          display: none !important;
+        }
+      }
     </style>
   <body class="bg-slate-50 text-slate-900 antialiased">
     <div id="root"></div>
