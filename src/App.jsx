@@ -1052,6 +1052,21 @@ export default function App() {
         timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
       addXp(5);
+            const targetTokens = allUsers
+        .filter((u) => u.id !== user.uid && u.fcmToken)
+        .map((u) => u.fcmToken);
+      if (targetTokens.length > 0) {
+        const senderName = isAnonymousMsg ? '🕵️ Anonymous Doubt' : (userProfile?.displayName || user.displayName || 'Student');
+        fetch('/api/send-push', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tokens: targetTokens,
+            title: `💬 ${senderName} (Language Classroom)`,
+            body: textToSend || '📷 একটি ছবি পাঠিয়েছেন'
+          })
+        }).catch(() => {});
+      }
     } catch { showToast("ছবি বড় হওয়ায় পাঠানো যায়নি।"); } finally { setSendingComm(false); }
   };
 
@@ -1084,6 +1099,20 @@ export default function App() {
     });
     setNoticeTitle(''); setNoticeBody('');
     showToast("📢 নোটিশ প্রকাশিত হয়েছে!");
+        const targetTokens = allUsers
+      .filter((u) => u.id !== user.uid && u.fcmToken)
+      .map((u) => u.fcmToken);
+    if (targetTokens.length > 0) {
+      fetch('/api/send-push', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tokens: targetTokens,
+          title: `📢 নতুন নোটিশ: ${titleStr}`,
+          body: bodyStr
+        })
+      }).catch(() => {});
+    }
   };
 
   const handleCreatePoll = async (e) => {
