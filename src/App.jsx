@@ -331,7 +331,20 @@ export default function App() {
   const [oldPass, setOldPass] = useState('');
   const [newPass, setNewPass] = useState('');
   const [lcAllMembers, setLcAllMembers] = useState([]);
+  const [lcSearchQuery, setLcSearchQuery] = useState('');
+  const [lcRoleFilter, setLcRoleFilter] = useState('all'); // 'all' | 'pending' | 'Student' | 'Teacher'
+  const [editingLcMember, setEditingLcMember] = useState(null);
 
+  // অটোমেটিক পরবর্তী রোল নম্বর জেনারেট করার ফাংশন (যেমন: LC-01, LC-02 বা LC-T01)
+  const generateNextLcRoll = (role) => {
+    const prefix = role === 'Teacher' ? 'LC-T' : 'LC-';
+    const existingNums = lcAllMembers
+      .filter((item) => item.roll && item.roll.startsWith(prefix))
+      .map((item) => parseInt(item.roll.replace(prefix, ''), 10))
+      .filter((n) => !isNaN(n));
+    const nextNum = existingNums.length > 0 ? Math.max(...existingNums) + 1 : 1;
+    return `${prefix}${String(nextNum).padStart(2, '0')}`;
+  };
   useEffect(() => {
     const canManageLc = userProfile?.role === 'host' || userProfile?.role === 'teacher' || (user?.email && HOST_EMAILS.includes(user.email.toLowerCase()));
     if (!canManageLc) return;
@@ -2054,16 +2067,22 @@ export default function App() {
             }}
             className="grid grid-cols-2 gap-1.5 pt-1"
           >
-            <input name="roll" defaultValue={m.roll} placeholder="রোল নম্বর (LC-101)" required className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-            <input name="batch" defaultValue={m.batch === 'Pending' ? '' : m.batch} placeholder="ব্যাচ নাম" required className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-            <input name="feeStatus" defaultValue={m.feeStatus === 'Pending' ? '' : m.feeStatus} placeholder="বেতন (Paid / Due ৳৫০০)" required className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+                        <input name="roll" defaultValue={m.roll} placeholder={m.role === 'Teacher' ? "টিচার আইডি (LC-T01)" : "রোল নম্বর (LC-101)"} required className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+            <input name="course" defaultValue={m.course || ''} placeholder={m.role === 'Teacher' ? "বিষয় / পদবি (যেমন: Senior Teacher)" : "কোর্স (যেমন: Spoken English)"} className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+            <input name="feeStatus" defaultValue={m.feeStatus === 'Pending' ? '' : m.feeStatus} placeholder={m.role === 'Teacher' ? "সম্মানী / বেতন (Paid / ৳৮০০০)" : "বেতন (Paid / Due ৳৫০০)"} required className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
             <input name="lastPaidMonth" defaultValue={m.lastPaidMonth || ''} placeholder="মাসের নাম (যেমন: ডিসেম্বর)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-            <input name="attendance" defaultValue={m.attendance} placeholder="উপস্থিতি (95%)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-            <input name="resultGrade" defaultValue={m.resultGrade} placeholder="রেজাল্ট / গ্রেড (A+)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+
+            {m.role !== 'Teacher' && (
+              <>
+                <input name="batch" defaultValue={m.batch === 'Pending' ? '' : m.batch} placeholder="ব্যাচ নাম" required className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+                <input name="session" defaultValue={m.session || '2026-2027'} placeholder="সেশন (2026-2027)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+                <input name="attendance" defaultValue={m.attendance} placeholder="উপস্থিতি (95%)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+                <input name="resultGrade" defaultValue={m.resultGrade} placeholder="রেজাল্ট / গ্রেড (A+)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
+              </>
+            )}
+
             <input name="officialNote" defaultValue={m.officialNote || ''} placeholder="অফিসিয়াল মন্তব্য / নোটিশ" className={`col-span-2 px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-            <input name="course" defaultValue={m.course || ''} placeholder="কোর্স (যেমন: Spoken English)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-            <input name="session" defaultValue={m.session || '2026-2027'} placeholder="সেশন (যেমন: 2026-2027)" className={`px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`} />
-                      
+
             {isHost ? (
               <input name="password" defaultValue={m.password} placeholder="পাসওয়ার্ড সেট করুন" required={!m.password} className={`col-span-2 px-2.5 py-1.5 rounded-lg border text-[11px] border-amber-500/40 ${inputBg}`} />
             ) : (
