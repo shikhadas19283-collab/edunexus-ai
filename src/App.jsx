@@ -1711,7 +1711,23 @@ export default function App() {
               <button type="button" onClick={handleVoiceInput} className={`p-3 rounded-xl border transition ${isListening ? 'bg-rose-600 text-white border-rose-500 animate-pulse' : `${cardBg} hover:border-emerald-500`}`}>
                 <Mic className={`w-5 h-5 ${isListening ? 'text-white' : 'text-emerald-500'}`} />
               </button>
-              <input type="text" value={inputMsg} onChange={(e) => setInputMsg(e.target.value)} placeholder="প্রশ্ন লিখুন বা খাতার ছবি দিন..." className={`flex-1 px-3.5 py-3 rounded-xl border text-sm outline-none focus:border-blue-500 transition ${inputBg}`} />
+                            <textarea
+                rows={1}
+                value={inputMsg}
+                onChange={(e) => {
+                  setInputMsg(e.target.value);
+                  e.target.style.height = 'auto';
+                  e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey && window.innerWidth >= 768) {
+                    e.preventDefault();
+                    handleSendMessage(e);
+                  }
+                }}
+                placeholder="প্রশ্ন লিখুন বা ছবি দিন..."
+                className={`flex-1 px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-blue-500 resize-none max-h-32 leading-snug ${inputBg}`}
+              />
               <button type="submit" disabled={isTyping || (!inputMsg.trim() && tutorImages.length === 0)} className="p-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white shadow-sm transition">
                 <Send className="w-5 h-5" />
               </button>
@@ -1839,7 +1855,23 @@ export default function App() {
 
                 <form onSubmit={handleSendGroupMsg} className="mt-2 flex gap-2 items-center">
                   <label className={`p-3 rounded-xl border cursor-pointer ${cardBg}`}><ImageIcon className="w-5 h-5 text-emerald-400" /><input type="file" accept="image/*" multiple onChange={handleCommImageSelect} className="hidden" /></label>
-                  <input type="text" value={commInput} onChange={(e) => setCommInput(e.target.value)} placeholder={isAnonymousMsg ? "নাম গোপন রেখে প্রশ্ন লিখুন..." : "ডাউট বা সহপাঠীর সাহায্য লিখুন..."} className={`flex-1 rounded-xl border px-3.5 py-3 text-sm outline-none ${inputBg}`} />
+                                <textarea
+                rows={1}
+                value={commInput}
+                onChange={(e) => {
+                  setCommInput(e.target.value);
+                  e.target.style.height = 'auto';
+                  e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey && window.innerWidth >= 768) {
+                    e.preventDefault();
+                    handleSendGroupMsg(e);
+                  }
+                }}
+                placeholder={isAnonymousMsg ? "নাম গোপন রেখে ডাউট লিখুন..." : "ডাউট বা সহপাঠীর সাহায্য লিখুন..."}
+                className={`flex-1 px-3.5 py-2.5 rounded-xl border text-sm outline-none focus:border-emerald-500 resize-none max-h-32 leading-snug ${inputBg}`}
+              />
                   <button type="submit" disabled={sendingComm} className="bg-emerald-600 text-white p-3 rounded-xl"><Send className="w-5 h-5" /></button>
                 </form>
               </div>
