@@ -361,7 +361,78 @@ export default function App() {
   const [lcSearchQuery, setLcSearchQuery] = useState('');
   const [lcRoleFilter, setLcRoleFilter] = useState('all'); // 'all' | 'pending' | 'Student' | 'Teacher'
   const [editingLcMember, setEditingLcMember] = useState(null);
+  // === স্কুল ম্যানেজমেন্ট ও সিলেকশন স্টেট (কেবল Host এবং Teacher-এর জন্য) ===
+  const canManageSchools =
+    userProfile?.role === 'host' ||
+    userProfile?.role === 'teacher' ||
+    (user?.email && HOST_EMAILS.includes(user.email));
 
+  const [schoolsList, setSchoolsList] = useState(() => {
+    try {
+      const saved = localStorage.getItem('lc_schools_list');
+      return saved ? JSON.parse(saved) : [
+        { id: 'default-lc', name: 'Language Classroom Main Branch', address: 'Main Campus' }
+      ];
+    } catch {
+      return [{ id: 'default-lc', name: 'Language Classroom Main Branch', address: 'Main Campus' }];
+    }
+  });
+  const [selectedSchool, setSelectedSchool] = useState(() => {
+    try {
+      const saved = localStorage.getItem('lc_selected_school');
+      return saved ? JSON.parse(saved) : { id: 'default-lc', name: 'Language Classroom Main Branch', address: 'Main Campus' };
+    } catch {
+      return { id: 'default-lc', name: 'Language Classroom Main Branch', address: 'Main Campus' };
+    }
+  });
+  const [showAddSchoolModal, setShowAddSchoolModal] = useState(false);
+  const [newSchoolName, setNewSchoolName] = useState('');
+  const [newSchoolAddress, setNewSchoolAddress] = useState('');
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('lc_schools_list', JSON.stringify(schoolsList));
+    } catch {}
+  }, [schoolsList]);
+
+  useEffect(() => {
+    try {
+      if (selectedSchool) {
+        localStorage.setItem('lc_selected_school', JSON.stringify(selectedSchool));
+      }
+    } catch {}
+  }, [selectedSchool]);
+
+  const handleAddAndSelectSchool = (e) => {
+    e.preventDefault();
+    if (!canManageSchools) return;
+
+    const trimmedName = newSchoolName.trim();
+    if (!trimmedName) return;
+
+    const existing = schoolsList.find(
+      (s) => s.name.toLowerCase() === trimmedName.toLowerCase()
+    );
+    if (existing) {
+      setSelectedSchool(existing);
+      setNewSchoolName('');
+      setNewSchoolAddress('');
+      setShowAddSchoolModal(false);
+      return;
+    }
+
+    const createdSchool = {
+      id: 'school_' + Date.now(),
+      name: trimmedName,
+      address: newSchoolAddress.trim() || 'Bangladesh'
+    };
+
+    setSchoolsList((prev) => [createdSchool, ...prev]);
+    setSelectedSchool(createdSchool);
+    setNewSchoolName('');
+    setNewSchoolAddress('');
+    setShowAddSchoolModal(false);
+  };
   // অটোমেটিক পরবর্তী রোল নম্বর জেনারেট করার ফাংশন (যেমন: LC-01, LC-02 বা LC-T01)
   const generateNextLcRoll = (role) => {
     const prefix = role === 'Teacher' ? 'LC-T' : 'LC-';
@@ -1567,6 +1638,121 @@ export default function App() {
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+            {/* === স্কুল সিলেকশন ও নতুন স্কুল অ্যাড বার (কেবল Host এবং Teacher মোডে দৃশ্যমান) === */}
+      {canManageSchools && (
+        <div className="max-w-3xl mx-auto w-full px-3.5 pt-2.5">
+          <div className="rounded-xl border border-amber-500/30 bg-slate-900/90 p-3 space-y-2 shadow-sm">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <span className="text-[10px] uppercase tracking-wider text-amber-400 font-bold block">
+                  {userProfile?.role === 'host' ? '🛡️ Host Control' : '👨‍🏫 Teacher Control'} • নির্বাচিত স্কুল / প্রতিষ্ঠান
+                </span>
+                <h3 className="text-xs font-extrabold text-white truncate max-w-[210px]">
+                  🏫 {selectedSchool?.name || 'স্কুল নির্বাচন করুন'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddSchoolModal(true)}
+                className="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold transition shrink-0"
+              >
+                + Add School
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+              {schoolsList.map((school) => {
+                const isActive = selectedSchool?.id === school.id;
+                return (
+                  <button
+                    key={school.id}
+                    type="button"
+                    onClick={() => setSelectedSchool(school)}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition ${
+                      isActive
+                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+                        : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:border-slate-500'
+                    }`}
+                  >
+                    {isActive ? '✓ ' : ''}{school.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* === নতুন স্কুল যুক্ত করার পপ-আপ মডাল (কেবল Host এবং Teacher-এর জন্য) === */}
+      {canManageSchools && showAddSchoolModal && (
+        <div
+          onClick={() => setShowAddSchoolModal(false)}
+          className="fixed inset-0 z-[999] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl bg-slate-900 border border-amber-500/40 p-5 shadow-2xl space-y-4 text-white"
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
+              <h3 className="text-sm font-extrabold text-amber-400">
+                🏫 নতুন স্কুল যোগ করুন ({userProfile?.role === 'host' ? 'Host' : 'Teacher'})
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowAddSchoolModal(false)}
+                className="text-slate-400 hover:text-rose-400 text-sm font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleAddAndSelectSchool} className="space-y-3">
+              <div>
+                <label className="text-[11px] text-slate-300 font-semibold block mb-1">
+                  স্কুলের নাম *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="যেমন: Brahmanbaria Govt. High School"
+                  value={newSchoolName}
+                  onChange={(e) => setNewSchoolName(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] text-slate-300 font-semibold block mb-1">
+                  ঠিকানা / শাখা (ঐচ্ছিক)
+                </label>
+                <input
+                  type="text"
+                  placeholder="যেমন: সদর, ব্রাহ্মণবাড়িয়া"
+                  value={newSchoolAddress}
+                  onChange={(e) => setNewSchoolAddress(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddSchoolModal(false)}
+                  className="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold"
+                >
+                  বাতিল
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold"
+                >
+                  যুক্ত করুন ও সিলেক্ট করুন
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
