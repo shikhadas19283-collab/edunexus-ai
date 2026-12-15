@@ -1568,15 +1568,17 @@ export default function App() {
             <header className={`sticky top-0 z-30 backdrop-blur-xl border-b px-3.5 py-2.5 transition-colors ${darkMode ? 'bg-[#0B0F19]/85 border-slate-800/80 text-slate-100' : 'bg-white/85 border-slate-200/80 text-slate-900'}`}>
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm shadow-blue-600/30">
-              E
-            </div>
+                        <img
+              src="/IMG_be86c95a-41a7-45b3-b543-6e15af4e1fe8.jpg"
+              alt="Language Classroom"
+              className="w-10 h-8 rounded-lg object-contain bg-white p-0.5 border border-slate-300 shadow-sm shrink-0"
+            />
             <div>
               <div className="flex items-center gap-1.5">
-                <h1 className="font-bold text-sm tracking-tight leading-none">EduNexus</h1>
+                <h1 className="font-bold text-sm tracking-tight leading-none">Language Classroom</h1>
                 {user && roleBadge()}
               </div>
-              <span className="text-[10px] text-slate-400 font-medium">Smart Classroom • <span className="text-blue-500 font-semibold">{xp} XP</span></span>
+              <span className="text-[10px] text-slate-400 font-medium">Smart Learning • <span className="text-blue-500 font-bold">{xp} XP</span></span>
             </div>
           </div>
 
@@ -1597,22 +1599,22 @@ export default function App() {
 
             {!authLoading && (
               user ? (
-                <div className={`flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full border ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'}`}>
-                  <img src={userProfile?.photoURL || user.photoURL || '/logo.png'} alt="User" className="w-6 h-6 rounded-full object-cover" />
-                  <button onClick={handleLogout} className="text-slate-400 hover:text-rose-500 transition" title="Logout"><LogOut className="w-3.5 h-3.5" /></button>
-                </div>
-              ) : (
-                <button onClick={handleGoogleSignIn} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition">
-                  <LogIn className="w-3.5 h-3.5" /><span>Sign In</span>
-                </button>
-              )
-            )}
-          </div>
+                              <div className={`flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full border ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                <img src={userProfile?.photoURL || user.photoURL || '/IMG_be86c95a-41a7-45b3-b543-6e15af4e1fe8.jpg'} alt="User" className="w-6 h-6 rounded-full object-cover" />
+                <button onClick={handleLogout} className="text-slate-400 hover:text-rose-500 transition" title="Logout"><LogOut className="w-3.5 h-3.5" /></button>
+              </div>
+            ) : (
+              <button onClick={handleGoogleSignIn} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                <LogIn className="w-3.5 h-3.5" /><span>Sign In</span>
+              </button>
+            )
+          )}
         </div>
-      </header>
+      </div>
+    </header>
 
-      <main className="flex-1 max-w-3xl w-full mx-auto p-3 pb-24 flex flex-col">
-        {/* ট্যাব ১: AI STUDIO */}
+    <main className="flex-1 max-w-3xl w-full mx-auto p-3 pb-24 flex flex-col">
+      {/* ট্যাব ১: AI STUDIO */}
                 {activeTab === 'tutor' && (
           <div className="flex-1 flex flex-col">
             <div className="flex items-center justify-between mb-2.5 px-0.5 gap-2">
