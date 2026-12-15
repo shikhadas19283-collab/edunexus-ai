@@ -1,23 +1,22 @@
 {
-  "name": "EduNexus AI Study Platform",
-  "short_name": "EduNexus AI",
-  "description": "All-in-One AI Study, Group Chat & Learning Platform",
+  "name": "Language Classroom",
+  "short_name": "Language Classroom",
+  "description": "Smart Learning & Classroom Platform by Language Classroom",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#4f46e5",
-  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#12166E",
   "icons": [
     {
-      "src": "/logo.png",
+      "src": "/IMG_be86c95a-41a7-45b3-b543-6e15af4e1fe8.jpg",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/jpeg",
+      "purpose": "any maskable"
     },
     {
-      "src": "/logo.png",
+      "src": "/IMG_be86c95a-41a7-45b3-b543-6e15af4e1fe8.jpg",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]
