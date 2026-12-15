@@ -323,7 +323,7 @@ export default function App() {
     {
       id: 1,
       sender: 'ai',
-      text: 'স্বাগতম! আমি EduNexus AI। এখন থেকে খাতার উত্তর মূল্যায়ন (Answer Sheet Evaluator), বইয়ের পাতার অনুবাদ/সারাংশ, Spoken English, Teach the AI এবং AI ডিবেট—সবই এখানে পাবে!',
+      text: 'স্বাগতম! আমি Language Classroom AI। এখন থেকে খাতার উত্তর মূল্যায়ন (Answer Sheet Evaluator), বইয়ের পাতার অনুবাদ/সারাংশ, Spoken English, Teach the AI এবং AI ডিবেট—সবই এখানে পাবে!',
       time: 'Now'
     }
   ];
