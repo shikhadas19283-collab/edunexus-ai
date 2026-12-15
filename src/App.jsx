@@ -1336,13 +1336,15 @@ export default function App() {
       <div className={`min-h-screen flex flex-col justify-between px-5 py-8 ${bgMain}`}>
         {/* টপ ব্র্যান্ড হেডার */}
         <header className="max-w-md mx-auto w-full flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-blue-600/20">
-              E
-            </div>
+                    <div className="flex items-center gap-2.5">
+            <img
+              src="/IMG_20261215_201328.jpg"
+              alt="Language Classroom"
+              className="w-11 h-9 rounded-lg object-contain bg-white p-0.5 border border-slate-300 shadow-sm shrink-0"
+            />
             <div>
-              <h1 className="text-base font-extrabold tracking-tight leading-none">EduNexus</h1>
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-blue-500">Learning OS</span>
+              <h1 className="text-base font-extrabold tracking-tight leading-none">Language Classroom</h1>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-blue-500">Smart Learning</span>
             </div>
           </div>
           <button
@@ -1404,11 +1406,15 @@ export default function App() {
         </main>
 
         {/* প্রফেশনাল ফুটার */}
-        <footer className="max-w-md mx-auto w-full text-center border-t border-slate-800/50 pt-4">
+                <footer className="max-w-md mx-auto w-full text-center border-t border-slate-800/50 pt-4 space-y-1">
           <p className="text-[11px] text-slate-500 font-medium">
-            © {new Date().getFullYear()} EduNexus Technologies • All Rights Reserved
+            © {new Date().getFullYear()} Language Classroom • All Rights Reserved
+          </p>
+          <p className="text-[11px] text-slate-400">
+            Founded & Developed by <span className="text-blue-400 font-semibold">Tonmoy Sarker Udoy</span>
           </p>
         </footer>
+      
       </div>
     );
   }
