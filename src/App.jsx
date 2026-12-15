@@ -370,19 +370,9 @@ export default function App() {
   const [schoolsList, setSchoolsList] = useState(() => {
     try {
       const saved = localStorage.getItem('lc_schools_list');
-      return saved ? JSON.parse(saved) : [
-        { id: 'default-lc', name: 'Language Classroom Main Branch', address: 'Main Campus' }
-      ];
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return [{ id: 'default-lc', name: 'Language Classroom Main Branch', address: 'Main Campus' }];
-    }
-  });
-  const [selectedSchool, setSelectedSchool] = useState(() => {
-    try {
-      const saved = localStorage.getItem('lc_selected_school');
-      return saved ? JSON.parse(saved) : { id: 'default-lc', name: 'Language Classroom Main Branch', address: 'Main Campus' };
-    } catch {
-      return { id: 'default-lc', name: 'Language Classroom Main Branch', address: 'Main Campus' };
+      return [];
     }
   });
   const [showAddSchoolModal, setShowAddSchoolModal] = useState(false);
@@ -395,14 +385,6 @@ export default function App() {
     } catch {}
   }, [schoolsList]);
 
-  useEffect(() => {
-    try {
-      if (selectedSchool) {
-        localStorage.setItem('lc_selected_school', JSON.stringify(selectedSchool));
-      }
-    } catch {}
-  }, [selectedSchool]);
-
   const handleAddAndSelectSchool = (e) => {
     e.preventDefault();
     if (!canManageSchools) return;
@@ -413,22 +395,20 @@ export default function App() {
     const existing = schoolsList.find(
       (s) => s.name.toLowerCase() === trimmedName.toLowerCase()
     );
-    if (existing) {
-      setSelectedSchool(existing);
-      setNewSchoolName('');
-      setNewSchoolAddress('');
-      setShowAddSchoolModal(false);
-      return;
+    const targetSchoolName = existing ? existing.name : trimmedName;
+
+    if (!existing) {
+      const createdSchool = {
+        id: 'school_' + Date.now(),
+        name: trimmedName,
+        address: newSchoolAddress.trim() || 'Bangladesh'
+      };
+      setSchoolsList((prev) => [createdSchool, ...prev]);
     }
 
-    const createdSchool = {
-      id: 'school_' + Date.now(),
-      name: trimmedName,
-      address: newSchoolAddress.trim() || 'Bangladesh'
-    };
+    // এডিট হতে থাকা স্টুডেন্টের তথ্যে স্কুলের নাম সিলেক্ট করে দেওয়া
+    setEditingLcMember((prev) => (prev ? { ...prev, schoolName: targetSchoolName } : prev));
 
-    setSchoolsList((prev) => [createdSchool, ...prev]);
-    setSelectedSchool(createdSchool);
     setNewSchoolName('');
     setNewSchoolAddress('');
     setShowAddSchoolModal(false);
@@ -1641,50 +1621,7 @@ export default function App() {
           </div>
         </div>
       )}
-            {/* === স্কুল সিলেকশন ও নতুন স্কুল অ্যাড বার (কেবল Host এবং Teacher মোডে দৃশ্যমান) === */}
-      {canManageSchools && (
-        <div className="max-w-3xl mx-auto w-full px-3.5 pt-2.5">
-          <div className="rounded-xl border border-amber-500/30 bg-slate-900/90 p-3 space-y-2 shadow-sm">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <span className="text-[10px] uppercase tracking-wider text-amber-400 font-bold block">
-                  {userProfile?.role === 'host' ? '🛡️ Host Control' : '👨‍🏫 Teacher Control'} • নির্বাচিত স্কুল / প্রতিষ্ঠান
-                </span>
-                <h3 className="text-xs font-extrabold text-white truncate max-w-[210px]">
-                  🏫 {selectedSchool?.name || 'স্কুল নির্বাচন করুন'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowAddSchoolModal(true)}
-                className="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold transition shrink-0"
-              >
-                + Add School
-              </button>
-            </div>
-
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-              {schoolsList.map((school) => {
-                const isActive = selectedSchool?.id === school.id;
-                return (
-                  <button
-                    key={school.id}
-                    type="button"
-                    onClick={() => setSelectedSchool(school)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap border transition ${
-                      isActive
-                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                        : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:border-slate-500'
-                    }`}
-                  >
-                    {isActive ? '✓ ' : ''}{school.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+            
 
       {/* === নতুন স্কুল যুক্ত করার পপ-আপ মডাল (কেবল Host এবং Teacher-এর জন্য) === */}
       {canManageSchools && showAddSchoolModal && (
@@ -3033,6 +2970,7 @@ export default function App() {
                     updatePayload.session = fd.get('session') || '2026-2027';
                     updatePayload.attendance = fd.get('attendance');
                     updatePayload.resultGrade = fd.get('resultGrade');
+                                          updatePayload.schoolName = fd.get('schoolName') || editingLcMember.schoolName || '';
                   }
 
                   if (isHost && fd.get('password')) {
@@ -3146,7 +3084,58 @@ export default function App() {
                   </div>
                 </>
               )}
+                  {editingLcMember.role !== 'Teacher' && (
+                    <div className="col-span-2 p-2.5 rounded-xl border border-amber-500/30 bg-slate-800/50 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-[10px] text-amber-400 font-bold block">
+                          🏫 শিক্ষার্থীর স্কুল / প্রতিষ্ঠান (School Name)
+                        </label>
+                        {canManageSchools && (
+                          <button
+                            type="button"
+                            onClick={() => setShowAddSchoolModal(true)}
+                            className="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-extrabold transition shrink-0"
+                          >
+                            + Add School
+                          </button>
+                        )}
+                      </div>
 
+                      <input
+                        name="schoolName"
+                        value={editingLcMember.schoolName || ''}
+                        onChange={(e) =>
+                          setEditingLcMember((prev) => ({ ...prev, schoolName: e.target.value }))
+                        }
+                        placeholder="তালিকা থেকে স্কুল সিলেক্ট করুন বা + Add School চাপুন"
+                        className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold ${inputBg}`}
+                      />
+
+                      {schoolsList.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-0.5">
+                          {schoolsList.map((school) => {
+                            const isSelected = editingLcMember.schoolName === school.name;
+                            return (
+                              <button
+                                key={school.id}
+                                type="button"
+                                onClick={() =>
+                                  setEditingLcMember((prev) => ({ ...prev, schoolName: school.name }))
+                                }
+                                className={`px-2 py-1 rounded-lg text-[10px] font-semibold border transition ${
+                                  isSelected
+                                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+                                    : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-400'
+                                }`}
+                              >
+                                {isSelected ? '✓ ' : ''}{school.name}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
               <div className="col-span-2">
                 <label className="text-[10px] text-slate-400 block mb-0.5">অফিসিয়াল মন্তব্য / নোটিশ</label>
                 <input
