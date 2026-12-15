@@ -1569,7 +1569,7 @@ export default function App() {
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
                         <img
-              src="/IMG_be86c95a-41a7-45b3-b543-6e15af4e1fe8.jpg"
+              src="/IMG_20261215_201328.jpg"
               alt="Language Classroom"
               className="w-10 h-8 rounded-lg object-contain bg-white p-0.5 border border-slate-300 shadow-sm shrink-0"
             />
