@@ -8,9 +8,9 @@
     <meta name="theme-color" content="#050816" />
     <link rel="manifest" href="/manifest.json" />
     <title>Language Classroom</title>
-    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
-    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
-    <link href="[https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <style>
       body {
         font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
@@ -300,6 +300,7 @@
         100% { width: 100%; }
       }
 
+      /* প্রিন্ট ও PDF সেটিংস (ID Card এবং বেতনের রসিদ আলাদাভাবে প্রিন্ট করার জন্য) */
       @media print {
         body * {
           visibility: hidden !important;
@@ -326,6 +327,26 @@
           height: 495px !important;
           box-shadow: none !important;
           border: 1.5px solid #cbd5e1 !important;
+        }
+
+        /* বেতনের রসিদ খোলা থাকলে শুধু বেতনের রসিদ প্রিন্ট হবে */
+        body:has(#printable-money-receipt) #printable-id-card-wrapper,
+        body:has(#printable-money-receipt) #printable-id-card-wrapper * {
+          visibility: hidden !important;
+          display: none !important;
+        }
+        #printable-money-receipt, #printable-money-receipt * {
+          visibility: visible !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        #printable-money-receipt {
+          position: fixed !important;
+          left: 50% !important;
+          top: 50% !important;
+          transform: translate(-50%, -50%) !important;
+          width: 360px !important;
+          box-shadow: none !important;
         }
         .no-print-btn {
           display: none !important;
@@ -371,7 +392,6 @@
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
     <script>
-      // 3D ওয়ার্প স্পেস-জাম্প (Warp Speed Star-Tunnel) ও টাচ-ইন্টার‍্যাক্টিভ অ্যানিমেশন
       (function () {
         const canvas = document.getElementById('lc-cosmic-canvas');
         const percentEl = document.getElementById('lc-percent-text');
