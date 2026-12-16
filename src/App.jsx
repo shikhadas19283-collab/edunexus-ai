@@ -3534,7 +3534,29 @@ export default function App() {
               >
                 {editingLcMember.status === 'pending' ? '✅ অনুমোদন (Approve) ও সেভ করুন' : '💾 তথ্য আপডেট করুন'}
               </button>
-                          </form>
+                            {isTeacherOrHost && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const step1 = window.confirm(`সতর্কতা! আপনি কি "${editingLcMember.name}" (${editingLcMember.phone})-কে স্থায়ীভাবে ডিলিট করতে চান?`);
+                    if (!step1) return;
+
+                    const typedName = window.prompt(`স্থায়ীভাবে ডিলিট নিশ্চিত করতে নিচে সদস্যের নাম "${editingLcMember.name}" হুবহু লিখুন:`);
+                    if (!typedName || typedName.trim() !== editingLcMember.name.trim()) {
+                      showToast('❌ নাম মেলেনি! ডিলিট বাতিল করা হয়েছে।');
+                      return;
+                    }
+
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users', editingLcMember.id));
+                    setEditingLcMember(null);
+                    showToast('🗑️ সদস্য/আবেদন স্থায়ীভাবে ডিলিট হয়েছে!');
+                  }}
+                  className="col-span-2 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-400 text-xs font-bold transition"
+                >
+                  🗑️ সদস্য / আবেদন ডিলিট করুন (২-ধাপ নিশ্চিতকরণ)
+                </button>
+              )}
+               </form>
             </div>
           </div>
         )}
