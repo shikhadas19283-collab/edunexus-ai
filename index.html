@@ -34,78 +34,119 @@
         transform: scale(0.97);
       }
 
-      /* প্রিমিয়াম অ্যাপ ওপেনিং অ্যানিমেশন (Splash Screen) */
+      /* প্রিমিয়াম গ্লোয়িং অ্যাপ ওপেনিং অ্যানিমেশন (Splash Screen) */
       #lc-splash-screen {
         position: fixed;
         inset: 0;
         z-index: 99999;
-        background: radial-gradient(circle at top, #18207a 0%, #090d1a 75%);
+        background: radial-gradient(circle at 50% 35%, #1e299c 0%, #0b1026 55%, #050814 100%);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         padding: 24px;
         text-align: center;
-        transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        overflow: hidden;
+        transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #lc-splash-screen::before {
+        content: '';
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, transparent 70%);
+        border-radius: 50%;
+        animation: lcGlowPulse 2.5s ease-in-out infinite;
+        pointer-events: none;
       }
       #lc-splash-screen.hide-splash {
         opacity: 0;
-        transform: scale(1.04);
+        transform: scale(1.05);
         pointer-events: none;
       }
+      .lc-logo-ring {
+        position: relative;
+        padding: 5px;
+        border-radius: 28px;
+        background: linear-gradient(135deg, rgba(96, 165, 250, 0.6), rgba(167, 139, 250, 0.2), rgba(56, 189, 248, 0.7));
+        box-shadow: 0 16px 45px rgba(37, 99, 235, 0.5);
+        animation: lcLogoPop 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
       .lc-splash-logo {
-        width: 86px;
-        height: 86px;
-        border-radius: 24px;
+        width: 88px;
+        height: 88px;
+        border-radius: 23px;
         object-fit: cover;
-        box-shadow: 0 12px 35px rgba(59, 130, 246, 0.45);
-        border: 2px solid rgba(255, 255, 255, 0.2);
-        animation: lcLogoPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        display: block;
       }
       .lc-splash-title {
-        margin-top: 18px;
-        font-size: 26px;
+        margin-top: 20px;
+        font-size: 28px;
         font-weight: 800;
         letter-spacing: -0.02em;
-        background: linear-gradient(90deg, #ffffff 0%, #93c5fd 50%, #ffffff 100%);
-        background-size: 200% auto;
+        background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 45%, #c4b5fd 75%, #ffffff 100%);
+        background-size: 220% auto;
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         opacity: 0;
-        transform: translateY(14px);
-        animation: lcTextSlideUp 0.7s 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards, lcShimmer 2.4s linear infinite;
+        transform: translateY(15px);
+        animation: lcTextSlideUp 0.7s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, lcShimmer 2.5s linear infinite;
       }
       .lc-splash-sub {
         margin-top: 6px;
-        font-size: 12px;
-        font-weight: 600;
-        color: #94a3b8;
-        letter-spacing: 0.08em;
+        font-size: 11px;
+        font-weight: 700;
+        color: #93c5fd;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
         opacity: 0;
         transform: translateY(10px);
-        animation: lcTextSlideUp 0.7s 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        animation: lcTextSlideUp 0.7s 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       }
       .lc-splash-bar {
         margin-top: 24px;
-        width: 140px;
+        width: 150px;
         height: 4px;
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.12);
         overflow: hidden;
         opacity: 0;
-        animation: lcFadeIn 0.4s 0.45s forwards;
+        animation: lcFadeIn 0.4s 0.42s forwards;
       }
       .lc-splash-bar-fill {
         height: 100%;
         width: 0%;
         border-radius: 999px;
-        background: linear-gradient(90deg, #3b82f6, #38bdf8);
-        animation: lcLoadProgress 1.3s 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        background: linear-gradient(90deg, #3b82f6, #38bdf8, #818cf8);
+        animation: lcLoadProgress 1.45s 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      .lc-splash-credit {
+        position: absolute;
+        bottom: 30px;
+        left: 0;
+        right: 0;
+        font-size: 11px;
+        font-weight: 600;
+        color: #94a3b8;
+        letter-spacing: 0.04em;
+        opacity: 0;
+        transform: translateY(8px);
+        animation: lcTextSlideUp 0.7s 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      .lc-splash-credit span {
+        color: #e2e8f0;
+        font-weight: 800;
+        background: linear-gradient(90deg, #93c5fd, #c4b5fd);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
       }
 
+      @keyframes lcGlowPulse {
+        0%, 100% { transform: scale(1); opacity: 0.75; }
+        50% { transform: scale(1.25); opacity: 1; }
+      }
       @keyframes lcLogoPop {
-        0% { opacity: 0; transform: scale(0.7) translateY(12px); }
+        0% { opacity: 0; transform: scale(0.65) translateY(14px); }
         100% { opacity: 1; transform: scale(1) translateY(0); }
       }
       @keyframes lcTextSlideUp {
@@ -116,7 +157,7 @@
       }
       @keyframes lcShimmer {
         0% { background-position: 0% center; }
-        100% { background-position: 200% center; }
+        100% { background-position: 220% center; }
       }
       @keyframes lcLoadProgress {
         0% { width: 0%; }
@@ -157,13 +198,18 @@
     </style>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
-    <!-- অ্যাপ ওপেনিং অ্যানিমেটেড স্ক্রিন -->
+    <!-- অ্যাপ ওপেনিং প্রিমিয়াম অ্যানিমেটেড স্ক্রিন -->
     <div id="lc-splash-screen">
-      <img src="/IMG_20261215_201328.jpg" alt="Language Classroom" class="lc-splash-logo" />
+      <div class="lc-logo-ring">
+        <img src="/IMG_20261215_201328.jpg" alt="Language Classroom" class="lc-splash-logo" />
+      </div>
       <h1 class="lc-splash-title">Language Classroom</h1>
       <p class="lc-splash-sub">Smart Learning Platform</p>
       <div class="lc-splash-bar">
         <div class="lc-splash-bar-fill"></div>
+      </div>
+      <div class="lc-splash-credit">
+        App Builder: <span>Tonmoy Sarker Udoy</span>
       </div>
     </div>
 
@@ -177,7 +223,7 @@
             splash.classList.add('hide-splash');
             setTimeout(() => splash.remove(), 600);
           }
-        }, 1550);
+        }, 1750);
       });
     </script>
   </body>
