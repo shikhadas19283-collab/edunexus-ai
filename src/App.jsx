@@ -434,32 +434,43 @@ export default function App() {
   }, [user, userProfile]);
 
   // ১. নম্বর দিয়ে নতুন আবেদন (Apply)
-  const handleLcApply = async (e) => {
+    const handleLcApply = async (e) => {
     e.preventDefault();
     if (!lcApplyName.trim() || !lcApplyPhone.trim()) return;
+    const applicantEmail = (user?.email || '').trim().toLowerCase();
+    if (!applicantEmail) {
+      showToast('⚠️ আবেদন করার জন্য আগে Google অ্যাকাউন্ট দিয়ে সাইন-ইন করুন।');
+      return;
+    }
     setLcLoading(true);
     try {
-      const qCheck = query(
-        collection(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users'),
-        where('phone', '==', lcApplyPhone.trim())
-      );
-      const existSnap = await getDocs(qCheck);
-      if (!existSnap.empty) {
-        showToast("⚠️ এই নম্বর দিয়ে ইতিমধ্যে আবেদন করা হয়েছে!");
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users');
+      const qEmail = query(colRef, where('appliedByEmail', '==', applicantEmail));
+      const emailSnap = await getDocs(qEmail);
+      if (emailSnap.size >= 3) {
+        showToast('⚠️ একটি Google অ্যাকাউন্ট থেকে সর্বোচ্চ ৩টি নম্বর দিয়ে আবেদন করা যায়!');
         setLcLoading(false);
         return;
       }
-      await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users'), {
+      const qCheck = query(colRef, where('phone', '==', lcApplyPhone.trim()));
+      const existSnap = await getDocs(qCheck);
+      if (!existSnap.empty) {
+        showToast('⚠️ এই মোবাইল নম্বর দিয়ে ইতিমধ্যে আবেদন করা হয়েছে!');
+        setLcLoading(false);
+        return;
+      }
+      await addDoc(colRef, {
         name: lcApplyName.trim(),
         phone: lcApplyPhone.trim(),
         role: lcApplyRole,
+        appliedByEmail: applicantEmail,
         status: 'pending',
         roll: '',
         password: '',
         batch: 'Pending',
         feeStatus: 'Pending',
         lastPaidMonth: '',
-        attendance: '100%',
+        attendance: '0%',
         resultGrade: 'N/A',
         officialNote: '',
         createdAt: serverTimestamp()
@@ -467,9 +478,9 @@ export default function App() {
       setLcApplyName('');
       setLcApplyPhone('');
       setShowLcPortalModal(false);
-      showToast("✅ আবেদন জমা হয়েছে! Host বা Teacher অনুমোদন দিলে লগইন করতে পারবেন।");
+      showToast('✅ আবেদন জমা হয়েছে! Host বা Teacher অনুমোদন দিলে লগইন করতে পারবেন।');
     } catch {
-      showToast("আবেদন জমা দিতে সমস্যা হয়েছে।");
+      showToast('❌ আবেদন জমা দিতে সমস্যা হয়েছে।');
     }
     setLcLoading(false);
   };
@@ -2317,7 +2328,8 @@ export default function App() {
                           const found = (rec.records || []).find(
                             (r) => r.uid === selectedAttStudent.id || (selectedAttStudent.phone && r.phone === selectedAttStudent.phone)
                           );
-                          return found ? { date: rec.date, status: found.status } : null;
+                             return found ? { id: rec.id, date: rec.date, status: found.status } : null;
+   
                         })
                         .filter(Boolean);
                       const presentCount = history.filter((h) => h.status === 'উপস্থিত').length;
@@ -2353,16 +2365,30 @@ export default function App() {
                                   key={idx}
                                   className="flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-slate-900/60"
                                 >
-                                  <span className="text-slate-300 font-medium">📅 {item.date}</span>
-                                  <span
-                                    className={`px-2 py-0.5 rounded font-bold text-[11px] ${
-                                      item.status === 'উপস্থিত'
-                                        ? 'bg-emerald-500/20 text-emerald-300'
-                                        : 'bg-rose-500/20 text-rose-300'
-                                    }`}
-                                  >
-                                    {item.status}
-                                  </span>
+                                          <div className="flex items-center gap-2">
+                                      <span
+                                        className={`px-2 py-0.5 rounded font-bold text-[11px] ${
+                                          item.status === 'উপস্থিত'
+                                            ? 'bg-emerald-500/20 text-emerald-300'
+                                            : 'bg-rose-500/20 text-rose-300'
+                                        }`}
+                                      >
+                                        {item.status}
+                                      </span>
+                                      {isTeacherOrHost && (
+                                        <button
+                                          type="button"
+                                          onClick={async () => {
+                                            if (!window.confirm('এই তারিখের হাজিরা রেকর্ডটি ডিলিট করতে চান?')) return;
+                                            await deleteDoc(doc(db, 'group_attendance', item.id));
+                                            showToast('🗑️ হাজিরা রেকর্ড ডিলিট হয়েছে!');
+                                          }}
+                                          className="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 font-bold"
+                                        >
+                                          ডিলিট
+                                        </button>
+                                      )}
+                                    </div>
                                 </div>
                               ))}
                             </div>
@@ -2494,130 +2520,136 @@ export default function App() {
               </div>
             )}
 
-            {groupSubTab === 'manage' && isTeacherOrHost && (
-              <div className="space-y-3">
-                <form onSubmit={handleCreateGroup} className={`p-4 rounded-2xl border space-y-2 ${cardBg}`}>
-                  <h3 className="text-sm font-bold text-emerald-400">নতুন গ্রুপ তৈরি</h3>
-                  <input type="text" value={newGroupName} onChange={(e) => setNewGroupName(e.target.value)} placeholder="গ্রুপের নাম" className={`w-full rounded-xl border px-3 py-2 text-xs ${inputBg}`} />
-                  <button type="submit" className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold">তৈরি করুন</button>
-                </form>
-                {isHost && allUsers.map(u => (
-                  <div key={u.uid} className={`p-3 rounded-xl border flex justify-between items-center text-xs ${cardBg}`}>
-                    <span>{u.displayName} ({u.role})</span>
-                    {!HOST_EMAILS.includes(u.email?.toLowerCase()) && (
-                      <button onClick={() => handleToggleUserRole(u, u.role === 'teacher' ? 'student' : 'teacher')} className="bg-indigo-600 text-white px-2.5 py-1 rounded-lg font-bold">
-                        {u.role === 'teacher' ? 'Student করুন' : 'Teacher বানান'}
-                      </button>
-                    )}
-                  </div>
-                ))}
-                          {/* Host ও Teacher সদস্য ব্যবস্থাপনা (সার্চ বার + ক্লিন লিস্ট) */}
-          {isTeacherOrHost && (
-            <div className={`p-4 rounded-2xl border space-y-3 ${cardBg}`}>
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-blue-400">
-                  🎓 সদস্য ও আবেদন ডিরেক্টরি ({lcAllMembers.length})
-                </h4>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 font-semibold">
-                  {isHost ? 'Host Full Access' : 'Teacher Mode'}
-                </span>
-              </div>
-
-              {/* ১. লাইভ সার্চ বার */}
-              <div className="relative">
-                <input
-                  type="text"
-                  value={lcSearchQuery}
-                  onChange={(e) => setLcSearchQuery(e.target.value)}
-                  placeholder="🔍 নাম, রোল নম্বর বা মোবাইল দিয়ে খুঁজুন..."
-                  className={`w-full px-3.5 py-2 rounded-xl border text-xs outline-none focus:border-blue-500 ${inputBg}`}
-                />
-                {lcSearchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setLcSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 hover:text-white"
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
-
-              {/* ২. কুইক ফিল্টার ট্যাব */}
-              <div className="flex gap-1.5 overflow-x-auto pb-0.5">
-                {[
-                  { id: 'all', label: `সব (${lcAllMembers.length})` },
-                  { id: 'pending', label: `অপেক্ষমাণ (${lcAllMembers.filter(x => x.status === 'pending').length})` },
-                  { id: 'Student', label: 'Student' },
-                  { id: 'Teacher', label: 'Teacher' }
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setLcRoleFilter(tab.id)}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition shrink-0 ${
-                      lcRoleFilter === tab.id
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-slate-800/60 text-slate-400 hover:text-slate-200'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* ৩. সংক্ষিপ্ত মেম্বার তালিকা (বাইরে কেবল নাম, রোল ও মোবাইল দেখাবে) */}
-              <div className="space-y-2 max-h-80 overflow-y-auto pr-0.5">
-                {lcAllMembers
-                  .filter((m) => {
-                    if (lcRoleFilter === 'pending' && m.status !== 'pending') return false;
-                    if (lcRoleFilter === 'Student' && m.role !== 'Student') return false;
-                    if (lcRoleFilter === 'Teacher' && m.role !== 'Teacher') return false;
-                    const q = lcSearchQuery.trim().toLowerCase();
-                    if (!q) return true;
-                    return (
-                      (m.name || '').toLowerCase().includes(q) ||
-                      (m.roll || '').toLowerCase().includes(q) ||
-                      (m.phone || '').toLowerCase().includes(q)
-                    );
-                  })
-                  .map((m) => (
-                    <div
-                      key={m.id}
-                      onClick={() => setEditingLcMember(m)}
-                      className="p-3 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-800 hover:border-blue-500/40 cursor-pointer transition flex items-center justify-between gap-2"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <p className="font-bold text-xs text-white truncate">{m.name}</p>
-                          <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
-                            m.role === 'Teacher' ? 'bg-purple-500/20 text-purple-300' : 'bg-blue-500/20 text-blue-300'
-                          }`}>
-                            {m.role}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-400 mt-0.5 truncate">
-                          রোল: <b className="text-blue-400">{m.roll || 'অনির্ধারিত'}</b> • 📱 {m.phone}
-                        </p>
+                          {groupSubTab === 'manage' && isTeacherOrHost && (
+                <div className="space-y-3">
+                  {/* ১. সদস্য ও আবেদন ডিরেক্টরি (সবার উপরে) */}
+                  {isTeacherOrHost && (
+                    <div className={`p-4 rounded-2xl border space-y-3 ${cardBg}`}>
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-xs font-bold text-blue-400">
+                          🎓 সদস্য ও আবেদন ডিরেক্টরি ({lcAllMembers.length})
+                        </h4>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 font-semibold">
+                          {isHost ? 'Host Full Access' : 'Teacher Mode'}
+                        </span>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          m.status === 'approved' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'
-                        }`}>
-                          {m.status === 'approved' ? 'Approved' : 'Pending'}
-                        </span>
-                        <span className="text-xs text-slate-400">›</span>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          value={lcSearchQuery}
+                          onChange={(e) => setLcSearchQuery(e.target.value)}
+                          placeholder="🔍 নাম, রোল নম্বর, মোবাইল বা ইমেইল দিয়ে খুঁজুন..."
+                          className={`w-full px-3.5 py-2 rounded-xl border text-xs outline-none focus:border-blue-500 ${inputBg}`}
+                        />
+                        {lcSearchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setLcSearchQuery('')}
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 hover:text-white"
+                          >
+                            ✕
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+                        {[
+                          { id: 'all', label: `সব (${lcAllMembers.length})` },
+                          { id: 'pending', label: `অপেক্ষমাণ (${lcAllMembers.filter(x => x.status === 'pending').length})` },
+                          { id: 'Student', label: 'Student' },
+                          { id: 'Teacher', label: 'Teacher' }
+                        ].map((tab) => (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setLcRoleFilter(tab.id)}
+                            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition shrink-0 ${
+                              lcRoleFilter === tab.id
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-slate-800/60 text-slate-400 hover:text-slate-200'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="space-y-2 max-h-80 overflow-y-auto pr-0.5">
+                        {lcAllMembers
+                          .filter((m) => {
+                            if (lcRoleFilter === 'pending' && m.status !== 'pending') return false;
+                            if (lcRoleFilter === 'Student' && m.role !== 'Student') return false;
+                            if (lcRoleFilter === 'Teacher' && m.role !== 'Teacher') return false;
+                            const q = lcSearchQuery.trim().toLowerCase();
+                            if (!q) return true;
+                            return (
+                              (m.name || '').toLowerCase().includes(q) ||
+                              (m.roll || '').toLowerCase().includes(q) ||
+                              (m.phone || '').toLowerCase().includes(q) ||
+                              (m.appliedByEmail || '').toLowerCase().includes(q)
+                            );
+                          })
+                          .map((m) => (
+                            <div
+                              key={m.id}
+                              onClick={() => setEditingLcMember(m)}
+                              className="p-3 rounded-xl bg-slate-900/60 hover:bg-slate-800/80 border border-slate-800 hover:border-blue-500/40 cursor-pointer flex items-center justify-between gap-2 transition"
+                            >
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <p className="font-bold text-xs text-white truncate">{m.name}</p>
+                                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold ${
+                                    m.role === 'Teacher' ? 'bg-purple-500/20 text-purple-300' : 'bg-blue-500/20 text-blue-300'
+                                  }`}>
+                                    {m.role}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-slate-400 mt-0.5 truncate">
+                                  রোল: <b className="text-blue-400">{m.roll || 'অনির্ধারিত'}</b> • 📱 {m.phone}
+                                </p>
+                                {m.appliedByEmail && (
+                                  <p className="text-[10px] text-slate-400 mt-0.5 truncate">
+                                    ✉️ {m.appliedByEmail}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                  m.status === 'approved' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'
+                                }`}>
+                                  {m.status === 'approved' ? 'Approved' : 'Pending'}
+                                </span>
+                                <span className="text-xs text-slate-400">›</span>
+                              </div>
+                            </div>
+                          ))}
                       </div>
                     </div>
-                  ))}
-              </div>
-            </div>
-          )}
+                  )}
 
-              </div>
-            )}
-          </div>
+                  {/* ২. নতুন গ্রুপ তৈরি */}
+                  <form onSubmit={handleCreateGroup} className={`p-4 rounded-2xl border space-y-2 ${cardBg}`}>
+                    <h3 className="text-sm font-bold text-emerald-400">নতুন গ্রুপ তৈরি</h3>
+                    <input type="text" value={newGroupName} onChange={(e) => setNewGroupName(e.target.value)} placeholder="গ্রুপের নাম" className={`w-full px-3 py-2 rounded-xl border text-xs ${inputBg}`} />
+                    <button type="submit" className="bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold">তৈরি করুন</button>
+                  </form>
+
+                  {/* ৩. পুরোনো Google ইউজার রোল তালিকা */}
+                  {isHost && allUsers.map(u => (
+                    <div key={u.uid} className={`p-3 rounded-xl border flex justify-between items-center text-xs ${cardBg}`}>
+                      <span>{u.displayName} ({u.role})</span>
+                      {!HOST_EMAILS.includes(u.email?.toLowerCase()) && (
+                        <button onClick={() => handleToggleUserRole(u, u.role === 'teacher' ? 'student' : 'teacher')} className="bg-indigo-600 text-white px-2.5 py-1 rounded-lg font-bold">
+                          {u.role === 'teacher' ? 'Student করুন' : 'Teacher বানান'}
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
         )}
         {/* ট্যাব ৩: AI QUIZ, 1v1 QUIZ BATTLE & ANTI-CHEATING EXAM MODE */}
         {activeTab === 'exam' && (
