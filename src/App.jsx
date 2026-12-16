@@ -3531,7 +3531,8 @@ export default function App() {
             </div>
 
             {/* === App Builder ক্রেডিট === */}
-            <div className="text-center py-3 space-y-0.5">
+               <div className="text-center pt-3 pb-24 space-y-0.5">
+  
               <p className="text-[11px] text-slate-400 font-medium">
                 Language Classroom • Smart Learning Platform
               </p>
