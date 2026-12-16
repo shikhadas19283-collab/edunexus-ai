@@ -585,14 +585,15 @@ export default function App() {
   const [bugReports, setBugReports] = useState([]);
   const [sendingBug, setSendingBug] = useState(false);
 
-  useEffect(() => {
-    if (!isHost) return;
-    return onSnapshot(collection(db, 'app_bug_reports'), (snap) => {
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      list.sort((a, b) => (b.clientTime || 0) - (a.clientTime || 0));
-      setBugReports(list);
-    });
-  }, [isHost]);
+       useEffect(() => {
+       if (!isHost) return;
+       return onSnapshot(collection(db, 'app_bug_reports'), (snap) => {
+         const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+         list.sort((a, b) => (b.clientTime || 0) - (a.clientTime || 0));
+         setBugReports(list);
+       });
+     }, [isHost]);
+   
 
   const handleBugImageSelect = async (e) => {
     const file = e.target.files?.[0];
