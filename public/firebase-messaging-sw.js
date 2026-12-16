@@ -18,8 +18,9 @@ messaging.onBackgroundMessage((payload) => {
 
   self.registration.showNotification(title, {
     body: body,
-    icon: '/logo.png',
-    badge: '/logo.png',
+       icon: '/IMG_20261215_201328.jpg',
+   badge: '/IMG_20261215_201328.jpg',
+   
     vibrate: [350, 120, 450],
     tag: 'lc-bg-' + Date.now(),
     renotify: true,
