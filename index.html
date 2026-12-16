@@ -14,7 +14,115 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-      body { font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif; }
+      html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+        overscroll-behavior-y: contain;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      * {
+        -webkit-overflow-scrolling: touch;
+      }
+      button, a, input, select, textarea {
+        transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+
+      /* প্রিমিয়াম অ্যাপ ওপেনিং অ্যানিমেশন (Splash Screen) */
+      #lc-splash-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: radial-gradient(circle at top, #18207a 0%, #090d1a 75%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        text-align: center;
+        transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #lc-splash-screen.hide-splash {
+        opacity: 0;
+        transform: scale(1.04);
+        pointer-events: none;
+      }
+      .lc-splash-logo {
+        width: 86px;
+        height: 86px;
+        border-radius: 24px;
+        object-fit: cover;
+        box-shadow: 0 12px 35px rgba(59, 130, 246, 0.45);
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        animation: lcLogoPop 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      .lc-splash-title {
+        margin-top: 18px;
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        background: linear-gradient(90deg, #ffffff 0%, #93c5fd 50%, #ffffff 100%);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        opacity: 0;
+        transform: translateY(14px);
+        animation: lcTextSlideUp 0.7s 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards, lcShimmer 2.4s linear infinite;
+      }
+      .lc-splash-sub {
+        margin-top: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #94a3b8;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0;
+        transform: translateY(10px);
+        animation: lcTextSlideUp 0.7s 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+      .lc-splash-bar {
+        margin-top: 24px;
+        width: 140px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        overflow: hidden;
+        opacity: 0;
+        animation: lcFadeIn 0.4s 0.45s forwards;
+      }
+      .lc-splash-bar-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #3b82f6, #38bdf8);
+        animation: lcLoadProgress 1.3s 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      @keyframes lcLogoPop {
+        0% { opacity: 0; transform: scale(0.7) translateY(12px); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      @keyframes lcTextSlideUp {
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes lcFadeIn {
+        to { opacity: 1; }
+      }
+      @keyframes lcShimmer {
+        0% { background-position: 0% center; }
+        100% { background-position: 200% center; }
+      }
+      @keyframes lcLoadProgress {
+        0% { width: 0%; }
+        100% { width: 100%; }
+      }
+
       @media print {
         body * {
           visibility: hidden !important;
@@ -49,7 +157,28 @@
     </style>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
+    <!-- অ্যাপ ওপেনিং অ্যানিমেটেড স্ক্রিন -->
+    <div id="lc-splash-screen">
+      <img src="/IMG_20261215_201328.jpg" alt="Language Classroom" class="lc-splash-logo" />
+      <h1 class="lc-splash-title">Language Classroom</h1>
+      <p class="lc-splash-sub">Smart Learning Platform</p>
+      <div class="lc-splash-bar">
+        <div class="lc-splash-bar-fill"></div>
+      </div>
+    </div>
+
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          const splash = document.getElementById('lc-splash-screen');
+          if (splash) {
+            splash.classList.add('hide-splash');
+            setTimeout(() => splash.remove(), 600);
+          }
+        }, 1550);
+      });
+    </script>
   </body>
 </html>
