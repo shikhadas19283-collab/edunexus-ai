@@ -3448,10 +3448,10 @@ export default function App() {
               >
                 {editingLcMember.status === 'pending' ? '✅ অনুমোদন (Approve) ও সেভ করুন' : '💾 তথ্য আপডেট করুন'}
               </button>
-            </form>
+                          </form>
+            </div>
           </div>
-        </div>
-      )}
+        )}
         {activeTab === 'profile' && (
           <div className="max-w-3xl mx-auto px-3.5 pb-6 space-y-4">
             {/* === App Bug রিপোর্ট বক্স (ছবি ও মেসেজসহ Host-কে জানানোর ব্যবস্থা) === */}
@@ -3523,7 +3523,8 @@ export default function App() {
                           <img
                             src={b.image}
                             alt="Bug Screenshot"
-                            onClick={() => setPreviewImage(b.image)}
+                                 onClick={() => window.open(b.image, '_blank')}
+      
                             className="max-h-32 rounded-lg border border-slate-700 cursor-pointer"
                           />
                         )}
