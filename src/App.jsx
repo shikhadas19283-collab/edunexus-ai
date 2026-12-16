@@ -2949,172 +2949,156 @@ export default function App() {
                 </div>
 
                 {/* প্রিন্টেবল র‍্যাপার (প্রিন্ট করলে দুই পিঠ পাশাপাশি ছাপা হবে) */}
-                <div id="printable-id-card-wrapper" className="flex flex-col items-center">
-                  
-                  {/* ================= সামনের পিঠ (FRONT SIDE) ================= */}
-                  <div
-                    id="id-card-front-face"
-                    className="pvc-card-face w-[290px] min-h-[460px] rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-300 overflow-hidden flex flex-col justify-between relative select-none"
-                  >
-                    {/* হালকা সিকিউরিটি ওয়াটারমার্ক */}
-                    <div className="absolute inset-0 flex items-center justify-center opacity-[0.035] pointer-events-none">
-                      <span className="text-5xl font-black tracking-widest -rotate-45 text-[#12166E]">CLASSROOM</span>
-                    </div>
+                <div id="printable-id-card-wrapper" className="flex flex-col md:flex-row items-center justify-center gap-5">
+  {/* ================= সামনের পিঠ (FRONT SIDE - অফিশিয়াল ডিজাইন অনুযায়ী) ================= */}
+  <div
+    id="id-card-front-face"
+    className="pvc-card-face relative w-[310px] h-[495px] bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-300 overflow-hidden flex flex-col justify-between p-4 select-none"
+  >
+    {/* ওপরের হেডার ও লোগো */}
+    <div className="flex items-start justify-between gap-2 pt-1">
+      <div className="w-14 h-10 rounded border border-slate-300 p-0.5 bg-white shadow-sm shrink-0">
+        <svg viewBox="0 0 120 90" className="w-full h-full">
+          <rect x="2" y="2" width="116" height="86" fill="#FFFFFF" stroke="#1E293B" strokeWidth="3" />
+          <polygon points="18,86 18,64 46,64 46,44 76,44 76,22 116,22 116,86" fill="#1D2088" />
+          <text x="12" y="62" fill="#D32F2F" fontSize="14.5" fontWeight="bold" fontFamily="sans-serif" transform="rotate(-24 18 64)">
+            Language Classroom
+          </text>
+        </svg>
+      </div>
+      <div className="text-right flex-1">
+        <h3 className="text-[17px] font-extrabold text-[#1D2088] leading-tight tracking-tight">Language Classroom</h3>
+        <p className="text-[8.5px] font-semibold text-[#D32F2F] italic mt-0.5">(A Platform to Learn and Practice Languages)</p>
+      </div>
+    </div>
 
-                    <div>
-                      {/* টপ অফিসিয়াল হেডার ও আপনার আসল Language Classroom লোগো */}
-                      <div className="bg-gradient-to-r from-[#12166E] via-[#1B2294] to-[#12166E] text-white py-3.5 px-3.5 text-center relative rounded-b-[24px] shadow-sm">
-                        <div className="flex items-center justify-center gap-2.5">
-                          <div className="w-11 h-9 rounded-md bg-white p-0.5 shadow border border-slate-300 flex items-center justify-center shrink-0">
-                            <svg viewBox="0 0 120 90" className="w-full h-full">
-                              <rect x="2" y="2" width="116" height="86" fill="#ffffff" stroke="#1e293b" strokeWidth="3" />
-                              <polygon points="18,86 18,64 46,64 46,44 76,44 76,22 116,22 116,86" fill="#1D2088" />
-                              <text x="12" y="62" fill="#D32F2F" fontSize="14.5" fontWeight="bold" fontFamily="sans-serif" transform="rotate(-38 12,62)">
-                                Language Classroom
-                              </text>
-                            </svg>
-                          </div>
+    {/* মাঝখানের ছবি ও ডানপাশে খাড়া STUDENT লেখা */}
+    <div className="flex items-center justify-center gap-2.5 my-2">
+      <div className="w-[148px] h-[175px] rounded-2xl border-[2.5px] border-[#1D2088] overflow-hidden bg-slate-100 flex items-center justify-center shadow-sm">
+        <img
+          src={lcUser.customPhoto || user?.photoURL || '/logo.png'}
+          alt={lcUser.name}
+          className="w-full h-full object-cover"
+        />
+      </div>
+      <div
+        className="text-[22px] font-black text-[#1D2088] tracking-[0.18em] leading-none"
+        style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+      >
+        {lcUser.role === 'Teacher' ? 'TEACHER' : 'STUDENT'}
+      </div>
+    </div>
 
-                          <div className="text-left">
-                            <h3 className="text-[12.5px] font-black tracking-wide leading-none text-white">
-                              LANGUAGE CLASSROOM
-                            </h3>
-                            <p className="text-[8px] text-amber-300 font-bold tracking-widest uppercase mt-1">
-                              Academic &amp; Smart Learning
-                            </p>
-                          </div>
-                        </div>
-                      </div>
+    {/* আইডি কার্ড টাইটেল, নাম ও সেশন */}
+    <div className="text-center space-y-1 z-10">
+      <p className="text-[13px] font-extrabold text-[#D32F2F] tracking-wider uppercase">IDENTITY CARD</p>
+      <h4 className="text-[15px] font-black text-slate-950 uppercase tracking-tight leading-snug px-1">
+        {lcUser.name}
+      </h4>
+      <p className="text-[12px] font-extrabold text-slate-900">Year: {lcUser.session || '2026-27'}</p>
+    </div>
 
-                      {/* পাসপোর্ট সাইজ ছবি (ইউজারের আলাদা কাস্টম ছবি 우선 দেখাবে) */}
-                      <div className="flex justify-center -mt-3 relative z-10">
-                        <img
-                          src={lcUser.customPhoto || user?.photoURL || '/logo.png'}
-                          alt={lcUser.name}
-                          className="w-24 h-24 rounded-xl object-cover border-[3px] border-white shadow-md bg-slate-100 ring-2 ring-[#1B2294]"
-                        />
-                      </div>
+    {/* নিচের সিঁড়ি প্যাটার্ন ও Founder & Chairman স্বাক্ষর */}
+    <div className="relative flex items-end justify-between pt-3 mt-1">
+      {/* বাম নিচের নীল সিঁড়ি ব্লক ডিজাইন */}
+      <div className="flex items-end gap-0.5">
+        <div className="flex flex-col gap-0.5">
+          <span className="w-4 h-4 bg-sky-500 rounded-[1px]" />
+          <span className="w-4 h-4 bg-[#1D2088] rounded-[1px]" />
+          <span className="w-4 h-4 bg-sky-500 rounded-[1px]" />
+        </div>
+        <div className="flex flex-col gap-0.5">
+          <span className="w-4 h-4 bg-[#1D2088] rounded-[1px]" />
+          <span className="w-4 h-4 bg-blue-950 rounded-[1px]" />
+        </div>
+        <span className="w-4 h-4 bg-sky-500 rounded-[1px]" />
+      </div>
 
-                      {/* নাম, পদবি ও আইডি নম্বর */}
-                      <div className="text-center px-4 mt-2">
-                        <span className="inline-block px-3 py-0.5 rounded-full text-[8.5px] font-black uppercase tracking-widest bg-[#12166E] text-amber-300">
-                          {lcUser.role} IDENTITY CARD
-                        </span>
-                        <h4 className="text-[15px] font-black text-slate-900 uppercase tracking-tight mt-1 leading-tight">
-                          {lcUser.name}
-                        </h4>
-                        <p className="text-[11px] font-extrabold text-[#1B2294] mt-0.5">
-                          ID NO: {lcUser.roll}
-                        </p>
-                      </div>
+      {/* ডান নিচের Founder & Chairman স্বাক্ষর */}
+      <div className="text-center pr-1">
+        <div className="font-serif italic text-sm font-bold text-slate-800 -mb-1">M. Islam</div>
+        <div className="w-28 border-t border-[#1D2088] pt-0.5">
+          <p className="text-[10px] font-extrabold text-slate-900">Founder &amp; Chairman</p>
+        </div>
+      </div>
+    </div>
+  </div>
 
-                      {/* পরিচ্ছন্ন তথ্য সারণি */}
-                      <div className="px-4 mt-2.5 space-y-1 text-[10px]">
-                        <div className="flex border-b border-slate-200 pb-1">
-                          <span className="w-20 font-bold text-slate-500">Course</span>
-                          <span className="font-extrabold text-slate-800 truncate">: {lcUser.course || 'Language & Academic'}</span>
-                        </div>
-                        <div className="flex border-b border-slate-200 pb-1">
-                          <span className="w-20 font-bold text-slate-500">Session</span>
-                          <span className="font-extrabold text-slate-800">: {lcUser.session || '2026-2027'}</span>
-                        </div>
-                        <div className="flex border-b border-slate-200 pb-1">
-                          <span className="w-20 font-bold text-slate-500">Batch</span>
-                          <span className="font-extrabold text-slate-800">: {lcUser.batch}</span>
-                        </div>
-                        <div className="flex border-b border-slate-200 pb-1">
-                          <span className="w-20 font-bold text-slate-500">Mobile</span>
-                          <span className="font-extrabold text-slate-800">: {lcUser.phone}</span>
-                        </div>
-                        <div className="flex">
-                          <span className="w-20 font-bold text-slate-500">Valid Thru</span>
-                          <span className="font-extrabold text-emerald-700">: December 2027</span>
-                        </div>
-                      </div>
-                    </div>
+  {/* ================= পেছনের পিঠ (BACK SIDE - অফিশিয়াল ডিজাইন অনুযায়ী) ================= */}
+  <div
+    id="id-card-back-face"
+    className="pvc-card-face hidden md:flex relative w-[310px] h-[495px] bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-300 overflow-hidden flex-col justify-between p-4 select-none"
+  >
+    {/* ওপরের শিরোনাম */}
+    <div className="text-center border-b border-[#1D2088]/20 pb-2">
+      <h3 className="text-[17px] font-extrabold text-[#1D2088] leading-tight">Language Classroom</h3>
+      <p className="text-[8.5px] font-semibold text-[#D32F2F] italic mt-0.5">(A Platform to Learn and Practice Languages)</p>
+    </div>
 
-                    {/* ফুটার: বারকোড + অফিসিয়াল সিল ও স্বাক্ষর */}
-                    <div className="px-4 pt-2 pb-2.5 bg-slate-50 border-t border-slate-200 flex items-end justify-between">
-                      <div className="text-left">
-                        <img
-                          src={`https://bwipjs-api.metafloor.com/?bcid=code128&text=${encodeURIComponent(lcUser.roll || 'LC-01')}&scale=2&height=8&includetext=false`}
-                          alt="Barcode"
-                          className="h-6 w-24 object-contain"
-                        />
-                        <p className="text-[7.5px] font-mono tracking-widest text-slate-500 mt-0.5">
-                          *{lcUser.roll}*
-                        </p>
-                      </div>
+    {/* শিক্ষার্থীর বিস্তারিত তথ্যের তালিকা */}
+    <div className="text-[11px] space-y-1.5 my-auto py-2">
+      <div className="grid grid-cols-[88px_10px_1fr] items-baseline">
+        <span className="font-bold text-slate-700">Name</span>
+        <span>:</span>
+        <span className="font-extrabold text-slate-950">{lcUser.name}</span>
+      </div>
+      <div className="grid grid-cols-[88px_10px_1fr] items-baseline">
+        <span className="font-bold text-slate-700">Father's Name</span>
+        <span>:</span>
+        <span className="font-semibold text-slate-900">{lcUser.fatherName || 'N/A'}</span>
+      </div>
+      <div className="grid grid-cols-[88px_10px_1fr] items-baseline">
+        <span className="font-bold text-slate-700">Session</span>
+        <span>:</span>
+        <span className="font-semibold text-slate-900">{lcUser.session || '2026-2027'}</span>
+      </div>
+      <div className="grid grid-cols-[88px_10px_1fr] items-baseline">
+        <span className="font-bold text-slate-700">ID No</span>
+        <span>:</span>
+        <span className="font-extrabold text-[#1D2088]">{lcUser.roll}</span>
+      </div>
+      <div className="grid grid-cols-[88px_10px_1fr] items-baseline">
+        <span className="font-bold text-slate-700">Group</span>
+        <span>:</span>
+        <span className="font-semibold text-slate-900">{lcUser.batch || 'General'}</span>
+      </div>
+      <div className="grid grid-cols-[88px_10px_1fr] items-baseline">
+        <span className="font-bold text-slate-700">Village</span>
+        <span>:</span>
+        <span className="font-semibold text-slate-900">{lcUser.village || 'Brahmanbaria'}</span>
+      </div>
+      <div className="grid grid-cols-[88px_10px_1fr] items-baseline">
+        <span className="font-bold text-slate-700">P.O &amp; P.S</span>
+        <span>:</span>
+        <span className="font-semibold text-slate-900">{lcUser.poPs || 'Brahmanbaria'}</span>
+      </div>
+      <div className="grid grid-cols-[88px_10px_1fr] items-baseline">
+        <span className="font-bold text-slate-700">Dist</span>
+        <span>:</span>
+        <span className="font-semibold text-slate-900">{lcUser.district || 'Brahmanbaria'}</span>
+      </div>
+      <div className="grid grid-cols-[88px_10px_1fr] items-baseline">
+        <span className="font-bold text-slate-700">Mobile</span>
+        <span>:</span>
+        <span className="font-bold text-slate-900">{lcUser.phone}</span>
+      </div>
+      <div className="grid grid-cols-[88px_10px_1fr] items-baseline">
+        <span className="font-bold text-slate-700">Valid Date</span>
+        <span>:</span>
+        <span className="font-extrabold text-emerald-700">{lcUser.validDate || 'December 2027'}</span>
+      </div>
+    </div>
 
-                      <div className="text-right relative">
-                        <div className="w-9 h-9 rounded-full border border-dashed border-blue-900/40 flex items-center justify-center text-[5.5px] font-bold text-blue-900/50 uppercase rotate-12 mx-auto -mb-2.5">
-                          OFFICIAL SEAL
-                        </div>
-                        <p className="font-serif italic text-[10.5px] font-bold text-[#12166E]">Director</p>
-                        <div className="w-20 h-[1px] bg-slate-800 ml-auto"></div>
-                        <p className="text-[7px] font-bold text-slate-600 uppercase">Authorized Signatory</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* ================= পেছনের পিঠ (BACK SIDE) ================= */}
-                  <div
-                    id="id-card-back-face"
-                    className="pvc-card-face hidden w-[290px] min-h-[460px] rounded-2xl bg-white text-slate-900 shadow-2xl border border-slate-300 overflow-hidden flex-col justify-between relative select-none"
-                  >
-                    <div>
-                      <div className="bg-[#12166E] py-2 text-center">
-                        <span className="text-[9px] font-black tracking-widest text-amber-300 uppercase">
-                          IMPORTANT INSTRUCTIONS
-                        </span>
-                      </div>
-
-                      <div className="px-5 pt-3 text-center space-y-2.5">
-                        <div className="w-16 h-12 mx-auto rounded border border-slate-300 p-0.5 bg-white shadow-sm">
-                          <svg viewBox="0 0 120 90" className="w-full h-full">
-                            <polygon points="10,88 10,64 42,64 42,42 76,42 76,18 118,18 118,88" fill="#1D2088" />
-                            <text x="8" y="60" fill="#D32F2F" fontSize="15" fontWeight="bold" fontFamily="sans-serif" transform="rotate(-38 8,60)">
-                              Language Classroom
-                            </text>
-                          </svg>
-                        </div>
-
-                        <ul className="text-[9px] text-slate-600 text-left space-y-1.5 list-disc pl-4 leading-relaxed">
-                          <li>এই পরিচয়পত্রটি <b>Language Classroom</b>-এর সম্পত্তি এবং হস্তান্তরযোগ্য নয়।</li>
-                          <li>ক্লাস ও পরীক্ষার সময় এই কার্ডটি সঙ্গে রাখা বাধ্যতামূলক।</li>
-                          <li>কার্ডটি হারিয়ে গেলে নিচের ঠিকানা বা মোবাইল নম্বরে যোগাযোগ করে ফেরত দিন।</li>
-                        </ul>
-
-                        <div className="pt-1 flex flex-col items-center">
-                          <div className="p-1.5 rounded-xl border-2 border-[#12166E] bg-white">
-                            <img
-                              src={`https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(`LANGUAGE CLASSROOM ID | Name: ${lcUser.name} | ID: ${lcUser.roll} | Course: ${lcUser.course || 'Language'} | Session: ${lcUser.session || '2026-2027'} | Phone: ${lcUser.phone}`)}`}
-                              alt="QR Code"
-                              className="w-24 h-24"
-                            />
-                          </div>
-                          <p className="text-[8px] font-bold text-[#1B2294] mt-1">
-                            Scan QR to Verify Official Record
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="bg-[#12166E] text-white px-4 py-3 text-center space-y-0.5">
-                      <p className="text-[10px] font-extrabold tracking-wide text-amber-300">
-                        LANGUAGE CLASSROOM
-                      </p>
-                      <p className="text-[8.5px] text-slate-200 font-medium">
-                        📍 ঠিকানা: ব্রাহ্মণবাড়িয়া, বাংলাদেশ
-                      </p>
-                      <p className="text-[8.5px] text-amber-200 font-bold">
-                        📞 অফিস মোবাইল: 01765-216567
-                      </p>
-                    </div>
-                  </div>
-
-                </div>
-
+    {/* নিচের অফিসিয়াল ক্যাম্পাস ঠিকানা */}
+    <div className="border-t-2 border-[#1D2088] pt-2 text-[9px] leading-snug text-slate-800 space-y-0.5">
+      <p className="font-extrabold text-[#D32F2F] uppercase">Address:</p>
+      <p className="font-bold">CAMPUS: "Hira Manzil", 708-709, East Medda, Brahmanbaria-3400, Bangladesh.</p>
+      <p><span className="font-bold">Mobile:</span> 01711111906, 01818184162</p>
+      <p><span className="font-bold">Email:</span> m.islamnipu@gmail.com, supan.irscb@gmail.com</p>
+      <p className="font-bold text-[#1D2088]">YouTube: English Pioneer / Language Classroom</p>
+    </div>
+  </div>
+</div>
                 {/* ২. আলাদা একাডেমিক ও বেতন ড্যাশবোর্ড (ID কার্ডের বাইরে, প্রিন্টে আসবে না) */}
                 <div className={`p-3 rounded-2xl border space-y-2 no-print-btn ${cardBg}`}>
                   <div className="grid grid-cols-3 gap-2 text-center">
