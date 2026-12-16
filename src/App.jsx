@@ -749,7 +749,8 @@ export default function App() {
           }
         }
       } catch {}
-      triggerDeviceNotification('EduNexus AI নোটিফিকেশন চালু!', 'এখন থেকে লক স্ক্রিন ও হোম স্ক্রিনে নতুন নোটিশ আসবে।');
+     triggerDeviceNotification('Language Classroom নোটিফিকেশন চালু!', 'এখন থেকে লক স্ক্রিন ও হোম স্ক্রিনে নতুন নোটিশ আসবে।');
+  
       showToast("🔔 নোটিফিকেশন সফলভাবে চালু হয়েছে!");
     } else {
       showToast("নোটিফিকেশন চালু করতে ব্রাউজার সেটিংস থেকে Allow দিন।");
@@ -760,7 +761,7 @@ export default function App() {
     if (!messaging) return;
     try {
       return onMessage(messaging, (payload) => {
-        const title = payload.notification?.title || 'EduNexus AI নোটিশ';
+        const title = payload.notification?.title || 'Language Classroom নোটিশ';
         const body = payload.notification?.body || 'নতুন আপডেট এসেছে!';
         triggerDeviceNotification(title, body);
         showToast(`🔔 ${title}`);
