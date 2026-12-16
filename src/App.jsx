@@ -576,6 +576,55 @@ export default function App() {
   const [editBio, setEditBio] = useState('');
   const [editPhoto, setEditPhoto] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
+    // === সিলেক্টেড স্টুডেন্টের বিস্তারিত উপস্থিতি দেখার স্টেট ===
+  const [selectedAttStudent, setSelectedAttStudent] = useState(null);
+
+  // === App Bug রিপোর্ট সিস্টেম ===
+  const [bugText, setBugText] = useState('');
+  const [bugImage, setBugImage] = useState('');
+  const [bugReports, setBugReports] = useState([]);
+  const [sendingBug, setSendingBug] = useState(false);
+
+  useEffect(() => {
+    if (!isHost) return;
+    return onSnapshot(collection(db, 'app_bug_reports'), (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      list.sort((a, b) => (b.clientTime || 0) - (a.clientTime || 0));
+      setBugReports(list);
+    });
+  }, [isHost]);
+
+  const handleBugImageSelect = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const compressed = await compressImageToBase64(file, 600, 0.6);
+    setBugImage(compressed);
+    e.target.value = '';
+  };
+
+  const handleSendBugReport = async (e) => {
+    e.preventDefault();
+    if (!bugText.trim() && !bugImage) return;
+    setSendingBug(true);
+    try {
+      await addDoc(collection(db, 'app_bug_reports'), {
+        senderName: lcUser?.name || userProfile?.displayName || user?.displayName || 'Anonymous User',
+        senderRole: lcUser?.role || currentRole || 'User',
+        senderPhone: lcUser?.phone || user?.email || '',
+        message: bugText.trim(),
+        image: bugImage,
+        clientTime: Date.now(),
+        dateStr: new Date().toLocaleString('bn-BD')
+      });
+      setBugText('');
+      setBugImage('');
+      showToast('🐞 আপনার Bug রিপোর্ট সফলভাবে Host-এর কাছে পাঠানো হয়েছে!');
+    } catch {
+      showToast('❌ রিপোর্ট পাঠানো যায়নি, আবার চেষ্টা করুন।');
+    } finally {
+      setSendingBug(false);
+    }
+  };
 
   // Quiz, 1v1 Battle & Anti-Cheating Exam Mode
   const [examTopic, setExamTopic] = useState('');
@@ -2151,108 +2200,232 @@ export default function App() {
               </div>
             )}
 
-                        {groupSubTab === 'attendance' && (
+                                    {groupSubTab === 'attendance' && (
               <div className="space-y-3">
-                {isTeacherOrHost && (
-                  <div className={`p-4 rounded-2xl border space-y-3 ${cardBg}`}>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-emerald-400">📋 পোর্টাল স্টুডেন্ট উপস্থিতি নিন</span>
-                      <input
-                        type="date"
-                        value={attDate}
-                        onChange={(e) => setAttDate(e.target.value)}
-                        className={`px-2 py-1 rounded-lg border text-xs ${inputBg}`}
-                      />
+                {isTeacherOrHost ? (
+                  <>
+                    <div className={`p-4 rounded-2xl border space-y-2.5 ${cardBg}`}>
+                      <div className="flex items-center justify-between border-b border-slate-700/40 pb-2">
+                        <span className="text-sm font-bold text-emerald-400">📋 উপস্থিতি নিন</span>
+                        <input
+                          type="date"
+                          value={attDate}
+                          onChange={(e) => setAttDate(e.target.value)}
+                          className={`px-2 py-1 rounded-lg border text-xs ${inputBg}`}
+                        />
+                      </div>
+
+                      {lcAllMembers.filter((m) => m.role === 'Student' && m.status === 'approved').length === 0 ? (
+                        <p className="text-xs text-slate-400 text-center py-3">
+                          কোনো অনুমোদিত পোর্টাল স্টুডেন্ট নেই।
+                        </p>
+                      ) : (
+                        <div className="space-y-1.5">
+                          {lcAllMembers
+                            .filter((m) => m.role === 'Student' && m.status === 'approved')
+                            .map((st) => (
+                              <div
+                                key={st.id}
+                                className="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-slate-800/40 border border-slate-700/40"
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedAttStudent(st)}
+                                  className="text-left hover:text-blue-400 transition"
+                                >
+                                  <span className="font-bold text-white underline decoration-slate-600 underline-offset-2">
+                                    {st.name}
+                                  </span>
+                                  <span className="text-[10px] text-slate-400 ml-1.5">
+                                    ({st.roll || 'N/A'})
+                                  </span>
+                                </button>
+
+                                <div className="flex gap-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => setAttMap((p) => ({ ...p, [st.id]: 'উপস্থিত' }))}
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                                      attMap[st.id] === 'উপস্থিত'
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'bg-slate-700/60 text-slate-300'
+                                    }`}
+                                  >
+                                    উপস্থিত
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setAttMap((p) => ({ ...p, [st.id]: 'অনুপস্থিত' }))}
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                                      attMap[st.id] === 'অনুপস্থিত'
+                                        ? 'bg-rose-600 text-white'
+                                        : 'bg-slate-700/60 text-slate-300'
+                                    }`}
+                                  >
+                                    অনুপস্থিত
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const approvedStudents = lcAllMembers.filter(
+                            (m) => m.role === 'Student' && m.status === 'approved'
+                          );
+                          const records = approvedStudents.map((st) => ({
+                            uid: st.id,
+                            phone: st.phone || '',
+                            roll: st.roll || '',
+                            name: st.name,
+                            status: attMap[st.id] || 'অনুপস্থিত'
+                          }));
+                          await addDoc(collection(db, 'group_attendance'), {
+                            groupId: selectedGroupId || 'global',
+                            date: attDate,
+                            records,
+                            clientTime: Date.now()
+                          });
+                          showToast('✅ উপস্থিতি সেভ হয়েছে!');
+                        }}
+                        className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs transition"
+                      >
+                        সেভ করুন
+                      </button>
                     </div>
 
-                    {lcAllMembers.filter((m) => m.role === 'Student' && m.status === 'approved').length === 0 ? (
-                      <p className="text-xs text-slate-400 text-center py-3">
-                        কোনো অনুমোদিত (Approved) পোর্টাল স্টুডেন্ট পাওয়া যায়নি।
-                      </p>
-                    ) : (
-                      lcAllMembers
-                        .filter((m) => m.role === 'Student' && m.status === 'approved')
-                        .map((st) => (
-                          <div key={st.id} className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-800/40 border border-slate-700/40">
+                    {selectedAttStudent && (() => {
+                      const history = attendanceRecords
+                        .map((rec) => {
+                          const found = (rec.records || []).find(
+                            (r) => r.uid === selectedAttStudent.id || (selectedAttStudent.phone && r.phone === selectedAttStudent.phone)
+                          );
+                          return found ? { date: rec.date, status: found.status } : null;
+                        })
+                        .filter(Boolean);
+                      const presentCount = history.filter((h) => h.status === 'উপস্থিত').length;
+
+                      return (
+                        <div className={`p-4 rounded-2xl border border-blue-500/40 space-y-2.5 ${cardBg}`}>
+                          <div className="flex items-center justify-between border-b border-slate-700/50 pb-2">
                             <div>
-                              <span className="font-bold text-white block">{st.name}</span>
-                              <span className="text-[10px] text-blue-400 font-semibold">
-                                রোল: {st.roll || 'N/A'} {st.batch ? `• ${st.batch}` : ''}
+                              <h4 className="text-xs font-extrabold text-blue-400">
+                                📊 {selectedAttStudent.name} ({selectedAttStudent.roll || 'Student'})
+                              </h4>
+                              <span className="text-[10px] text-slate-400">
+                                মোট ক্লাস: {history.length} • উপস্থিত: {presentCount} দিন
                               </span>
                             </div>
-                            <div className="flex gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => setAttMap((p) => ({ ...p, [st.id]: 'উপস্থিত' }))}
-                                className={`px-2.5 py-1 rounded-lg font-bold transition ${
-                                  attMap[st.id] === 'উপস্থিত'
-                                    ? 'bg-emerald-600 text-white'
-                                    : 'bg-slate-700/70 text-slate-300'
-                                }`}
-                              >
-                                উপস্থিত
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setAttMap((p) => ({ ...p, [st.id]: 'অনুপস্থিত' }))}
-                                className={`px-2.5 py-1 rounded-lg font-bold transition ${
-                                  attMap[st.id] === 'অনুপস্থিত'
-                                    ? 'bg-rose-600 text-white'
-                                    : 'bg-slate-700/70 text-slate-300'
-                                }`}
-                              >
-                                অনুপস্থিত
-                              </button>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedAttStudent(null)}
+                              className="text-xs text-slate-400 hover:text-rose-400 font-bold px-2 py-1"
+                            >
+                              ✕ বন্ধ করুন
+                            </button>
+                          </div>
+
+                          {history.length === 0 ? (
+                            <p className="text-xs text-slate-400 text-center py-2">
+                              এখনো কোনো উপস্থিতির রেকর্ড পাওয়া যায়নি।
+                            </p>
+                          ) : (
+                            <div className="space-y-1.5 max-h-48 overflow-y-auto">
+                              {history.map((item, idx) => (
+                                <div
+                                  key={idx}
+                                  className="flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-slate-900/60"
+                                >
+                                  <span className="text-slate-300 font-medium">📅 {item.date}</span>
+                                  <span
+                                    className={`px-2 py-0.5 rounded font-bold text-[11px] ${
+                                      item.status === 'উপস্থিত'
+                                        ? 'bg-emerald-500/20 text-emerald-300'
+                                        : 'bg-rose-500/20 text-rose-300'
+                                    }`}
+                                  >
+                                    {item.status}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  </>
+                ) : (
+                  <div className={`p-4 rounded-2xl border space-y-2.5 ${cardBg}`}>
+                    {!lcUser ? (
+                      <div className="text-center py-4 space-y-2">
+                        <p className="text-xs text-slate-400">
+                          আপনার ব্যক্তিগত উপস্থিতি দেখতে পোর্টাল নম্বর দিয়ে লগইন করুন।
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setShowLcPortalModal(true)}
+                          className="px-4 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold"
+                        >
+                          পোর্টাল লগইন
+                        </button>
+                      </div>
+                    ) : (() => {
+                      const myHistory = attendanceRecords
+                        .map((rec) => {
+                          const found = (rec.records || []).find(
+                            (r) => r.uid === lcUser.id || (lcUser.phone && r.phone === lcUser.phone)
+                          );
+                          return found ? { date: rec.date, status: found.status } : null;
+                        })
+                        .filter(Boolean);
+                      const myPresent = myHistory.filter((h) => h.status === 'উপস্থিত').length;
+
+                      return (
+                        <>
+                          <div className="flex items-center justify-between border-b border-slate-700/50 pb-2">
+                            <div>
+                              <h4 className="text-xs font-extrabold text-emerald-400">
+                                📋 {lcUser.name}-এর উপস্থিতি ({lcUser.roll})
+                              </h4>
+                              <span className="text-[10px] text-slate-400">
+                                মোট ক্লাস: {myHistory.length} • উপস্থিত: {myPresent} দিন
+                              </span>
                             </div>
                           </div>
-                        ))
-                    )}
 
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const approvedStudents = lcAllMembers.filter(
-                          (m) => m.role === 'Student' && m.status === 'approved'
-                        );
-                        const records = approvedStudents.map((st) => ({
-                          uid: st.id,
-                          name: `${st.name} (${st.roll || 'Student'})`,
-                          status: attMap[st.id] || 'অনুপস্থিত'
-                        }));
-                        await addDoc(collection(db, 'group_attendance'), {
-                          groupId: selectedGroupId || 'global',
-                          date: attDate,
-                          records,
-                          clientTime: Date.now()
-                        });
-                        showToast('✅ পোর্টাল স্টুডেন্টদের উপস্থিতি সেভ হয়েছে!');
-                      }}
-                      className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs transition"
-                    >
-                      সেভ করুন
-                    </button>
+                          {myHistory.length === 0 ? (
+                            <p className="text-xs text-slate-400 text-center py-3">
+                              আপনার কোনো উপস্থিতির রেকর্ড এখনো যুক্ত হয়নি।
+                            </p>
+                          ) : (
+                            <div className="space-y-1.5">
+                              {myHistory.map((item, idx) => (
+                                <div
+                                  key={idx}
+                                  className="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-slate-800/40"
+                                >
+                                  <span className="text-slate-200 font-semibold">📅 {item.date}</span>
+                                  <span
+                                    className={`px-2.5 py-0.5 rounded-lg font-bold text-[11px] ${
+                                      item.status === 'উপস্থিত'
+                                        ? 'bg-emerald-500/20 text-emerald-300'
+                                        : 'bg-rose-500/20 text-rose-300'
+                                    }`}
+                                  >
+                                    {item.status}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
                 )}
-
-                {attendanceRecords.map((rec) => (
-                  <div key={rec.id} className={`p-3 rounded-2xl border text-xs ${cardBg}`}>
-                    <div className="font-bold text-indigo-400 mb-1.5">তারিখ: {rec.date}</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {(rec.records || []).map((r, i) => (
-                        <span
-                          key={i}
-                          className={`px-2 py-0.5 rounded-lg font-semibold ${
-                            r.status === 'উপস্থিত'
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : 'bg-rose-500/20 text-rose-300'
-                          }`}
-                        >
-                          {r.name}: {r.status}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ))}
               </div>
             )}
 
@@ -3279,7 +3452,100 @@ export default function App() {
           </div>
         </div>
       )}
+        {activeTab === 'profile' && (
+          <div className="max-w-3xl mx-auto px-3.5 pb-6 space-y-4">
+            {/* === App Bug রিপোর্ট বক্স (ছবি ও মেসেজসহ Host-কে জানানোর ব্যবস্থা) === */}
+            <div className={`p-4 rounded-2xl border space-y-3 ${cardBg}`}>
+              <h3 className="text-xs font-extrabold text-rose-400 flex items-center gap-1.5">
+                🐞 App Bug / সমস্যা রিপোর্ট করুন (সরাসরি Host-কে)
+              </h3>
 
+              <form onSubmit={handleSendBugReport} className="space-y-2.5">
+                <textarea
+                  rows="2"
+                  value={bugText}
+                  onChange={(e) => setBugText(e.target.value)}
+                  placeholder="অ্যাপে কোনো সমস্যা বা বাগ পেলে বিস্তারিত লিখুন..."
+                  className={`w-full px-3 py-2 rounded-xl border text-xs focus:outline-none focus:border-rose-400 ${inputBg}`}
+                />
+
+                <div className="flex items-center justify-between gap-2">
+                  <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200">
+                    📷 স্ক্রিনশট / ছবি যুক্ত করুন
+                    <input type="file" accept="image/*" onChange={handleBugImageSelect} className="hidden" />
+                  </label>
+
+                  <button
+                    type="submit"
+                    disabled={sendingBug || (!bugText.trim() && !bugImage)}
+                    className="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white text-xs font-bold transition"
+                  >
+                    {sendingBug ? 'পাঠানো হচ্ছে...' : 'Host-কে পাঠান'}
+                  </button>
+                </div>
+
+                {bugImage && (
+                  <div className="relative inline-block mt-1">
+                    <img src={bugImage} alt="Bug Preview" className="h-20 rounded-lg border border-slate-700 object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setBugImage('')}
+                      className="absolute -top-1.5 -right-1.5 bg-rose-600 text-white rounded-full w-5 h-5 text-[10px] font-bold"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )}
+              </form>
+
+              {isHost && bugReports.length > 0 && (
+                <div className="pt-2 border-t border-slate-700/50 space-y-2">
+                  <span className="text-[11px] font-bold text-amber-400 block">
+                    🛡️ প্রাপ্ত Bug রিপোর্টসমূহ ({bugReports.length})
+                  </span>
+                  <div className="space-y-2 max-h-60 overflow-y-auto">
+                    {bugReports.map((b) => (
+                      <div key={b.id} className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-700 text-xs space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-emerald-400">
+                            {b.senderName} ({b.senderRole})
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => deleteDoc(doc(db, 'app_bug_reports', b.id))}
+                            className="text-[10px] text-rose-400 hover:underline font-semibold"
+                          >
+                            মুছুন
+                          </button>
+                        </div>
+                        <p className="text-slate-200 whitespace-pre-wrap">{b.message}</p>
+                        {b.image && (
+                          <img
+                            src={b.image}
+                            alt="Bug Screenshot"
+                            onClick={() => setPreviewImage(b.image)}
+                            className="max-h-32 rounded-lg border border-slate-700 cursor-pointer"
+                          />
+                        )}
+                        <span className="text-[9px] text-slate-400 block">{b.dateStr}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* === App Builder ক্রেডিট === */}
+            <div className="text-center py-3 space-y-0.5">
+              <p className="text-[11px] text-slate-400 font-medium">
+                Language Classroom • Smart Learning Platform
+              </p>
+              <p className="text-xs font-extrabold text-blue-400">
+                App Builder: Tonmoy Sarker Udoy
+              </p>
+            </div>
+          </div>
+        )}
       {/* বটম নেভিগেশন বার */}
             <nav className="fixed bottom-3 inset-x-3 z-30 pointer-events-none">
         <div className={`max-w-md mx-auto pointer-events-auto grid grid-cols-5 p-1.5 rounded-2xl border backdrop-blur-2xl shadow-2xl transition-all ${darkMode ? 'bg-[#0F172A]/85 border-slate-800/90 shadow-black/50' : 'bg-white/90 border-slate-200/90 shadow-slate-300/50'}`}>
