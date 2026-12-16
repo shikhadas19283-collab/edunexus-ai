@@ -1,23 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="bn">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#12166E" />
-    <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/jpeg" href="/IMG_20261215_201328.jpg" />
     <link rel="apple-touch-icon" href="/IMG_20261215_201328.jpg" />
-    <meta name="apple-mobile-web-app-title" content="Language Classroom" />
-    <meta name="application-name" content="Language Classroom" />
-    <title>Language Classroom — Smart Learning Platform</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#050816" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>Language Classroom</title>
+    <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+    <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+    <link href="[https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap](https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap)" rel="stylesheet" />
     <style>
-      html {
-        scroll-behavior: smooth;
-        -webkit-tap-highlight-color: transparent;
-      }
       body {
         font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
         overscroll-behavior-y: contain;
@@ -34,12 +28,12 @@
         transform: scale(0.97);
       }
 
-      /* প্রিমিয়াম গ্লোয়িং অ্যাপ ওপেনিং অ্যানিমেশন (Splash Screen) */
+      /* আল্ট্রা-প্রিমিয়াম ৩ডি ওয়ার্প স্পেস-জাম্প অ্যাপ ওপেনিং অ্যানিমেশন */
       #lc-splash-screen {
         position: fixed;
         inset: 0;
         z-index: 99999;
-        background: radial-gradient(circle at 50% 35%, #1e299c 0%, #0b1026 55%, #050814 100%);
+        background: radial-gradient(circle at 50% 42%, #0f172a 0%, #050816 52%, #010206 100%);
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -47,117 +41,259 @@
         padding: 24px;
         text-align: center;
         overflow: hidden;
-        transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        perspective: 1000px;
+        transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), filter 0.9s ease;
       }
-      #lc-splash-screen::before {
-        content: '';
+      #lc-cosmic-canvas {
         position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .lc-grid-overlay {
+        position: absolute;
+        inset: 0;
+        background-image: linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+                          linear-gradient(90deg, rgba(168, 85, 247, 0.05) 1px, transparent 1px);
+        background-size: 40px 40px;
+        mask-image: radial-gradient(circle at center, black 30%, transparent 78%);
+        -webkit-mask-image: radial-gradient(circle at center, black 30%, transparent 78%);
+        z-index: 2;
+        pointer-events: none;
+      }
+      .lc-aurora-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(85px);
+        opacity: 0.72;
+        pointer-events: none;
+        z-index: 2;
+      }
+      .lc-orb-1 {
+        width: 380px;
+        height: 380px;
+        background: radial-gradient(circle, #2563eb, transparent 70%);
+        top: -100px;
+        left: -80px;
+        animation: lcFloatOrb1 5s ease-in-out infinite alternate;
+      }
+      .lc-orb-2 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, #9333ea, transparent 70%);
+        bottom: -110px;
+        right: -80px;
+        animation: lcFloatOrb2 6s ease-in-out infinite alternate;
+      }
+      .lc-orb-3 {
         width: 280px;
         height: 280px;
-        background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, transparent 70%);
-        border-radius: 50%;
-        animation: lcGlowPulse 2.5s ease-in-out infinite;
-        pointer-events: none;
+        background: radial-gradient(circle, #06b6d4, transparent 70%);
+        top: 38%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        animation: lcPulseCenter 2.8s ease-in-out infinite;
       }
       #lc-splash-screen.hide-splash {
         opacity: 0;
-        transform: scale(1.05);
+        transform: scale(1.18);
+        filter: blur(14px);
         pointer-events: none;
+      }
+      .lc-splash-content {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transform-style: preserve-3d;
+      }
+      .lc-orbit-wrapper {
+        position: relative;
+        width: 152px;
+        height: 152px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: lc3DHeroEntrance 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      .lc-orbit-ring-outer {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 2px solid rgba(56, 189, 248, 0.25);
+        border-top-color: #38bdf8;
+        border-right-color: #f472b6;
+        border-bottom-color: #c084fc;
+        box-shadow: 0 0 40px rgba(56, 189, 248, 0.35), inset 0 0 28px rgba(168, 85, 247, 0.28);
+        animation: lcSpinSlow 6s linear infinite;
+      }
+      .lc-orbit-ring-inner {
+        position: absolute;
+        inset: 11px;
+        border-radius: 50%;
+        border: 1.5px dashed rgba(251, 191, 36, 0.65);
+        animation: lcSpinReverse 4.5s linear infinite;
+      }
+      .lc-orbit-pulse-wave {
+        position: absolute;
+        inset: 18px;
+        border-radius: 32px;
+        border: 2px solid rgba(56, 189, 248, 0.7);
+        animation: lcShockwave 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
       }
       .lc-logo-ring {
         position: relative;
-        padding: 5px;
-        border-radius: 28px;
-        background: linear-gradient(135deg, rgba(96, 165, 250, 0.6), rgba(167, 139, 250, 0.2), rgba(56, 189, 248, 0.7));
-        box-shadow: 0 16px 45px rgba(37, 99, 235, 0.5);
-        animation: lcLogoPop 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        padding: 4px;
+        border-radius: 26px;
+        background: linear-gradient(135deg, #60a5fa, #38bdf8, #f472b6, #facc15, #3b82f6);
+        background-size: 300% 300%;
+        box-shadow: 0 24px 65px rgba(37, 99, 235, 0.75), 0 0 45px rgba(56, 189, 248, 0.6);
+        animation: lcBorderFlow 2.4s ease infinite, lcLogoBreathe 2.5s ease-in-out infinite;
       }
       .lc-splash-logo {
-        width: 88px;
-        height: 88px;
-        border-radius: 23px;
+        width: 92px;
+        height: 92px;
+        border-radius: 22px;
         object-fit: cover;
         display: block;
       }
       .lc-splash-title {
-        margin-top: 20px;
-        font-size: 28px;
+        margin-top: 24px;
+        font-size: 33px;
         font-weight: 800;
-        letter-spacing: -0.02em;
-        background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 45%, #c4b5fd 75%, #ffffff 100%);
-        background-size: 220% auto;
+        letter-spacing: -0.025em;
+        background: linear-gradient(90deg, #ffffff 0%, #bae6fd 20%, #fde68a 45%, #f5d0fe 70%, #7dd3fc 85%, #ffffff 100%);
+        background-size: 260% auto;
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 6px 26px rgba(56, 189, 248, 0.45));
         opacity: 0;
-        transform: translateY(15px);
-        animation: lcTextSlideUp 0.7s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, lcShimmer 2.5s linear infinite;
+        transform: translateY(22px) scale(0.94);
+        animation: lcCinematicReveal 0.85s 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards, lcShimmer 2.2s linear infinite;
       }
       .lc-splash-sub {
-        margin-top: 6px;
+        margin-top: 8px;
         font-size: 11px;
         font-weight: 700;
         color: #93c5fd;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.28em;
         text-transform: uppercase;
         opacity: 0;
-        transform: translateY(10px);
-        animation: lcTextSlideUp 0.7s 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        transform: translateY(12px);
+        animation: lcCinematicReveal 0.85s 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      .lc-progress-wrap {
+        margin-top: 26px;
+        width: 210px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        opacity: 0;
+        animation: lcFadeIn 0.5s 0.45s forwards;
       }
       .lc-splash-bar {
-        margin-top: 24px;
-        width: 150px;
-        height: 4px;
+        width: 100%;
+        height: 4.5px;
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(8px);
         overflow: hidden;
-        opacity: 0;
-        animation: lcFadeIn 0.4s 0.42s forwards;
       }
       .lc-splash-bar-fill {
         height: 100%;
         width: 0%;
         border-radius: 999px;
-        background: linear-gradient(90deg, #3b82f6, #38bdf8, #818cf8);
-        animation: lcLoadProgress 1.45s 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        background: linear-gradient(90deg, #3b82f6, #38bdf8, #facc15, #c084fc, #38bdf8);
+        background-size: 200% 100%;
+        box-shadow: 0 0 20px rgba(56, 189, 248, 0.95);
+        animation: lcLoadProgress 2.1s 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards, lcShimmer 1.3s linear infinite;
+      }
+      .lc-loading-status {
+        font-size: 10.5px;
+        font-weight: 700;
+        color: #7dd3fc;
+        letter-spacing: 0.1em;
       }
       .lc-splash-credit {
         position: absolute;
         bottom: 30px;
         left: 0;
         right: 0;
-        font-size: 11px;
-        font-weight: 600;
-        color: #94a3b8;
-        letter-spacing: 0.04em;
+        z-index: 10;
+        display: flex;
+        justify-content: center;
         opacity: 0;
-        transform: translateY(8px);
-        animation: lcTextSlideUp 0.7s 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        transform: translateY(14px);
+        animation: lcCinematicReveal 0.85s 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
-      .lc-splash-credit span {
-        color: #e2e8f0;
+      .lc-credit-pill {
+        padding: 7px 18px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        backdrop-filter: blur(14px);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #cbd5e1;
+        letter-spacing: 0.04em;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(56, 189, 248, 0.12);
+      }
+      .lc-credit-pill span {
         font-weight: 800;
-        background: linear-gradient(90deg, #93c5fd, #c4b5fd);
+        background: linear-gradient(90deg, #93c5fd, #fde68a, #f5d0fe, #7dd3fc);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
       }
 
-      @keyframes lcGlowPulse {
-        0%, 100% { transform: scale(1); opacity: 0.75; }
-        50% { transform: scale(1.25); opacity: 1; }
+      @keyframes lc3DHeroEntrance {
+        0% { opacity: 0; transform: scale(0.35) rotateY(-45deg) translateY(30px); }
+        100% { opacity: 1; transform: scale(1) rotateY(0deg) translateY(0); }
       }
-      @keyframes lcLogoPop {
-        0% { opacity: 0; transform: scale(0.65) translateY(14px); }
-        100% { opacity: 1; transform: scale(1) translateY(0); }
+      @keyframes lcLogoBreathe {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.06); }
       }
-      @keyframes lcTextSlideUp {
-        to { opacity: 1; transform: translateY(0); }
+      @keyframes lcFloatOrb1 {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(45px, 35px) scale(1.15); }
+      }
+      @keyframes lcFloatOrb2 {
+        0% { transform: translate(0, 0) scale(1); }
+        100% { transform: translate(-45px, -35px) scale(1.2); }
+      }
+      @keyframes lcPulseCenter {
+        0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.45; }
+        50% { transform: translate(-50%, -50%) scale(1.25); opacity: 0.75; }
+      }
+      @keyframes lcSpinSlow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      @keyframes lcSpinReverse {
+        from { transform: rotate(360deg); }
+        to { transform: rotate(0deg); }
+      }
+      @keyframes lcBorderFlow {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+      @keyframes lcShockwave {
+        0% { transform: scale(0.95); opacity: 0.8; }
+        100% { transform: scale(1.48); opacity: 0; }
+      }
+      @keyframes lcCinematicReveal {
+        to { opacity: 1; transform: translateY(0) scale(1); }
       }
       @keyframes lcFadeIn {
         to { opacity: 1; }
       }
       @keyframes lcShimmer {
         0% { background-position: 0% center; }
-        100% { background-position: 220% center; }
+        100% { background-position: 250% center; }
       }
       @keyframes lcLoadProgress {
         0% { width: 0%; }
@@ -198,33 +334,127 @@
     </style>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
-    <!-- অ্যাপ ওপেনিং প্রিমিয়াম অ্যানিমেটেড স্ক্রিন -->
+    <!-- আল্ট্রা-প্রিমিয়াম ৩ডি ওয়ার্প স্পেস-জাম্প অ্যাপ ওপেনিং স্ক্রিন -->
     <div id="lc-splash-screen">
-      <div class="lc-logo-ring">
-        <img src="/IMG_20261215_201328.jpg" alt="Language Classroom" class="lc-splash-logo" />
+      <canvas id="lc-cosmic-canvas"></canvas>
+      <div class="lc-grid-overlay"></div>
+      <div class="lc-aurora-orb lc-orb-1"></div>
+      <div class="lc-aurora-orb lc-orb-2"></div>
+      <div class="lc-aurora-orb lc-orb-3"></div>
+
+      <div class="lc-splash-content">
+        <div class="lc-orbit-wrapper">
+          <div class="lc-orbit-pulse-wave"></div>
+          <div class="lc-orbit-ring-outer"></div>
+          <div class="lc-orbit-ring-inner"></div>
+          <div class="lc-logo-ring">
+            <img src="/IMG_20261215_201328.jpg" alt="Language Classroom" class="lc-splash-logo" />
+          </div>
+        </div>
+        <h1 class="lc-splash-title">Language Classroom</h1>
+        <p class="lc-splash-sub">Smart Learning Platform</p>
+        <div class="lc-progress-wrap">
+          <div class="lc-splash-bar">
+            <div class="lc-splash-bar-fill"></div>
+          </div>
+          <div class="lc-loading-status" id="lc-percent-text">INITIALIZING 0%</div>
+        </div>
       </div>
-      <h1 class="lc-splash-title">Language Classroom</h1>
-      <p class="lc-splash-sub">Smart Learning Platform</p>
-      <div class="lc-splash-bar">
-        <div class="lc-splash-bar-fill"></div>
-      </div>
+
       <div class="lc-splash-credit">
-        App Builder: <span>Tonmoy Sarker Udoy</span>
+        <div class="lc-credit-pill">
+          App Builder: <span>Tonmoy Sarker Udoy</span>
+        </div>
       </div>
     </div>
 
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
     <script>
-      window.addEventListener('load', () => {
-        setTimeout(() => {
-          const splash = document.getElementById('lc-splash-screen');
-          if (splash) {
-            splash.classList.add('hide-splash');
-            setTimeout(() => splash.remove(), 600);
+      // 3D ওয়ার্প স্পেস-জাম্প (Warp Speed Star-Tunnel) ও টাচ-ইন্টার‍্যাক্টিভ অ্যানিমেশন
+      (function () {
+        const canvas = document.getElementById('lc-cosmic-canvas');
+        const percentEl = document.getElementById('lc-percent-text');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let w = (canvas.width = window.innerWidth);
+        let h = (canvas.height = window.innerHeight);
+        let cx = w / 2;
+        let cy = h / 2;
+
+        window.addEventListener('pointermove', (e) => {
+          cx = w / 2 + (e.clientX - w / 2) * 0.25;
+          cy = h / 2 + (e.clientY - h / 2) * 0.25;
+        });
+
+        const stars = Array.from({ length: 90 }, () => ({
+          x: (Math.random() - 0.5) * w * 1.8,
+          y: (Math.random() - 0.5) * h * 1.8,
+          z: Math.random() * w,
+          pz: 0,
+          color: Math.random() > 0.35 ? '56, 189, 248' : (Math.random() > 0.5 ? '192, 132, 252' : '250, 204, 21')
+        }));
+        stars.forEach((s) => (s.pz = s.z));
+
+        const statusTexts = ['INITIALIZING CORE', 'SYNCING CLASSROOM', 'LOADING AI ENGINE', 'READY'];
+        let pct = 0;
+        const pctTimer = setInterval(() => {
+          pct += Math.floor(Math.random() * 8) + 4;
+          if (pct >= 100) {
+            pct = 100;
+            clearInterval(pctTimer);
           }
-        }, 1750);
-      });
+          const stage = pct < 35 ? statusTexts[0] : pct < 70 ? statusTexts[1] : pct < 95 ? statusTexts[2] : statusTexts[3];
+          if (percentEl) percentEl.textContent = `${stage} • ${pct}%`;
+        }, 85);
+
+        let animId;
+        function render() {
+          ctx.fillStyle = 'rgba(4, 7, 20, 0.35)';
+          ctx.fillRect(0, 0, w, h);
+
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            s.z -= 11;
+            if (s.z <= 1) {
+              s.z = w;
+              s.pz = w;
+              s.x = (Math.random() - 0.5) * w * 1.8;
+              s.y = (Math.random() - 0.5) * h * 1.8;
+            }
+
+            const sx = (s.x / s.z) * w + cx;
+            const sy = (s.y / s.z) * h + cy;
+            const px = (s.x / s.pz) * w + cx;
+            const py = (s.y / s.pz) * h + cy;
+            s.pz = s.z;
+
+            const alpha = Math.max(0.1, 1 - s.z / w);
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(sx, sy);
+            ctx.strokeStyle = `rgba(${s.color}, ${alpha})`;
+            ctx.lineWidth = alpha * 2.4;
+            ctx.stroke();
+          }
+          animId = requestAnimationFrame(render);
+        }
+        render();
+
+        window.addEventListener('load', () => {
+          setTimeout(() => {
+            const splash = document.getElementById('lc-splash-screen');
+            if (splash) {
+              splash.classList.add('hide-splash');
+              setTimeout(() => {
+                cancelAnimationFrame(animId);
+                clearInterval(pctTimer);
+                splash.remove();
+              }, 900);
+            }
+          }, 2350);
+        });
+      })();
     </script>
   </body>
 </html>
