@@ -709,6 +709,26 @@ export default function App() {
       setBugReports(list);
     });
   }, [isHost]);
+    const [attBatchFilter, setAttBatchFilter] = useState('ALL');
+  const [fullscreenImage, setFullscreenImage] = useState(null);
+  const [selectedReceiptData, setSelectedReceiptData] = useState(null);
+
+  const syncAutoAttendancePercentage = async (allRecords, studentsList) => {
+    for (const st of studentsList) {
+      const stRecords = allRecords.filter((rec) =>
+        (rec.records || []).some((r) => r.uid === st.id || (st.phone && r.phone === st.phone))
+      );
+      if (stRecords.length === 0) continue;
+      const presentDays = stRecords.filter((rec) => {
+        const found = (rec.records || []).find((r) => r.uid === st.id || (st.phone && r.phone === st.phone));
+        return found && found.status === 'উপস্থিত';
+      }).length;
+      const pct = Math.round((presentDays / stRecords.length) * 100);
+      await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users', st.id), {
+        attendance: `${pct}%`
+      });
+    }
+  };
   const handleEnableNotifications = async () => {
     if (!('Notification' in window)) {
       showToast("এই ব্রাউজারে নোটিফিকেশন সমর্থিত নয়।");
@@ -2216,40 +2236,60 @@ export default function App() {
               <div className="space-y-3">
                 {isTeacherOrHost ? (
                   <>
-                    <div className={`p-4 rounded-2xl border space-y-2.5 ${cardBg}`}>
-                      <div className="flex items-center justify-between border-b border-slate-700/40 pb-2">
+                                        <div className={`p-4 rounded-2xl border space-y-2.5 ${cardBg}`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/40 pb-2">
                         <span className="text-sm font-bold text-emerald-400">📋 উপস্থিতি নিন</span>
-                        <input
-                          type="date"
-                          value={attDate}
-                          onChange={(e) => setAttDate(e.target.value)}
-                          className={`px-2 py-1 rounded-lg border text-xs ${inputBg}`}
-                        />
+                        <div className="flex items-center gap-1.5">
+                          <select
+                            value={attBatchFilter}
+                            onChange={(e) => setAttBatchFilter(e.target.value)}
+                            className={`px-2 py-1 rounded-lg border text-xs font-semibold ${inputBg}`}
+                          >
+                            <option value="ALL">সব ব্যাচ</option>
+                            {[...new Set(lcAllMembers.filter((m) => m.role === 'Student' && m.batch).map((m) => m.batch))].map((b) => (
+                              <option key={b} value={b}>{b}</option>
+                            ))}
+                          </select>
+                          <input
+                            type="date"
+                            value={attDate}
+                            onChange={(e) => setAttDate(e.target.value)}
+                            className={`px-2 py-1 rounded-lg border text-xs ${inputBg}`}
+                          />
+                        </div>
                       </div>
 
-                      {lcAllMembers.filter((m) => m.role === 'Student' && m.status === 'approved').length === 0 ? (
-                        <p className="text-xs text-slate-400 text-center py-3">
-                          কোনো অনুমোদিত পোর্টাল স্টুডেন্ট নেই।
-                        </p>
-                      ) : (
-                        <div className="space-y-1.5">
-                          {lcAllMembers
-                            .filter((m) => m.role === 'Student' && m.status === 'approved')
-                            .map((st) => (
+                      {(() => {
+                        const filteredStudents = lcAllMembers.filter(
+                          (m) =>
+                            m.role === 'Student' &&
+                            m.status === 'approved' &&
+                            (attBatchFilter === 'ALL' || (m.batch || 'Pending') === attBatchFilter)
+                        );
+                        if (filteredStudents.length === 0) {
+                          return (
+                            <p className="text-xs text-slate-400 text-center py-2">
+                              এই ব্যাচে কোনো অনুমোদিত স্টুডেন্ট নেই।
+                            </p>
+                          );
+                        }
+                        return (
+                          <div className="space-y-1.5">
+                            {filteredStudents.map((st) => (
                               <div
                                 key={st.id}
-                                className="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-slate-800/40 border border-slate-700/40"
+                                className="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-slate-800/40"
                               >
                                 <button
                                   type="button"
                                   onClick={() => setSelectedAttStudent(st)}
                                   className="text-left hover:text-blue-400 transition"
                                 >
-                                  <span className="font-bold text-white underline decoration-slate-600 underline-offset-2">
+                                  <span className="font-bold text-white underline decoration-slate-600">
                                     {st.name}
                                   </span>
                                   <span className="text-[10px] text-slate-400 ml-1.5">
-                                    ({st.roll || 'N/A'})
+                                    ({st.roll || 'N/A'} • {st.batch || 'General'})
                                   </span>
                                 </button>
 
@@ -2279,47 +2319,47 @@ export default function App() {
                                 </div>
                               </div>
                             ))}
-                        </div>
-                      )}
+                          </div>
+                        );
+                      })()}
 
-                                            <button
+                      <button
                         type="button"
                         onClick={async () => {
-                          const approvedStudents = lcAllMembers.filter(
-                            (m) => m.role === 'Student' && m.status === 'approved'
+                          const targetStudents = lcAllMembers.filter(
+                            (m) =>
+                              m.role === 'Student' &&
+                              m.status === 'approved' &&
+                              (attBatchFilter === 'ALL' || (m.batch || 'Pending') === attBatchFilter)
                           );
-                          const records = approvedStudents.map((st) => ({
+                          const records = targetStudents.map((st) => ({
                             uid: st.id,
                             phone: st.phone || '',
                             roll: st.roll || '',
+                            batch: st.batch || 'General',
                             name: st.name,
                             status: attMap[st.id] || 'অনুপস্থিত'
                           }));
-                          const gId = selectedGroupId || 'global';
-                          const existingRec = attendanceRecords.find(
-                            (r) => r.date === attDate && (r.groupId || 'global') === gId
-                          );
-                          if (existingRec) {
-                            await updateDoc(doc(db, 'group_attendance', existingRec.id), {
-                              records,
-                              clientTime: Date.now()
-                            });
-                            showToast('✅ এই তারিখের উপস্থিতি আপডেট হয়েছে!');
-                          } else {
-                            await setDoc(doc(db, 'group_attendance', `${gId}_${attDate}`), {
-                              groupId: gId,
-                              date: attDate,
-                              records,
-                              clientTime: Date.now()
-                            });
-                            showToast('✅ উপস্থিতি সেভ হয়েছে!');
-                          }
+                          const gId = `${selectedGroupId || 'global'}_${attBatchFilter}`;
+                          const docId = `${gId}_${attDate}`;
+                          await setDoc(doc(db, 'group_attendance', docId), {
+                            groupId: gId,
+                            batch: attBatchFilter,
+                            date: attDate,
+                            records,
+                            clientTime: Date.now()
+                          });
+                          const updatedList = [
+                            ...attendanceRecords.filter((r) => r.id !== docId),
+                            { id: docId, date: attDate, records }
+                          ];
+                          await syncAutoAttendancePercentage(updatedList, targetStudents);
+                          showToast('✅ উপস্থিতি সেভ হয়েছে এবং উপস্থিতির হার (%) আপডেট হয়েছে!');
                         }}
                         className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs transition"
                       >
-                        সেভ করুন
+                        সেভ করুন (অটো % আপডেটসহ)
                       </button>
-
                     </div>
 
                     {selectedAttStudent && (() => {
@@ -3500,6 +3540,51 @@ export default function App() {
         )}
         {activeTab === 'profile' && (
           <div className="max-w-3xl mx-auto px-3.5 pb-6 space-y-4">
+                      {lcUser && lcUser.role === 'Student' && (
+            <div className={`p-4 rounded-2xl border space-y-2.5 ${cardBg}`}>
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-extrabold text-emerald-400">🧾 ডিজিটাল বেতন রসিদ ও ইতিহাস</h4>
+                <span
+                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                    lcUser.feeStatus === 'Paid'
+                      ? 'bg-emerald-500/20 text-emerald-300'
+                      : 'bg-amber-500/20 text-amber-300'
+                  }`}
+                >
+                  {lcUser.feeStatus || 'Pending'}
+                </span>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs flex items-center justify-between">
+                <div>
+                  <p className="font-bold text-white">
+                    মাস: <span className="text-blue-400">{lcUser.lastPaidMonth || 'চলতি মাস'}</span>
+                  </p>
+                  <p className="text-[10px] text-slate-400 mt-0.5">
+                    রোল: {lcUser.roll} • ব্যাচ: {lcUser.batch || 'General'} • উপস্থিতি: {lcUser.attendance || '0%'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedReceiptData({
+                      receiptNo: `LC-${(lcUser.roll || '00').replace(/[^0-9]/g, '')}-${new Date().getFullYear()}`,
+                      name: lcUser.name,
+                      roll: lcUser.roll,
+                      phone: lcUser.phone,
+                      batch: lcUser.batch || 'General',
+                      month: lcUser.lastPaidMonth || new Date().toLocaleDateString('bn-BD', { month: 'long', year: 'numeric' }),
+                      status: lcUser.feeStatus || 'Pending',
+                      date: new Date().toLocaleDateString('bn-BD')
+                    })
+                  }
+                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold"
+                >
+                  রসিদ দেখুন
+                </button>
+              </div>
+            </div>
+          )}
             {/* === App Bug রিপোর্ট বক্স (ছবি ও মেসেজসহ Host-কে জানানোর ব্যবস্থা) === */}
             <div className={`p-4 rounded-2xl border space-y-3 ${cardBg}`}>
               <h3 className="text-xs font-extrabold text-rose-400 flex items-center gap-1.5">
@@ -3569,8 +3654,9 @@ export default function App() {
                           <img
                             src={b.image}
                             alt="Bug Screenshot"
-                                 onClick={() => window.open(b.image, '_blank')}
-      
+                              onClick={() => setFullscreenImage(b.image)}
+
+    
                             className="max-h-32 rounded-lg border border-slate-700 cursor-pointer"
                           />
                         )}
@@ -3630,6 +3716,112 @@ export default function App() {
           })}
         </div>
       </nav>
+            {fullscreenImage && (
+        <div
+          onClick={() => setFullscreenImage(null)}
+          className="fixed inset-0 z-[9999] bg-black/95 flex flex-col items-center justify-center p-4"
+        >
+          <div className="w-full max-w-lg flex justify-between items-center mb-3">
+            <span className="text-xs text-slate-300 font-semibold">🖼️ ফুল-স্ক্রিন প্রিভিউ</span>
+            <div className="flex gap-2">
+              <a
+                href={fullscreenImage}
+                download="screenshot.png"
+                onClick={(e) => e.stopPropagation()}
+                className="px-3 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold"
+              >
+                ডাউনলোড
+              </a>
+              <button
+                type="button"
+                onClick={() => setFullscreenImage(null)}
+                className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold"
+              >
+                ✕ বন্ধ করুন
+              </button>
+            </div>
+          </div>
+          <img
+            src={fullscreenImage}
+            alt="Full Preview"
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-full max-h-[80vh] rounded-xl object-contain border border-slate-700"
+          />
+        </div>
+      )}
+
+      {selectedReceiptData && (
+        <div
+          onClick={() => setSelectedReceiptData(null)}
+          className="fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm bg-white text-slate-900 rounded-2xl p-5 shadow-2xl space-y-3 border-2 border-blue-900"
+          >
+            <div className="text-center border-b border-slate-200 pb-3">
+              <h3 className="text-base font-extrabold text-blue-950">Language Classroom</h3>
+              <p className="text-[11px] text-slate-500 font-semibold">অফিসিয়াল ডিজিটাল বেতন রসিদ (Money Receipt)</p>
+            </div>
+
+            <div className="text-xs space-y-1.5">
+              <div className="flex justify-between">
+                <span className="text-slate-500">রসিদ নং:</span>
+                <span className="font-bold text-blue-900">{selectedReceiptData.receiptNo}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">তারিখ:</span>
+                <span className="font-semibold">{selectedReceiptData.date}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">শিক্ষার্থীর নাম:</span>
+                <span className="font-bold">{selectedReceiptData.name}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">রোল ও ব্যাচ:</span>
+                <span className="font-semibold">{selectedReceiptData.roll} ({selectedReceiptData.batch})</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">মোবাইল:</span>
+                <span className="font-semibold">{selectedReceiptData.phone}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">পরিশোধিত মাস:</span>
+                <span className="font-bold text-indigo-700">{selectedReceiptData.month}</span>
+              </div>
+              <div className="flex justify-between items-center pt-1 border-t border-slate-200">
+                <span className="text-slate-500">পেমেন্ট স্ট্যাটাস:</span>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
+                    selectedReceiptData.status === 'Paid'
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-amber-100 text-amber-700'
+                  }`}
+                >
+                  {selectedReceiptData.status}
+                </span>
+              </div>
+            </div>
+
+            <div className="pt-2 flex gap-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="flex-1 bg-blue-900 text-white py-2 rounded-xl text-xs font-bold"
+              >
+                🖨️ প্রিন্ট / PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedReceiptData(null)}
+                className="px-4 bg-slate-200 text-slate-800 py-2 rounded-xl text-xs font-bold"
+              >
+                বন্ধ করুন
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
