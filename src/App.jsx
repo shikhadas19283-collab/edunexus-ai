@@ -780,11 +780,16 @@ export default function App() {
 
   useEffect(() => {
     const gid = selectedGroupId || 'global';
-    const unsubChat = onSnapshot(query(collection(db, 'group_messages'), where('groupId', '==', gid)), (s) => {
-      const list = s.docs.map(d => ({ id: d.id, ...d.data() }));
-      list.sort((a, b) => (a.clientTime || 0) - (b.clientTime || 0));
-      setGroupMsgs(list);
-    });
+       const unsubChat = onSnapshot(
+      query(collection(db, 'group_messages'), where('groupId', '==', gid)),
+      { includeMetadataChanges: true },
+      (s) => {
+        const list = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (a.clientTime || 0) - (b.clientTime || 0));
+        setGroupMsgs(list);
+      }
+    );
+   
     const unsubNotices = onSnapshot(query(collection(db, 'group_notices'), where('groupId', '==', gid)), (s) => {
       const list = s.docs.map(d => ({ id: d.id, ...d.data() }));
       list.sort((a, b) => (b.clientTime || 0) - (a.clientTime || 0));
@@ -1081,33 +1086,54 @@ export default function App() {
     e.target.value = '';
   };
 
-  const handleSendGroupMsg = async (e) => {
+    const handleSendGroupMsg = async (e) => {
     e.preventDefault();
     if ((!commInput.trim() && commImages.length === 0) || sendingComm) return;
-    if (!user) { handleGoogleSignIn(); return; }
+    if (!user && !lcUser) { handleGoogleSignIn(); return; }
     setSendingComm(true);
     const textToSend = commInput.trim();
     const imgsToSend = [...commImages];
-    const replyData = replyToMsg ? { name: replyToMsg.userName, text: replyToMsg.text || '📷 ছবি' } : null;
-    setCommInput(''); setCommImages([]); setReplyToMsg(null);
+    const replyData = replyToMsg ? { name: replyToMsg.username, text: replyToMsg.text || '📷 ছবি' } : null;
+    const senderName = isAnonymousMsg
+      ? '🕵️ Anonymous Doubt'
+      : (lcUser?.name || userProfile?.displayName || user?.displayName || 'Student');
+    const senderPhoto = isAnonymousMsg ? '' : (lcUser?.customPhoto || userProfile?.photoURL || user?.photoURL || '');
+    const senderId = lcUser?.id || user?.uid || 'guest';
+    const nowMs = Date.now();
+    const timeFormatted = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    const newMsgObj = {
+      groupId: selectedGroupId || 'global',
+      text: textToSend,
+      images: imgsToSend,
+      image: imgsToSend[0] || '',
+      replyTo: replyData,
+      uid: senderId,
+      username: senderName,
+      userPhoto: senderPhoto,
+      senderRole: isAnonymousMsg ? 'student' : (lcUser?.role?.toLowerCase() || currentRole),
+      isAnonymous: isAnonymousMsg,
+      pinned: false,
+      likes: [],
+      seenBy: [senderName],
+      clientTime: nowMs,
+      timeStr: timeFormatted
+    };
+
+    // সাথে সাথেই রিয়েল-টাইম স্ক্রিনে দেখানো ও ইনপুট ক্লিয়ার করা
+    setCommInput('');
+    setCommImages([]);
+    setReplyToMsg(null);
+    setGroupMsgs((prev) => [...prev, { id: 'temp_' + nowMs, ...newMsgObj }]);
+    setSendingComm(false);
+
     try {
-      await addDoc(collection(db, 'group_messages'), {
-        groupId: selectedGroupId, text: textToSend, images: imgsToSend, image: imgsToSend[0] || '',
-        replyTo: replyData, uid: user.uid,
-        userName: isAnonymousMsg ? '🕵️ Anonymous Doubt' : (userProfile?.displayName || user.displayName || 'Student'),
-        userPhoto: isAnonymousMsg ? '' : (userProfile?.photoURL || user.photoURL || ''),
-        senderRole: isAnonymousMsg ? 'student' : currentRole,
-        isAnonymous: isAnonymousMsg,
-        pinned: false, likes: [], seenBy: [userProfile?.displayName || user.displayName || 'Student'],
-        clientTime: Date.now(),
-        timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
+      await addDoc(collection(db, 'group_messages'), newMsgObj);
       addXp(5);
-            const targetTokens = allUsers
-        .filter((u) => u.id !== user.uid && u.fcmToken)
+      const targetTokens = allUsers
+        .filter((u) => u.uid !== user?.uid && u.fcmToken)
         .map((u) => u.fcmToken);
       if (targetTokens.length > 0) {
-        const senderName = isAnonymousMsg ? '🕵️ Anonymous Doubt' : (userProfile?.displayName || user.displayName || 'Student');
         fetch('/api/send-push', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1118,9 +1144,10 @@ export default function App() {
           })
         }).catch(() => {});
       }
-    } catch { showToast("ছবি বড় হওয়ায় পাঠানো যায়নি।"); } finally { setSendingComm(false); }
+    } catch {
+      showToast("ছবি বড় হওয়ায় পাঠানো যায়নি।");
+    }
   };
-
   const handleMarkMessageSeen = async (msg) => {
     if (!user) return;
     const myName = userProfile?.displayName || user.displayName || 'Student';
@@ -2124,27 +2151,106 @@ export default function App() {
               </div>
             )}
 
-            {groupSubTab === 'attendance' && (
+                        {groupSubTab === 'attendance' && (
               <div className="space-y-3">
                 {isTeacherOrHost && (
                   <div className={`p-4 rounded-2xl border space-y-3 ${cardBg}`}>
-                    <div className="flex justify-between"><span className="text-sm font-bold text-emerald-400">উপস্থিতি নিন</span><input type="date" value={attDate} onChange={(e) => setAttDate(e.target.value)} className={`text-xs px-2 py-1 rounded border ${inputBg}`} /></div>
-                    {groupMembers.filter(m => m.role === 'student').map(st => (
-                      <div key={st.uid} className="flex justify-between text-xs p-2 rounded bg-slate-800/30">
-                        <span>{st.displayName}</span>
-                        <div className="flex gap-1">
-                          <button onClick={() => setAttMap(p => ({ ...p, [st.uid]: 'উপস্থিত' }))} className={`px-2 py-0.5 rounded ${attMap[st.uid] === 'উপস্থিত' ? 'bg-emerald-600 text-white' : 'bg-slate-700'}`}>উপস্থিত</button>
-                          <button onClick={() => setAttMap(p => ({ ...p, [st.uid]: 'অনুপস্থিত' }))} className={`px-2 py-0.5 rounded ${attMap[st.uid] === 'অনুপস্থিত' ? 'bg-rose-600 text-white' : 'bg-slate-700'}`}>অনুপস্থিত</button>
-                        </div>
-                      </div>
-                    ))}
-                    <button onClick={handleSaveAttendance} className="w-full bg-emerald-600 text-white py-2 rounded-xl text-xs font-bold">সেভ করুন</button>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold text-emerald-400">📋 পোর্টাল স্টুডেন্ট উপস্থিতি নিন</span>
+                      <input
+                        type="date"
+                        value={attDate}
+                        onChange={(e) => setAttDate(e.target.value)}
+                        className={`px-2 py-1 rounded-lg border text-xs ${inputBg}`}
+                      />
+                    </div>
+
+                    {lcAllMembers.filter((m) => m.role === 'Student' && m.status === 'approved').length === 0 ? (
+                      <p className="text-xs text-slate-400 text-center py-3">
+                        কোনো অনুমোদিত (Approved) পোর্টাল স্টুডেন্ট পাওয়া যায়নি।
+                      </p>
+                    ) : (
+                      lcAllMembers
+                        .filter((m) => m.role === 'Student' && m.status === 'approved')
+                        .map((st) => (
+                          <div key={st.id} className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-800/40 border border-slate-700/40">
+                            <div>
+                              <span className="font-bold text-white block">{st.name}</span>
+                              <span className="text-[10px] text-blue-400 font-semibold">
+                                রোল: {st.roll || 'N/A'} {st.batch ? `• ${st.batch}` : ''}
+                              </span>
+                            </div>
+                            <div className="flex gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setAttMap((p) => ({ ...p, [st.id]: 'উপস্থিত' }))}
+                                className={`px-2.5 py-1 rounded-lg font-bold transition ${
+                                  attMap[st.id] === 'উপস্থিত'
+                                    ? 'bg-emerald-600 text-white'
+                                    : 'bg-slate-700/70 text-slate-300'
+                                }`}
+                              >
+                                উপস্থিত
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setAttMap((p) => ({ ...p, [st.id]: 'অনুপস্থিত' }))}
+                                className={`px-2.5 py-1 rounded-lg font-bold transition ${
+                                  attMap[st.id] === 'অনুপস্থিত'
+                                    ? 'bg-rose-600 text-white'
+                                    : 'bg-slate-700/70 text-slate-300'
+                                }`}
+                              >
+                                অনুপস্থিত
+                              </button>
+                            </div>
+                          </div>
+                        ))
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const approvedStudents = lcAllMembers.filter(
+                          (m) => m.role === 'Student' && m.status === 'approved'
+                        );
+                        const records = approvedStudents.map((st) => ({
+                          uid: st.id,
+                          name: `${st.name} (${st.roll || 'Student'})`,
+                          status: attMap[st.id] || 'অনুপস্থিত'
+                        }));
+                        await addDoc(collection(db, 'group_attendance'), {
+                          groupId: selectedGroupId || 'global',
+                          date: attDate,
+                          records,
+                          clientTime: Date.now()
+                        });
+                        showToast('✅ পোর্টাল স্টুডেন্টদের উপস্থিতি সেভ হয়েছে!');
+                      }}
+                      className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-xs transition"
+                    >
+                      সেভ করুন
+                    </button>
                   </div>
                 )}
-                {attendanceRecords.map(rec => (
+
+                {attendanceRecords.map((rec) => (
                   <div key={rec.id} className={`p-3 rounded-2xl border text-xs ${cardBg}`}>
-                    <div className="font-bold text-indigo-400 mb-1">তারিখ: {rec.date}</div>
-                    <div className="flex flex-wrap gap-1">{(rec.records || []).map((r, i) => <span key={i} className="px-2 py-0.5 rounded-full bg-slate-800">{r.name}: {r.status}</span>)}</div>
+                    <div className="font-bold text-indigo-400 mb-1.5">তারিখ: {rec.date}</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(rec.records || []).map((r, i) => (
+                        <span
+                          key={i}
+                          className={`px-2 py-0.5 rounded-lg font-semibold ${
+                            r.status === 'উপস্থিত'
+                              ? 'bg-emerald-500/20 text-emerald-300'
+                              : 'bg-rose-500/20 text-rose-300'
+                          }`}
+                        >
+                          {r.name}: {r.status}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 ))}
               </div>
