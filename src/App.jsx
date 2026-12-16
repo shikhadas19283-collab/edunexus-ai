@@ -690,7 +690,14 @@ export default function App() {
   const isHost = user && HOST_EMAILS.includes(user.email?.toLowerCase());
   const currentRole = isHost ? 'host' : (userProfile?.role || 'student');
   const isTeacherOrHost = currentRole === 'host' || currentRole === 'teacher';
-
+  useEffect(() => {
+    if (!isHost) return;
+    return onSnapshot(collection(db, 'app_bug_reports'), (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      list.sort((a, b) => (b.clientTime || 0) - (a.clientTime || 0));
+      setBugReports(list);
+    });
+  }, [isHost]);
   const handleEnableNotifications = async () => {
     if (!('Notification' in window)) {
       showToast("এই ব্রাউজারে নোটিফিকেশন সমর্থিত নয়।");
