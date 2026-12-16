@@ -2271,7 +2271,7 @@ export default function App() {
                         </div>
                       )}
 
-                      <button
+                                            <button
                         type="button"
                         onClick={async () => {
                           const approvedStudents = lcAllMembers.filter(
@@ -2284,18 +2284,31 @@ export default function App() {
                             name: st.name,
                             status: attMap[st.id] || 'অনুপস্থিত'
                           }));
-                          await addDoc(collection(db, 'group_attendance'), {
-                            groupId: selectedGroupId || 'global',
-                            date: attDate,
-                            records,
-                            clientTime: Date.now()
-                          });
-                          showToast('✅ উপস্থিতি সেভ হয়েছে!');
+                          const gId = selectedGroupId || 'global';
+                          const existingRec = attendanceRecords.find(
+                            (r) => r.date === attDate && (r.groupId || 'global') === gId
+                          );
+                          if (existingRec) {
+                            await updateDoc(doc(db, 'group_attendance', existingRec.id), {
+                              records,
+                              clientTime: Date.now()
+                            });
+                            showToast('✅ এই তারিখের উপস্থিতি আপডেট হয়েছে!');
+                          } else {
+                            await setDoc(doc(db, 'group_attendance', `${gId}_${attDate}`), {
+                              groupId: gId,
+                              date: attDate,
+                              records,
+                              clientTime: Date.now()
+                            });
+                            showToast('✅ উপস্থিতি সেভ হয়েছে!');
+                          }
                         }}
                         className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs transition"
                       >
                         সেভ করুন
                       </button>
+
                     </div>
 
                     {selectedAttStudent && (() => {
