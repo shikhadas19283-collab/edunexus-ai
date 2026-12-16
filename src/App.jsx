@@ -3331,13 +3331,18 @@ export default function App() {
                     updatedBy: `${updaterName} (${isHost ? 'Host' : 'Teacher'})`
                   };
 
-                  if (editingLcMember.role !== 'Teacher') {
-                    updatePayload.batch = fd.get('batch');
-                    updatePayload.session = fd.get('session') || '2026-2027';
-                    updatePayload.attendance = fd.get('attendance');
-                    updatePayload.resultGrade = fd.get('resultGrade');
-                                          updatePayload.schoolName = fd.get('schoolName') || editingLcMember.schoolName || '';
-                  }
+                 if (editingLcMember.role !== 'Teacher') {
+  updatePayload.batch = fd.get('batch');
+  updatePayload.session = fd.get('session') || '2026-2027';
+  updatePayload.attendance = fd.get('attendance');
+  updatePayload.resultGrade = fd.get('resultGrade');
+  updatePayload.fatherName = fd.get('fatherName') || '';
+  updatePayload.village = fd.get('village') || '';
+  updatePayload.poPs = fd.get('poPs') || 'Brahmanbaria';
+  updatePayload.district = fd.get('district') || 'Brahmanbaria';
+  updatePayload.validDate = fd.get('validDate') || 'December 2027';
+  updatePayload.schoolName = fd.get('schoolName') || editingLcMember.schoolName || '';
+}
 
                   if (isHost && fd.get('password')) {
                     updatePayload.password = fd.get('password');
@@ -3448,6 +3453,51 @@ export default function App() {
                       className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
                     />
                   </div>
+                  <div>
+  <label className="text-[10px] text-slate-400 block mb-0.5">বাবার নাম (Father's Name)</label>
+  <input
+    name="fatherName"
+    defaultValue={editingLcMember.fatherName || ''}
+    placeholder="যেমন: Supanul Islam"
+    className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
+  />
+</div>
+<div>
+  <label className="text-[10px] text-slate-400 block mb-0.5">গ্রাম / ঠিকানা (Village)</label>
+  <input
+    name="village"
+    defaultValue={editingLcMember.village || ''}
+    placeholder="যেমন: 709, Medda"
+    className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
+  />
+</div>
+<div>
+  <label className="text-[10px] text-slate-400 block mb-0.5">ডাকঘর ও থানা (P.O & P.S)</label>
+  <input
+    name="poPs"
+    defaultValue={editingLcMember.poPs || 'Brahmanbaria'}
+    placeholder="Brahmanbaria"
+    className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
+  />
+</div>
+<div>
+  <label className="text-[10px] text-slate-400 block mb-0.5">জেলা (District)</label>
+  <input
+    name="district"
+    defaultValue={editingLcMember.district || 'Brahmanbaria'}
+    placeholder="Brahmanbaria"
+    className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
+  />
+</div>
+<div className="col-span-2">
+  <label className="text-[10px] text-slate-400 block mb-0.5">কার্ডের মেয়াদ (Valid Date)</label>
+  <input
+    name="validDate"
+    defaultValue={editingLcMember.validDate || 'December 2027'}
+    placeholder="December 2027"
+    className={`w-full px-2.5 py-1.5 rounded-lg border text-[11px] ${inputBg}`}
+  />
+</div>
                 </>
               )}
                   {editingLcMember.role !== 'Teacher' && (
@@ -3774,77 +3824,78 @@ export default function App() {
       )}
 
       {selectedReceiptData && (
-        <div
-          onClick={() => setSelectedReceiptData(null)}
-          className="fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm bg-white text-slate-900 rounded-2xl p-5 shadow-2xl space-y-3 border-2 border-blue-900"
-          >
-            <div className="text-center border-b border-slate-200 pb-3">
-              <h3 className="text-base font-extrabold text-blue-950">Language Classroom</h3>
-              <p className="text-[11px] text-slate-500 font-semibold">অফিসিয়াল ডিজিটাল বেতন রসিদ (Money Receipt)</p>
-            </div>
+  <div
+    onClick={() => setSelectedReceiptData(null)}
+    className="fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center p-4"
+  >
+    <div
+      id="printable-money-receipt"
+      onClick={(e) => e.stopPropagation()}
+      className="w-full max-w-sm bg-white text-slate-900 rounded-2xl p-5 shadow-2xl space-y-3 border-2 border-blue-900"
+    >
+      <div className="text-center border-b border-slate-200 pb-3">
+        <h3 className="text-base font-extrabold text-blue-950">Language Classroom</h3>
+        <p className="text-[11px] text-slate-500 font-semibold">অফিসিয়াল ডিজিটাল বেতন রসিদ (Money Receipt)</p>
+      </div>
 
-            <div className="text-xs space-y-1.5">
-              <div className="flex justify-between">
-                <span className="text-slate-500">রসিদ নং:</span>
-                <span className="font-bold text-blue-900">{selectedReceiptData.receiptNo}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">তারিখ:</span>
-                <span className="font-semibold">{selectedReceiptData.date}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">শিক্ষার্থীর নাম:</span>
-                <span className="font-bold">{selectedReceiptData.name}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">রোল ও ব্যাচ:</span>
-                <span className="font-semibold">{selectedReceiptData.roll} ({selectedReceiptData.batch})</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">মোবাইল:</span>
-                <span className="font-semibold">{selectedReceiptData.phone}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">পরিশোধিত মাস:</span>
-                <span className="font-bold text-indigo-700">{selectedReceiptData.month}</span>
-              </div>
-              <div className="flex justify-between items-center pt-1 border-t border-slate-200">
-                <span className="text-slate-500">পেমেন্ট স্ট্যাটাস:</span>
-                <span
-                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
-                    selectedReceiptData.status === 'Paid'
-                      ? 'bg-emerald-100 text-emerald-700'
-                      : 'bg-amber-100 text-amber-700'
-                  }`}
-                >
-                  {selectedReceiptData.status}
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-2 flex gap-2">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="flex-1 bg-blue-900 text-white py-2 rounded-xl text-xs font-bold"
-              >
-                🖨️ প্রিন্ট / PDF
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedReceiptData(null)}
-                className="px-4 bg-slate-200 text-slate-800 py-2 rounded-xl text-xs font-bold"
-              >
-                বন্ধ করুন
-              </button>
-            </div>
-          </div>
+      <div className="text-xs space-y-1.5">
+        <div className="flex justify-between">
+          <span className="text-slate-500">রসিদ নং:</span>
+          <span className="font-bold text-blue-900">{selectedReceiptData.receiptNo}</span>
         </div>
-      )}
+        <div className="flex justify-between">
+          <span className="text-slate-500">তারিখ:</span>
+          <span className="font-semibold">{selectedReceiptData.date}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-slate-500">শিক্ষার্থীর নাম:</span>
+          <span className="font-bold">{selectedReceiptData.name}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-slate-500">রোল ও ব্যাচ:</span>
+          <span className="font-semibold">{selectedReceiptData.roll} ({selectedReceiptData.batch})</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-slate-500">মোবাইল:</span>
+          <span className="font-semibold">{selectedReceiptData.phone}</span>
+        </div>
+        <div className="flex justify-between">
+          <span className="text-slate-500">পরিশোধিত মাস:</span>
+          <span className="font-bold text-indigo-700">{selectedReceiptData.month}</span>
+        </div>
+        <div className="flex justify-between items-center pt-1 border-t border-slate-200">
+          <span className="text-slate-500">পেমেন্ট স্ট্যাটাস:</span>
+          <span
+            className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
+              selectedReceiptData.status === 'Paid'
+                ? 'bg-emerald-100 text-emerald-700'
+                : 'bg-amber-100 text-amber-700'
+            }`}
+          >
+            {selectedReceiptData.status}
+          </span>
+        </div>
+      </div>
+
+      <div className="pt-2 flex gap-2 no-print-btn">
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="flex-1 bg-blue-900 text-white py-2 rounded-xl text-xs font-bold"
+        >
+          🖨️ প্রিন্ট / PDF
+        </button>
+        <button
+          type="button"
+          onClick={() => setSelectedReceiptData(null)}
+          className="px-4 bg-slate-200 text-slate-800 py-2 rounded-xl text-xs font-bold"
+        >
+          বন্ধ করুন
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }
