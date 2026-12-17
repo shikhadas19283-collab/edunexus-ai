@@ -1313,6 +1313,49 @@ const handleConfirmDeleteGroup = async () => {
         })
       }).catch(() => {});
     }
+            // === Brevo দিয়ে সকল শিক্ষার্থীর ইমেইলে অটোমেটিক নোটিশ পাঠানো ===
+        try {
+            const targetEmails = allUsers
+                .filter((u) => u.uid !== user?.uid && u.email && u.email.includes('@'))
+                .map((u) => u.email.trim().toLowerCase());
+            const uniqueEmails = [...new Set(targetEmails)];
+
+            if (uniqueEmails.length > 0) {
+                await fetch('https://api.brevo.com/v3/smtp/email', {
+                    method: 'POST',
+                    headers: {
+                        'accept': 'application/json',
+                        'api-key': import.meta.env.VITE_BREVO_API_KEY,
+ // <-- এখানে আপনার xkeysib-... API Key বসান
+                        'content-type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sender: {
+                            name: 'Language Classroom',
+                            email: 'languageclassroombrahmanbaria@gmail.com'
+                        },
+                        to: [
+                            { email: 'languageclassroombrahmanbaria@gmail.com', name: 'Language Classroom' }
+                        ],
+                        bcc: uniqueEmails.map((em) => ({ email: em })),
+                        subject: `📢 Language Classroom: ${titleStr}`,
+                        htmlContent: `
+                            <div style="font-family:sans-serif;padding:18px;border:2px solid #1D2088;border-radius:12px;background:#f8fafc;">
+                                <h2 style="color:#1D2088;margin:0 0 6px;">Language Classroom</h2>
+                                <p style="font-size:11px;color:#64748b;margin:0 0 14px;">নতুন নোটিশ প্রকাশিত হয়েছে</p>
+                                <h3 style="color:#D32F2F;margin:0 0 10px;">${titleStr}</h3>
+                                <p style="font-size:14px;color:#1e293b;white-space:pre-wrap;line-height:1.6;">${bodyStr}</p>
+                                <hr style="margin:18px 0;border:none;border-top:1px solid #cbd5e1;" />
+                                <p style="font-size:11px;color:#64748b;margin:0;">এটি Language Classroom অ্যাপ থেকে স্বয়ংক্রিয়ভাবে পাঠানো হয়েছে।</p>
+                            </div>
+                        `
+                    })
+                });
+                showToast(`📧 ${uniqueEmails.length} জন শিক্ষার্থীর ইমেইলে নোটিশ পাঠানো হয়েছে!`);
+            }
+        } catch (emailErr) {
+            console.error('Brevo email error:', emailErr);
+        }
   };
 
   const handleCreatePoll = async (e) => {
