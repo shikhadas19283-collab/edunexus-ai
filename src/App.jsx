@@ -408,12 +408,20 @@ const [isDeletingGroup, setIsDeletingGroup] = useState(false);
       };
       setSchoolsList((prev) => [createdSchool, ...prev]);
     }
- const handleConfirmDeleteGroup = async () => {
+   // এডিট হতে থাকা স্টুডেন্টের তথ্যে স্কুলের নাম সিলেক্ট করে দেওয়া
+  setEditingLcMember((prev) => (prev ? { ...prev, schoolName: targetSchoolName } : prev));
+
+  setNewSchoolName('');
+  setNewSchoolAddress('');
+  setShowAddSchoolModal(false);
+};
+
+const handleConfirmDeleteGroup = async () => {
   if (!groupToDelete) return;
 
   // নিরাপত্তা: কমন গ্রুপ যেন কোনোভাবেই ডিলিট না হয়
   if (
-    groupToDelete.id === 'common' ||
+    groupToDelete.id === 'global' ||
     groupToDelete.id === '' ||
     groupToDelete.name?.includes('কমন স্টুডেন্ট কমিউনিটি')
   ) {
@@ -422,7 +430,7 @@ const [isDeletingGroup, setIsDeletingGroup] = useState(false);
     return;
   }
 
-  const expectedCode = (groupToDelete.code || groupToDelete.groupCode || '').trim().toUpperCase();
+  const expectedCode = (groupToDelete.inviteCode || groupToDelete.code || '').trim().toUpperCase();
   const typedCode = deleteGroupConfirmCode.trim().toUpperCase();
 
   if (expectedCode && typedCode !== expectedCode) {
@@ -434,7 +442,7 @@ const [isDeletingGroup, setIsDeletingGroup] = useState(false);
   try {
     await deleteDoc(doc(db, 'groups', groupToDelete.id));
     if (selectedGroupId === groupToDelete.id) {
-      setSelectedGroupId('');
+      setSelectedGroupId('global');
     }
     showToast(`🗑️ "${groupToDelete.name}" গ্রুপটি স্থায়ীভাবে ডিলিট হয়েছে!`);
     setGroupToDelete(null);
@@ -445,13 +453,6 @@ const [isDeletingGroup, setIsDeletingGroup] = useState(false);
     setIsDeletingGroup(false);
   }
 };
-    // এডিট হতে থাকা স্টুডেন্টের তথ্যে স্কুলের নাম সিলেক্ট করে দেওয়া
-    setEditingLcMember((prev) => (prev ? { ...prev, schoolName: targetSchoolName } : prev));
-
-    setNewSchoolName('');
-    setNewSchoolAddress('');
-    setShowAddSchoolModal(false);
-  };
   // অটোমেটিক পরবর্তী রোল নম্বর জেনারেট করার ফাংশন (যেমন: LC-01, LC-02 বা LC-T01)
   const generateNextLcRoll = (role) => {
     const prefix = role === 'Teacher' ? 'LC-T' : 'LC-';
