@@ -361,6 +361,9 @@ export default function App() {
   const [lcSearchQuery, setLcSearchQuery] = useState('');
   const [lcRoleFilter, setLcRoleFilter] = useState('all'); // 'all' | 'pending' | 'Student' | 'Teacher'
   const [editingLcMember, setEditingLcMember] = useState(null);
+  const [groupToDelete, setGroupToDelete] = useState(null);
+const [deleteGroupConfirmCode, setDeleteGroupConfirmCode] = useState('');
+const [isDeletingGroup, setIsDeletingGroup] = useState(false);
   // === স্কুল ম্যানেজমেন্ট ও সিলেকশন স্টেট (কেবল Host এবং Teacher-এর জন্য) ===
   const canManageSchools =
     userProfile?.role === 'host' ||
@@ -405,7 +408,43 @@ export default function App() {
       };
       setSchoolsList((prev) => [createdSchool, ...prev]);
     }
+ const handleConfirmDeleteGroup = async () => {
+  if (!groupToDelete) return;
 
+  // নিরাপত্তা: কমন গ্রুপ যেন কোনোভাবেই ডিলিট না হয়
+  if (
+    groupToDelete.id === 'common' ||
+    groupToDelete.id === '' ||
+    groupToDelete.name?.includes('কমন স্টুডেন্ট কমিউনিটি')
+  ) {
+    showToast('⚠️ কমন স্টুডেন্ট কমিউনিটি গ্রুপটি ডিলিট করা যাবে না!');
+    setGroupToDelete(null);
+    return;
+  }
+
+  const expectedCode = (groupToDelete.code || groupToDelete.groupCode || '').trim().toUpperCase();
+  const typedCode = deleteGroupConfirmCode.trim().toUpperCase();
+
+  if (expectedCode && typedCode !== expectedCode) {
+    showToast('❌ গ্রুপ কোড মেলেনি! সঠিক কোড টাইপ করুন।');
+    return;
+  }
+
+  setIsDeletingGroup(true);
+  try {
+    await deleteDoc(doc(db, 'groups', groupToDelete.id));
+    if (selectedGroupId === groupToDelete.id) {
+      setSelectedGroupId('');
+    }
+    showToast(`🗑️ "${groupToDelete.name}" গ্রুপটি স্থায়ীভাবে ডিলিট হয়েছে!`);
+    setGroupToDelete(null);
+    setDeleteGroupConfirmCode('');
+  } catch (err) {
+    showToast('❌ ডিলিট এরর: ' + err.message);
+  } finally {
+    setIsDeletingGroup(false);
+  }
+};
     // এডিট হতে থাকা স্টুডেন্টের তথ্যে স্কুলের নাম সিলেক্ট করে দেওয়া
     setEditingLcMember((prev) => (prev ? { ...prev, schoolName: targetSchoolName } : prev));
 
@@ -1995,7 +2034,22 @@ export default function App() {
                   <Shuffle className="w-3.5 h-3.5" /> Pick
                 </button>
               </div>
-
+{isTeacherOrHost && selectedGroupId && selectedGroupId !== 'global' && (() => {
+  const activeGroupObj = myAccessibleGroups.find((g) => g.id === selectedGroupId);
+  if (!activeGroupObj) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setGroupToDelete(activeGroupObj);
+        setDeleteGroupConfirmCode('');
+      }}
+      className="w-full py-1.5 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/40 text-rose-400 text-[11px] font-bold flex items-center justify-center gap-1.5 transition"
+    >
+      🗑️ এই গ্রুপটি ডিলিট করুন ({activeGroupObj.inviteCode})
+    </button>
+  );
+})()}
               {pickedStudent && (
                 <div className="p-2 rounded-xl bg-violet-500/15 border border-violet-500/30 text-xs flex justify-between items-center">
                   <span>🎲 নির্বাচিত শিক্ষার্থী: <strong className="text-violet-300">{pickedStudent}</strong></span>
@@ -3875,6 +3929,76 @@ export default function App() {
           className="px-4 bg-slate-200 text-slate-800 py-2 rounded-xl text-xs font-bold"
         >
           বন্ধ করুন
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+      {groupToDelete && (
+  <div
+    onClick={() => {
+      if (!isDeletingGroup) {
+        setGroupToDelete(null);
+        setDeleteGroupConfirmCode('');
+      }
+    }}
+    className="fixed inset-0 z-[9999] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+  >
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className="w-full max-w-sm bg-slate-900 border-2 border-rose-500/60 text-white rounded-2xl p-5 shadow-2xl space-y-3"
+    >
+      <div className="text-center space-y-1">
+        <span className="inline-block px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-extrabold uppercase tracking-wider">
+          ২-ধাপ নিরাপত্তা যাচাই (2-Step Verification)
+        </span>
+        <h3 className="text-base font-extrabold text-white pt-1">গ্রুপ ডিলিট নিশ্চিত করুন</h3>
+        <p className="text-xs text-slate-300">
+          আপনি কি স্থায়ীভাবে <b className="text-amber-300">{groupToDelete.name}</b> গ্রুপটি ডিলিট করতে চান?
+        </p>
+      </div>
+
+      <div className="p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-center space-y-1.5">
+        <p className="text-[11px] text-slate-400">
+          নিশ্চিত করতে নিচে গ্রুপের কোড{' '}
+          <b className="text-rose-400 select-all tracking-wider">
+            {groupToDelete.inviteCode || groupToDelete.code}
+          </b>{' '}
+          হুবহু টাইপ করুন:
+        </p>
+        <input
+          type="text"
+          value={deleteGroupConfirmCode}
+          onChange={(e) => setDeleteGroupConfirmCode(e.target.value)}
+          placeholder="এখানে গ্রুপ কোড লিখুন..."
+          className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 focus:border-rose-500 focus:outline-none text-center text-sm font-bold tracking-widest text-white uppercase"
+        />
+      </div>
+
+      <div className="flex gap-2 pt-1">
+        <button
+          type="button"
+          disabled={isDeletingGroup}
+          onClick={() => {
+            setGroupToDelete(null);
+            setDeleteGroupConfirmCode('');
+          }}
+          className="flex-1 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold transition"
+        >
+          বাতিল করুন
+        </button>
+        <button
+          type="button"
+          disabled={
+            isDeletingGroup ||
+            ((groupToDelete.inviteCode || groupToDelete.code) &&
+              deleteGroupConfirmCode.trim().toUpperCase() !==
+                (groupToDelete.inviteCode || groupToDelete.code).trim().toUpperCase())
+          }
+          onClick={handleConfirmDeleteGroup}
+          className="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-extrabold transition"
+        >
+          {isDeletingGroup ? 'ডিলিট হচ্ছে...' : 'স্থায়ীভাবে ডিলিট করুন'}
         </button>
       </div>
     </div>
