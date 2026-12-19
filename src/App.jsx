@@ -440,7 +440,7 @@ const handleConfirmDeleteGroup = async () => {
 
   setIsDeletingGroup(true);
   try {
-    await deleteDoc(doc(db, 'groups', groupToDelete.id));
+  await deleteDoc(doc(db, 'study_groups', groupToDelete.id));
     if (selectedGroupId === groupToDelete.id) {
       setSelectedGroupId('global');
     }
