@@ -2618,8 +2618,7 @@ const handleConfirmDeleteGroup = async () => {
                 {classExams.map(ex => (
                   <div key={ex.id} className={`p-4 rounded-2xl border ${cardBg}`}>
                     <h4 className="font-bold text-sm text-indigo-300">{ex.title}</h4>
-                      {isTeacherOrHost && <button onClick={() => handleUniversalDelete('class_exams', ex)} className="text-rose-400 hover:text-rose-300 float-right"><Trash2 className="w-3.5 h-3.5" /></button>}
-
+                      {isTeacherOrHost && <button onClick={() => handleUniversalDelete('group_exams', ex)} className="text-rose-400 hover:text-rose-300 float-right"><Trash2 className="w-3.5 h-3.5" /></button>}
                     <p className="text-xs whitespace-pre-wrap mt-1">{ex.resultsText}</p>
                   </div>
                 ))}
