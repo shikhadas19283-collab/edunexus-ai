@@ -2281,8 +2281,7 @@ const handleConfirmDeleteGroup = async () => {
                   <div key={rt.id} className={`p-3.5 rounded-2xl border flex items-center justify-between gap-2 ${cardBg}`}>
                     <div><span className="text-[11px] font-bold bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full">{rt.day} • {rt.time}</span><h4 className="font-bold text-sm mt-1">{rt.subject}</h4></div>
                     {rt.liveLink && <a href={rt.liveLink} target="_blank" rel="noreferrer" className="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">Join Live</a>}
-                      {isTeacherOrHost && <button onClick={() => handleUniversalDelete('routines', rt)} className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}
-
+                      {isTeacherOrHost && <button onClick={() => handleUniversalDelete('group_routines', rt)} className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}
                   </div>
                 ))}
               </div>
@@ -2300,7 +2299,7 @@ const handleConfirmDeleteGroup = async () => {
                 )}
                 {resources.map(res => (
                   <div key={res.id} className={`p-3.5 rounded-2xl border flex items-center justify-between ${cardBg}`}>
-                      {isTeacherOrHost && <button onClick={() => handleUniversalDelete('resources', res)} className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}
+                      {isTeacherOrHost && <button onClick={() => handleUniversalDelete('group_resources', res)} className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}
                     <h4 className="font-bold text-sm">{res.title}</h4>
                     <a href={res.url} target="_blank" rel="noreferrer" className="bg-sky-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">খুলুন</a>
                   </div>
@@ -2323,8 +2322,7 @@ const handleConfirmDeleteGroup = async () => {
                     <div key={hw.id} className={`p-4 rounded-2xl border space-y-2 ${cardBg}`}>
                       <h4 className="font-bold text-sm">{hw.title}</h4>
                       <button onClick={() => handleToggleHomeworkDone(hw)} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${isDone ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-200'}`}>{isDone ? '✅ সম্পন্ন' : 'জমা দিন'}</button>
-                        {isTeacherOrHost && <button onClick={() => handleUniversalDelete('homeworks', hw)} className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}
-
+                        {isTeacherOrHost && <button onClick={() => handleUniversalDelete('group_homeworks', hw)} className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}
                     </div>
                   );
                 })}
