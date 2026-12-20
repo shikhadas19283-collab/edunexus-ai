@@ -4464,13 +4464,28 @@ const handlePublishStudentResult = async (st, rank) => {
     onClick={() => setSelectedMarksheet(null)}
     className="fixed inset-0 z-[9999] bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-2 sm:p-4 overflow-y-auto"
   >
-    <style>{`
+        <style>{`
       @media print {
-        @page { size: landscape; margin: 8mm; }
-        body * { visibility: hidden !important; }
-        #printable-certificate, #printable-certificate * { visibility: visible !important; }
+        @page {
+          size: landscape;
+          margin: 6mm;
+        }
+        html, body {
+          height: 100vh !important;
+          max-height: 100vh !important;
+          overflow: hidden !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        body * {
+          visibility: hidden !important;
+        }
+        #printable-certificate,
+        #printable-certificate * {
+          visibility: visible !important;
+        }
         #printable-certificate {
-          position: fixed !important;
+          position: absolute !important;
           left: 0 !important;
           top: 0 !important;
           width: 100% !important;
@@ -4478,8 +4493,12 @@ const handlePublishStudentResult = async (st, rank) => {
           margin: 0 !important;
           padding: 0 !important;
           box-shadow: none !important;
+          page-break-after: avoid !important;
+          break-after: avoid !important;
         }
-        .no-print-btn { display: none !important; }
+        .no-print-btn {
+          display: none !important;
+        }
       }
     `}</style>
 
