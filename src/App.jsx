@@ -3153,78 +3153,97 @@ const handleConfirmDeleteGroup = async () => {
                 {/* প্রিন্টেবল র‍্যাপার (প্রিন্ট করলে দুই পিঠ পাশাপাশি ছাপা হবে) */}
                 <div id="printable-id-card-wrapper" className="flex flex-col md:flex-row items-center justify-center gap-5">
   {/* ================= সামনের পিঠ (FRONT SIDE - অফিশিয়াল ডিজাইন অনুযায়ী) ================= */}
-  <div
-    id="id-card-front-face"
-    className="pvc-card-face relative w-[310px] h-[495px] bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-300 overflow-hidden flex flex-col justify-between p-4 select-none"
-  >
-    {/* ওপরের হেডার ও লোগো */}
-    <div className="flex items-start justify-between gap-2 pt-1">
-      <div className="w-14 h-10 rounded border border-slate-300 p-0.5 bg-white shadow-sm shrink-0">
-        <svg viewBox="0 0 120 90" className="w-full h-full">
-          <rect x="2" y="2" width="116" height="86" fill="#FFFFFF" stroke="#1E293B" strokeWidth="3" />
-          <polygon points="18,86 18,64 46,64 46,44 76,44 76,22 116,22 116,86" fill="#1D2088" />
-          <text x="12" y="62" fill="#D32F2F" fontSize="14.5" fontWeight="bold" fontFamily="sans-serif" transform="rotate(-24 18 64)">
-            Language Classroom
-          </text>
-        </svg>
-      </div>
-      <div className="text-right flex-1">
-        <h3 className="text-[17px] font-extrabold text-[#1D2088] leading-tight tracking-tight">Language Classroom</h3>
-        <p className="text-[8.5px] font-semibold text-[#D32F2F] italic mt-0.5">(A Platform to Learn and Practice Languages)</p>
-      </div>
-    </div>
+<div
+  id="id-card-front-face"
+  className="pvc-card-face relative w-[310px] h-[495px] bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden flex flex-col justify-between p-4"
+>
+  {/* উপরের প্রিমিয়াম স্ট্রিপ */}
+  <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-[#1D2088] via-blue-600 to-[#D32F2F]" />
 
-    {/* মাঝখানের ছবি ও ডানপাশে খাড়া STUDENT লেখা */}
-    <div className="flex items-center justify-center gap-2.5 my-2">
-      <div className="w-[148px] h-[175px] rounded-2xl border-[2.5px] border-[#1D2088] overflow-hidden bg-slate-100 flex items-center justify-center shadow-sm">
+  {/* হালকা ব্যাকগ্রাউন্ড গ্লো */}
+  <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-blue-500/10 blur-2xl pointer-events-none" />
+  <div className="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-rose-500/10 blur-2xl pointer-events-none" />
+
+  {/* উপরের হেডার ও লোগো */}
+  <div className="relative flex items-start justify-between gap-2 pt-2 pb-2 border-b border-slate-200/80">
+    <div className="w-14 h-10 rounded-lg border border-slate-300 p-0.5 bg-white shadow-sm shrink-0">
+      <svg viewBox="0 0 120 90" className="w-full h-full">
+        <rect x="2" y="2" width="116" height="86" fill="#FFFFFF" stroke="#1E293B" strokeWidth="3" />
+        <polygon points="18,86 18,64 46,64 46,44 76,44 76,22 116,22 116,86" fill="#1D2088" />
+        <text x="12" y="62" fill="#D32F2F" fontSize="14.5" fontWeight="bold" fontFamily="sans-serif" transform="rotate(-24 12 62)">
+          Language Classroom
+        </text>
+      </svg>
+    </div>
+    <div className="text-right flex-1 min-w-0">
+      <h3 className="text-[17px] font-extrabold text-[#1D2088] leading-tight tracking-tight">Language Classroom</h3>
+      <p className="text-[8.5px] font-semibold text-[#D32F2F] italic mt-0.5">(A Platform to Learn and Practice Languages)</p>
+    </div>
+  </div>
+
+  {/* মাঝখানের ছবি ও ডানপাশে খাড়া STUDENT/TEACHER লেখা */}
+  <div className="relative flex items-center justify-center gap-2.5 my-2">
+    <div className="p-1 rounded-2xl bg-gradient-to-tr from-[#1D2088] via-blue-500 to-[#D32F2F] shadow-lg">
+      <div className="w-[144px] h-[170px] rounded-[12px] overflow-hidden bg-slate-100 flex items-center justify-center">
         <img
           src={lcUser.customPhoto || user?.photoURL || '/logo.png'}
           alt={lcUser.name}
           className="w-full h-full object-cover"
         />
       </div>
+    </div>
+    <div className="h-[170px] flex items-center justify-center bg-[#1D2088]/5 border border-[#1D2088]/15 rounded-xl px-1.5">
       <div
-        className="text-[22px] font-black text-[#1D2088] tracking-[0.18em] leading-none"
+        className="text-[18px] font-black text-[#1D2088] tracking-[0.22em] leading-none"
         style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
       >
         {lcUser.role === 'Teacher' ? 'TEACHER' : 'STUDENT'}
       </div>
     </div>
+  </div>
 
-    {/* আইডি কার্ড টাইটেল, নাম ও সেশন */}
-    <div className="text-center space-y-1 z-10">
-      <p className="text-[13px] font-extrabold text-[#D32F2F] tracking-wider uppercase">IDENTITY CARD</p>
-      <h4 className="text-[15px] font-black text-slate-950 uppercase tracking-tight leading-snug px-1">
-        {lcUser.name}
-      </h4>
-      <p className="text-[12px] font-extrabold text-slate-900">Year: {lcUser.session || '2026-27'}</p>
+  {/* আইডি কার্ড টাইটেল, নাম ও সেশন */}
+  <div className="relative text-center space-y-1 z-10">
+    <span className="inline-block px-3 py-0.5 rounded-full bg-rose-50 border border-rose-200/80 text-[10px] font-extrabold text-[#D32F2F] tracking-[0.2em] uppercase">
+      IDENTITY CARD
+    </span>
+    <h4 className="text-[15px] font-black text-slate-950 uppercase tracking-tight leading-snug px-1 pt-0.5">
+      {lcUser.name}
+    </h4>
+    <p className="text-[12px] font-bold text-slate-600">
+      Year: <span className="text-slate-900 font-extrabold">{lcUser.session || '2026-27'}</span>
+    </p>
+  </div>
+
+  {/* নিচের সিঁড়ি প্যাটার্ন ও Founder & Chairman স্বাক্ষর */}
+  <div className="relative flex items-end justify-between pt-3 mt-1 border-t border-dashed border-slate-200">
+    {/* বাম নিচের নীল সিঁড়ি ব্লক ডিজাইন */}
+    <div className="flex items-end gap-0.5 pb-1">
+      <div className="flex flex-col gap-0.5">
+        <span className="w-3.5 h-3.5 bg-sky-500 rounded-[2px]" />
+        <span className="w-3.5 h-3.5 bg-[#1D2088] rounded-[2px]" />
+        <span className="w-3.5 h-3.5 bg-sky-500 rounded-[2px]" />
+      </div>
+      <div className="flex flex-col gap-0.5">
+        <span className="w-3.5 h-3.5 bg-[#1D2088] rounded-[2px]" />
+        <span className="w-3.5 h-3.5 bg-blue-950 rounded-[2px]" />
+      </div>
+      <span className="w-3.5 h-3.5 bg-sky-500 rounded-[2px]" />
     </div>
 
-    {/* নিচের সিঁড়ি প্যাটার্ন ও Founder & Chairman স্বাক্ষর */}
-    <div className="relative flex items-end justify-between pt-3 mt-1">
-      {/* বাম নিচের নীল সিঁড়ি ব্লক ডিজাইন */}
-      <div className="flex items-end gap-0.5">
-        <div className="flex flex-col gap-0.5">
-          <span className="w-4 h-4 bg-sky-500 rounded-[1px]" />
-          <span className="w-4 h-4 bg-[#1D2088] rounded-[1px]" />
-          <span className="w-4 h-4 bg-sky-500 rounded-[1px]" />
-        </div>
-        <div className="flex flex-col gap-0.5">
-          <span className="w-4 h-4 bg-[#1D2088] rounded-[1px]" />
-          <span className="w-4 h-4 bg-blue-950 rounded-[1px]" />
-        </div>
-        <span className="w-4 h-4 bg-sky-500 rounded-[1px]" />
+    {/* ডান নিচের Founder & Chairman স্বাক্ষর */}
+    <div className="text-center pr-1 min-w-[135px]">
+      <div
+        className="text-[21px] leading-none text-[#1D2088] pb-1"
+        style={{ fontFamily: "'Great Vibes', 'Brush Script MT', 'Georgia', cursive, serif" }}
+      >
+        Supanul Islam Supan
       </div>
-
-      {/* ডান নিচের Founder & Chairman স্বাক্ষর */}
-      <div className="text-center pr-1">
-        <div className="font-serif italic text-sm font-bold text-slate-800 -mb-1">M. Islam</div>
-        <div className="w-28 border-t border-[#1D2088] pt-0.5">
-          <p className="text-[10px] font-extrabold text-slate-900">Founder &amp; Chairman</p>
-        </div>
-      </div>
+      <div className="w-full h-[1.5px] bg-gradient-to-r from-transparent via-[#1D2088] to-transparent" />
+      <p className="text-[10px] font-extrabold text-slate-900 mt-1">Founder &amp; Chairman</p>
     </div>
   </div>
+</div>
 
   {/* ================= পেছনের পিঠ (BACK SIDE - অফিশিয়াল ডিজাইন অনুযায়ী) ================= */}
   <div
