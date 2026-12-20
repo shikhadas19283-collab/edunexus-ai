@@ -759,7 +759,45 @@ const [examMarks, setExamMarks] = useState({});
 const [examGrades, setExamGrades] = useState({});
 const [examRemarks, setExamRemarks] = useState({});
 const [selectedMarksheet, setSelectedMarksheet] = useState(null);
+const [publishedResults, setPublishedResults] = useState([]);
+const [publishingResult, setPublishingResult] = useState(false);
 
+useEffect(() => {
+  const q = collection(db, 'exam_results');
+  return onSnapshot(q, (snap) => {
+    const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    list.sort((a, b) => (b.clientTime || 0) - (a.clientTime || 0));
+    setPublishedResults(list);
+  });
+}, []);
+
+const handlePublishStudentResult = async (st, rank) => {
+  try {
+    setPublishingResult(true);
+    const safeExam = (examTitle || 'Exam').replace(/[^a-zA-Z0-9\u0980-\u09FF_-]/g, '_');
+    const docId = `${safeExam}_${st.sid}`;
+    await setDoc(doc(db, 'exam_results', docId), {
+      studentId: st.sid,
+      studentName: st.name || '',
+      phone: st.phone || '',
+      roll: st.roll || '',
+      batch: st.batch || '',
+      examTitle: examTitle || 'পরীক্ষা',
+      fullMarks: Number(examFullMarks) || 100,
+      obtained: st.obtained !== null && !isNaN(st.obtained) ? st.obtained : null,
+      rank,
+      customResult: st.customResult || '',
+      remark: st.remark || '',
+      date: new Date().toLocaleDateString('bn-BD'),
+      clientTime: Date.now()
+    });
+    showToast(`✅ ${st.name}-এর রেজাল্ট অ্যাপে পাবলিশ হয়েছে!`);
+  } catch (err) {
+    showToast('রেজাল্ট সেভ করা যায়নি!');
+  } finally {
+    setPublishingResult(false);
+  }
+};
   const syncAutoAttendancePercentage = async (allRecords, studentsList) => {
     for (const st of studentsList) {
       const stRecords = allRecords.filter((rec) =>
@@ -2231,7 +2269,7 @@ const [selectedMarksheet, setSelectedMarksheet] = useState(null);
                   { id: 'homework', label: `হোমওয়ার্ক (${homeworks.length})`, icon: FileCheck },
                   { id: 'attendance', label: 'উপস্থিতি', icon: ClipboardCheck },
                   { id: 'exams', label: 'পরীক্ষা', icon: Award },
-...(isTeacherOrHost ? [{ id: 'result_entry', label: 'মার্কশিট', icon: FileCheck }] : []),
+                  { id: 'result_entry', label: 'মার্কশিট', icon: FileCheck },
 
                   { id: 'classes', label: 'ভিডিও', icon: Video },
                   { id: 'leaderboard', label: 'র‍্যাংকিং', icon: Medal },
@@ -4185,7 +4223,7 @@ const [selectedMarksheet, setSelectedMarksheet] = useState(null);
 </div>
   </div>
 )}
-{/* দ্রুত পরীক্ষার রেজাল্ট এন্ট্রি প্যানেল */}
+{/* রেজাল্ট এন্ট্রি (শিক্ষক) ও আমার মার্কশিট (স্টুডেন্ট) */}
 {showResultModal && (
   <div
     onClick={() => setShowResultModal(false)}
@@ -4197,8 +4235,14 @@ const [selectedMarksheet, setSelectedMarksheet] = useState(null);
     >
       <div className="bg-gradient-to-r from-[#1D2088] via-blue-700 to-[#D32F2F] text-white px-5 py-3.5 flex items-center justify-between">
         <div>
-          <h3 className="text-base font-extrabold">রেজাল্ট এন্ট্রি ও প্রিমিয়াম মার্কশিট</h3>
-          <p className="text-[11px] text-blue-100">নিজের নিয়মে বিস্তারিত গ্রেড, লেভেল ও মন্তব্য লিখুন</p>
+          <h3 className="text-base font-extrabold">
+            {isTeacherOrHost ? 'রেজাল্ট এন্ট্রি ও পাবলিশ প্যানেল' : 'আমার রেজাল্ট ও মার্কশিট'}
+          </h3>
+          <p className="text-[11px] text-blue-100">
+            {isTeacherOrHost
+              ? 'নম্বর দিয়ে পাবলিশ করলে স্টুডেন্টরা অ্যাপেই দেখতে ও ডাউনলোড করতে পারবে'
+              : 'আপনার প্রকাশিত সকল পরীক্ষার মার্কশিট এখান থেকে ডাউনলোড করুন'}
+          </p>
         </div>
         <button
           type="button"
@@ -4209,127 +4253,207 @@ const [selectedMarksheet, setSelectedMarksheet] = useState(null);
         </button>
       </div>
 
-      <div className="grid grid-cols-3 gap-2.5 p-4 bg-slate-50 border-b border-slate-200">
-        <div className="col-span-2">
-          <label className="text-[10px] font-bold text-slate-500 block mb-1">পরীক্ষার নাম</label>
-          <input
-            type="text"
-            value={examTitle}
-            onChange={(e) => setExamTitle(e.target.value)}
-            placeholder="যেমন: স্পোকেন অ্যাসেসমেন্ট / মডেল টেস্ট - ০১"
-            className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none focus:border-blue-600"
-          />
-        </div>
-        <div>
-          <label className="text-[10px] font-bold text-slate-500 block mb-1">মোট নম্বর</label>
-          <input
-            type="number"
-            value={examFullMarks}
-            onChange={(e) => setExamFullMarks(Number(e.target.value) || 0)}
-            className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold outline-none focus:border-blue-600"
-          />
-        </div>
-      </div>
+      {isTeacherOrHost ? (
+        <>
+          <div className="grid grid-cols-3 gap-2.5 p-4 bg-slate-50 border-b border-slate-200">
+            <div className="col-span-2">
+              <label className="text-[10px] font-bold text-slate-500 block mb-1">পরীক্ষার নাম</label>
+              <input
+                type="text"
+                value={examTitle}
+                onChange={(e) => setExamTitle(e.target.value)}
+                placeholder="যেমন: স্পোকেন অ্যাসেসমেন্ট / মডেল টেস্ট - ০১"
+                className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold outline-none focus:border-blue-600"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] font-bold text-slate-500 block mb-1">মোট নম্বর</label>
+              <input
+                type="number"
+                value={examFullMarks}
+                onChange={(e) => setExamFullMarks(Number(e.target.value) || 0)}
+                className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold outline-none focus:border-blue-600"
+              />
+            </div>
+          </div>
 
-      <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
-        {(() => {
-          const rankedList = (lcAllMembers || [])
-            .filter((m) => m.role === 'Student' || !m.role)
-            .map((st) => {
-              const sid = st.id || st.roll || st.name;
-              const rawVal = examMarks[sid];
-              const obtained = rawVal === '' || rawVal === undefined ? null : Number(rawVal);
-              const customResult = examGrades[sid] || '';
-              const remark = examRemarks[sid] || '';
-              return { ...st, sid, obtained, customResult, remark };
-            })
-            .sort((a, b) => (b.obtained ?? -1) - (a.obtained ?? -1));
+          <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
+            {(() => {
+              const rankedList = (lcAllMembers || [])
+                .filter((m) => m.role === 'Student' || !m.role)
+                .map((st) => {
+                  const sid = st.id || st.roll || st.name;
+                  const rawVal = examMarks[sid];
+                  const obtained = rawVal === '' || rawVal === undefined ? null : Number(rawVal);
+                  const customResult = examGrades[sid] || '';
+                  const remark = examRemarks[sid] || '';
+                  return { ...st, sid, obtained, customResult, remark };
+                })
+                .sort((a, b) => (b.obtained ?? -1) - (a.obtained ?? -1));
 
-          return rankedList.map((st, idx) => {
-            const hasMark = st.obtained !== null && !isNaN(st.obtained);
-            const hasAnyData = hasMark || st.customResult.trim() !== '' || st.remark.trim() !== '';
-            const rank = hasMark ? idx + 1 : '-';
+              return rankedList.map((st, idx) => {
+                const hasMark = st.obtained !== null && !isNaN(st.obtained);
+                const hasAnyData = hasMark || st.customResult.trim() !== '' || st.remark.trim() !== '';
+                const rank = hasMark ? idx + 1 : '-';
 
-            return (
-              <div
-                key={st.sid}
-                className="p-3 rounded-xl border border-slate-200 bg-white shadow-sm space-y-2"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-[10px] font-extrabold text-[#1D2088]">
-                        #{rank}
-                      </span>
-                      <p className="text-xs font-bold text-slate-900 truncate">{st.name}</p>
-                    </div>
-                    <p className="text-[10px] text-slate-500">
-                      রোল: {st.roll || 'N/A'} {st.batch ? `• ${st.batch}` : ''}
-                    </p>
-                  </div>
-
-                  <input
-                    type="number"
-                    min="0"
-                    max={examFullMarks}
-                    placeholder="নম্বর"
-                    value={examMarks[st.sid] ?? ''}
-                    onChange={(e) =>
-                      setExamMarks((prev) => ({ ...prev, [st.sid]: e.target.value }))
-                    }
-                    className="w-16 px-2 py-1.5 text-center rounded-lg border border-slate-300 text-xs font-extrabold focus:border-blue-600 outline-none"
-                  />
-
-                  <button
-                    type="button"
-                    disabled={!hasAnyData}
-                    onClick={() =>
-                      setSelectedMarksheet({
-                        ...st,
-                        examTitle,
-                        fullMarks: examFullMarks,
-                        obtained: st.obtained,
-                        rank,
-                        customResult: st.customResult,
-                        remark: st.remark,
-                        date: new Date().toLocaleDateString('bn-BD')
-                      })
-                    }
-                    className={`px-3 py-1.5 rounded-lg text-[10.5px] font-bold transition shrink-0 ${
-                      hasAnyData
-                        ? 'bg-[#1D2088] hover:bg-blue-800 text-white shadow-sm'
-                        : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                    }`}
+                return (
+                  <div
+                    key={st.sid}
+                    className="p-3 rounded-xl border border-slate-200 bg-white shadow-sm space-y-2"
                   >
-                    মার্কশিট
-                  </button>
-                </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-[10px] font-extrabold text-[#1D2088]">
+                            #{rank}
+                          </span>
+                          <p className="text-xs font-bold text-slate-900 truncate">{st.name}</p>
+                        </div>
+                        <p className="text-[10px] text-slate-500">
+                          রোল: {st.roll || 'N/A'} {st.batch ? `• ${st.batch}` : ''}
+                        </p>
+                      </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                  <input
-                    type="text"
-                    placeholder="বিস্তারিত ফলাফল / গ্রেড (যেমন: Level B2 / Excellent)"
-                    value={st.customResult}
-                    onChange={(e) =>
-                      setExamGrades((prev) => ({ ...prev, [st.sid]: e.target.value }))
-                    }
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50/40 text-[11px] font-semibold text-slate-800 outline-none focus:border-[#1D2088]"
-                  />
-                  <input
-                    type="text"
-                    placeholder="মন্তব্য / পরামর্শ (ঐচ্ছিক)"
-                    value={st.remark}
-                    onChange={(e) =>
-                      setExamRemarks((prev) => ({ ...prev, [st.sid]: e.target.value }))
-                    }
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-600"
-                  />
+                      <input
+                        type="number"
+                        min="0"
+                        max={examFullMarks}
+                        placeholder="নম্বর"
+                        value={examMarks[st.sid] ?? ''}
+                        onChange={(e) =>
+                          setExamMarks((prev) => ({ ...prev, [st.sid]: e.target.value }))
+                        }
+                        className="w-14 px-2 py-1.5 text-center rounded-lg border border-slate-300 text-xs font-extrabold focus:border-blue-600 outline-none"
+                      />
+
+                      <button
+                        type="button"
+                        disabled={!hasAnyData || publishingResult}
+                        onClick={() => handlePublishStudentResult(st, rank)}
+                        className={`px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition shrink-0 ${
+                          hasAnyData
+                            ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
+                            : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                        }`}
+                      >
+                        পাবলিশ
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={!hasAnyData}
+                        onClick={() =>
+                          setSelectedMarksheet({
+                            ...st,
+                            examTitle,
+                            fullMarks: examFullMarks,
+                            obtained: st.obtained,
+                            rank,
+                            customResult: st.customResult,
+                            remark: st.remark,
+                            date: new Date().toLocaleDateString('bn-BD')
+                          })
+                        }
+                        className={`px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition shrink-0 ${
+                          hasAnyData
+                            ? 'bg-[#1D2088] hover:bg-blue-800 text-white shadow-sm'
+                            : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                        }`}
+                      >
+                        মার্কশিট
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                      <input
+                        type="text"
+                        placeholder="বিস্তারিত ফলাফল / গ্রেড (যেমন: Level B2 / Excellent)"
+                        value={st.customResult}
+                        onChange={(e) =>
+                          setExamGrades((prev) => ({ ...prev, [st.sid]: e.target.value }))
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50/40 text-[11px] font-semibold text-slate-800 outline-none focus:border-[#1D2088]"
+                      />
+                      <input
+                        type="text"
+                        placeholder="মন্তব্য / পরামর্শ (ঐচ্ছিক)"
+                        value={st.remark}
+                        onChange={(e) =>
+                          setExamRemarks((prev) => ({ ...prev, [st.sid]: e.target.value }))
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-medium text-slate-700 outline-none focus:border-blue-600"
+                      />
+                    </div>
+                  </div>
+                );
+              });
+            })()}
+          </div>
+        </>
+      ) : (
+        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+          {(() => {
+            const myPhone = (lcUser?.phone || userProfile?.phone || '').replace(/\D/g, '');
+            const myId = lcUser?.id || user?.uid || '';
+            const myName = (lcUser?.name || userProfile?.displayName || '').trim().toLowerCase();
+
+            const myResults = publishedResults.filter((r) => {
+              const rPhone = (r.phone || '').replace(/\D/g, '');
+              if (myId && r.studentId === myId) return true;
+              if (myPhone && rPhone && rPhone === myPhone) return true;
+              if (myName && (r.studentName || '').trim().toLowerCase() === myName) return true;
+              return false;
+            });
+
+            if (myResults.length === 0) {
+              return (
+                <div className="text-center py-12 text-slate-500 text-xs font-semibold">
+                  এখনো আপনার কোনো পরীক্ষার মার্কশিট প্রকাশিত হয়নি।
                 </div>
+              );
+            }
+
+            return myResults.map((res) => (
+              <div
+                key={res.id}
+                className="p-3.5 rounded-xl border border-indigo-200/80 bg-indigo-50/40 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-extrabold text-[#1D2088] truncate">{res.examTitle}</p>
+                  <p className="text-[11px] text-slate-600 mt-0.5">
+                    নম্বর: <b>{res.obtained ?? '-'}/{res.fullMarks}</b> • মেধাক্রম: <b>#{res.rank}</b>
+                  </p>
+                  {res.customResult && (
+                    <p className="text-[11px] font-bold text-emerald-700 mt-0.5">{res.customResult}</p>
+                  )}
+                  <p className="text-[10px] text-slate-400 mt-0.5">তারিখ: {res.date}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedMarksheet({
+                      name: res.studentName,
+                      roll: res.roll,
+                      batch: res.batch,
+                      phone: res.phone,
+                      examTitle: res.examTitle,
+                      fullMarks: res.fullMarks,
+                      obtained: res.obtained,
+                      rank: res.rank,
+                      customResult: res.customResult,
+                      remark: res.remark,
+                      date: res.date
+                    })
+                  }
+                  className="px-3.5 py-2 rounded-xl bg-[#1D2088] hover:bg-blue-800 text-white text-xs font-bold shadow-sm shrink-0"
+                >
+                  দেখুন / PDF
+                </button>
               </div>
-            );
-          });
-        })()}
-      </div>
+            ));
+          })()}
+        </div>
+      )}
     </div>
   </div>
 )}
