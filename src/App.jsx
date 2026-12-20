@@ -4089,140 +4089,212 @@ const handlePublishStudentResult = async (st, rank) => {
         </div>
       )}
 
-      {selectedReceiptData && (
+      {/* মডার্ন কর্পোরেট বেতনের রসিদ (Official Money Receipt) */}
+{selectedReceiptData && (
   <div
     onClick={() => setSelectedReceiptData(null)}
-    className="fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center p-4"
+    className="fixed inset-0 z-[9999] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto"
   >
+    <style>{`
+      @media print {
+        @page {
+          size: landscape;
+          margin: 8mm;
+        }
+        html, body {
+          height: 100vh !important;
+          max-height: 100vh !important;
+          overflow: hidden !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+        body * {
+          visibility: hidden !important;
+        }
+        #printable-money-receipt-pro,
+        #printable-money-receipt-pro * {
+          visibility: visible !important;
+        }
+        #printable-money-receipt-pro {
+          position: absolute !important;
+          left: 0 !important;
+          top: 0 !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          box-shadow: none !important;
+          border: none !important;
+          page-break-after: avoid !important;
+          break-after: avoid !important;
+        }
+        .no-print-btn {
+          display: none !important;
+        }
+      }
+    `}</style>
+
     <div
-  id="printable-money-receipt"
-  onClick={(e) => e.stopPropagation()}
-  className="relative w-full max-w-[380px] mx-auto bg-white text-slate-900 rounded-2xl overflow-hidden border border-slate-300 shadow-2xl"
->
-  {/* উপরের প্রিমিয়াম ব্র্যান্ড স্ট্রিপ */}
-  <div className="h-2.5 w-full bg-gradient-to-r from-[#1D2088] via-blue-600 to-[#D32F2F]" />
-
-  <div className="p-5">
-    {/* হেডার: লোগো ও প্রতিষ্ঠানের নাম */}
-    <div className="flex items-center justify-between gap-3 pb-3.5 border-b-2 border-dashed border-slate-200">
-      <div className="w-14 h-10 rounded-lg border border-slate-200 p-0.5 bg-white shadow-sm shrink-0 flex items-center justify-center overflow-hidden">
-        <img
-          src="/IMG_20261215_201328.jpg"
-          alt="Language Classroom"
-          className="w-full h-full object-contain"
-        />
-      </div>
-      <div className="text-right">
-        <h3 className="text-[18px] font-extrabold text-[#1D2088] leading-tight tracking-tight">
-          Language Classroom
-        </h3>
-        <p className="text-[9.5px] font-semibold text-[#D32F2F] italic">
-          (A Platform to Learn and Practice Languages)
-        </p>
-        <p className="text-[10px] font-bold text-slate-500 mt-0.5">
-          অফিশিয়াল ডিজিটাল বেতন রসিদ (Money Receipt)
-        </p>
-      </div>
-    </div>
-
-    {/* রসিদ নং ও তারিখ */}
-    <div className="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 my-3.5 text-xs">
-      <div>
-        <span className="text-slate-500 font-medium">রসিদ নং: </span>
-        <span className="font-extrabold text-[#1D2088]">{selectedReceiptData.receiptNo}</span>
-      </div>
-      <div>
-        <span className="text-slate-500 font-medium">তারিখ: </span>
-        <span className="font-bold text-slate-800">{selectedReceiptData.date}</span>
-      </div>
-    </div>
-
-    {/* শিক্ষার্থীর তথ্য */}
-    <div className="space-y-2 text-[12.5px] py-1">
-      <div className="flex justify-between items-center border-b border-slate-100 pb-1.5">
-        <span className="text-slate-500 font-medium">শিক্ষার্থীর নাম:</span>
-        <span className="font-bold text-slate-900">{selectedReceiptData.name}</span>
-      </div>
-      <div className="flex justify-between items-center border-b border-slate-100 pb-1.5">
-        <span className="text-slate-500 font-medium">রোল ও ব্যাচ:</span>
-        <span className="font-bold text-slate-900">
-          {selectedReceiptData.roll} {selectedReceiptData.batch ? `(${selectedReceiptData.batch})` : ''}
-        </span>
-      </div>
-      <div className="flex justify-between items-center border-b border-slate-100 pb-1.5">
-        <span className="text-slate-500 font-medium">মোবাইল:</span>
-        <span className="font-bold text-slate-900">{selectedReceiptData.phone}</span>
-      </div>
-      <div className="flex justify-between items-center border-b border-slate-100 pb-1.5">
-        <span className="text-slate-500 font-medium">পরিশোধিত মাস:</span>
-        <span className="font-bold text-indigo-700">{selectedReceiptData.month}</span>
-      </div>
-    </div>
-
-    {/* পেমেন্ট স্ট্যাটাস বক্স */}
-    <div
-      className={`mt-4 flex items-center justify-between rounded-xl px-3.5 py-2.5 border ${
-        selectedReceiptData.status === 'Paid'
-          ? 'bg-emerald-50 border-emerald-200'
-          : 'bg-amber-50 border-amber-200'
-      }`}
+      id="printable-money-receipt-pro"
+      onClick={(e) => e.stopPropagation()}
+      className="relative w-full max-w-[680px] mx-auto bg-white text-slate-900 rounded-xl shadow-2xl overflow-hidden border border-slate-200 print:shadow-none print:border-0 print:rounded-none"
+      style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}
     >
-      <span
-        className={`text-xs font-bold ${
-          selectedReceiptData.status === 'Paid' ? 'text-emerald-700' : 'text-amber-700'
-        }`}
-      >
-        পেমেন্ট স্ট্যাটাস
-      </span>
-      <span
-        className={`px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider uppercase text-white shadow-sm ${
-          selectedReceiptData.status === 'Paid' ? 'bg-emerald-600' : 'bg-amber-500'
-        }`}
-      >
-        {selectedReceiptData.status === 'Paid' ? '✓ PAID' : selectedReceiptData.status}
-      </span>
-    </div>
+      {/* উপরের সূক্ষ্ম কর্পোরেট অ্যাক্সেন্ট বার */}
+      <div className="h-1.5 w-full bg-[#0F1E3D]" />
 
-    {/* নিচের অংশ: ভেরিফিকেশন ও Sarowar সিগনেচার */}
-    <div className="flex items-end justify-between mt-6 pt-3 border-t border-dashed border-slate-200">
-      <div className="text-[9.5px] text-slate-400 leading-snug">
-        <p className="font-semibold text-slate-500">ডিজিটালভাবে জেনারেটেড রসিদ</p>
-        <p>Powered by Language Classroom</p>
+      <div className="px-6 sm:px-9 py-6 sm:py-7">
+        {/* ১. হেডার: বামে ব্র্যান্ডিং, ডানে রসিদ ইনফো */}
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-5 border-b border-slate-200">
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-lg border border-slate-200 bg-white p-1 flex items-center justify-center shrink-0">
+              <img
+                src="/IMG_20261215_201328.jpg"
+                alt="Language Classroom"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div>
+              <h2 className="text-[19px] sm:text-[21px] font-bold text-[#0F1E3D] tracking-tight leading-tight">
+                Language Classroom
+              </h2>
+              <p className="text-[10.5px] font-medium text-slate-500 mt-0.5">
+                A Platform to Learn and Practice Languages • Brahmanbaria
+              </p>
+            </div>
+          </div>
+
+          <div className="sm:text-right text-[11px] text-slate-500 space-y-0.5 shrink-0">
+            <p className="font-bold text-[#0F1E3D] uppercase tracking-wider text-[10px]">
+              Official Money Receipt
+            </p>
+            <p>
+              রসিদ নং:{' '}
+              <span className="font-bold text-slate-800">
+                {selectedReceiptData.receiptNo || `${selectedReceiptData.roll || 'LC'}-${new Date().getFullYear()}`}
+              </span>
+            </p>
+            <p>
+              তারিখ:{' '}
+              <span className="font-semibold text-slate-800">
+                {selectedReceiptData.date || new Date().toLocaleDateString('bn-BD')}
+              </span>
+            </p>
+          </div>
+        </div>
+
+        {/* ২. শিক্ষার্থীর তথ্য */}
+        <div className="py-4 border-b border-slate-200">
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.14em] mb-2">
+            Student Information
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-6 text-[12.5px]">
+            <div className="flex items-baseline justify-between sm:justify-start sm:gap-2">
+              <span className="text-slate-500">শিক্ষার্থীর নাম:</span>
+              <span className="font-bold text-slate-900">{selectedReceiptData.name}</span>
+            </div>
+            <div className="flex items-baseline justify-between sm:justify-start sm:gap-2">
+              <span className="text-slate-500">রোল ও ব্যাচ:</span>
+              <span className="font-semibold text-slate-800">
+                {selectedReceiptData.roll || 'N/A'}{' '}
+                {selectedReceiptData.batch ? `(${selectedReceiptData.batch})` : ''}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between sm:justify-start sm:gap-2">
+              <span className="text-slate-500">মোবাইল:</span>
+              <span className="font-semibold text-slate-800">
+                {selectedReceiptData.phone || 'N/A'}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between sm:justify-start sm:gap-2">
+              <span className="text-slate-500">পরিশোধিত মাস:</span>
+              <span className="font-bold text-[#0F1E3D]">
+                {selectedReceiptData.month || 'N/A'}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* ৩. পেমেন্ট বিবরণী টেবিল */}
+        <div className="py-4">
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.14em] mb-2">
+            Payment Details
+          </p>
+          <div className="overflow-hidden rounded-lg border border-slate-200">
+            <table className="w-full text-left border-collapse text-[12px]">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] uppercase tracking-wider">
+                  <th className="py-2.5 px-3.5 font-bold">বিবরণ (Description)</th>
+                  <th className="py-2.5 px-3 font-bold text-center">মাস</th>
+                  <th className="py-2.5 px-3 font-bold text-center">স্ট্যাটাস</th>
+                  <th className="py-2.5 px-3.5 font-bold text-right">পরিমাণ (BDT)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="bg-white">
+                  <td className="py-3.5 px-3.5 font-semibold text-slate-900">
+                    মাসিক টিউশন ফি (Monthly Tuition Fee)
+                  </td>
+                  <td className="py-3.5 px-3 text-center font-medium text-slate-700">
+                    {selectedReceiptData.month || '—'}
+                  </td>
+                  <td className="py-3.5 px-3 text-center">
+                    <span className="inline-block px-2.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-[10px] uppercase tracking-wider">
+                      Paid
+                    </span>
+                  </td>
+                  <td className="py-3.5 px-3.5 text-right font-bold text-[#0F1E3D] text-[14px]">
+                    ৳ {selectedReceiptData.amount ?? selectedReceiptData.status ?? '0'}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* ৪. ফুটার ও সিগনেচার */}
+        <div className="flex items-end justify-between mt-6 pt-4 border-t border-slate-200">
+          <div className="text-[10px] text-slate-500 leading-relaxed">
+            <p className="font-semibold text-slate-700">ডিজিটালভাবে জেনারেটেড রসিদ</p>
+            <p>Powered by Language Classroom</p>
+          </div>
+
+          <div className="text-center min-w-[155px]">
+            <p
+              className="text-[22px] leading-none text-[#0F1E3D] pb-1"
+              style={{ fontFamily: "'Great Vibes', 'Brush Script MT', cursive, serif" }}
+            >
+              {selectedReceiptData.receivedBy || 'Sarowar'}
+            </p>
+            <div className="w-full h-[1px] bg-slate-400" />
+            <p className="text-[9.5px] font-bold text-slate-700 mt-1">
+              Authorized Signature
+            </p>
+          </div>
+        </div>
+
+        {/* ৫. প্রিন্ট ও বন্ধ করার বাটন (প্রিন্টের সময় লুকানো থাকবে) */}
+        <div className="no-print-btn flex gap-2 mt-5 pt-3 border-t border-slate-100">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="flex-1 bg-[#0F1E3D] hover:bg-[#1A2D54] text-white py-2.5 rounded-lg text-xs font-semibold transition"
+          >
+            প্রিন্ট / PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => setSelectedReceiptData(null)}
+            className="px-4 bg-slate-200 hover:bg-slate-300 text-slate-800 py-2.5 rounded-lg text-xs font-semibold transition"
+          >
+            বন্ধ করুন
+          </button>
+        </div>
       </div>
-
-      <div className="text-center min-w-[130px]">
-        <p
-          className="text-[24px] leading-none text-[#1D2088] pb-1"
-          style={{ fontFamily: "'Great Vibes', 'Brush Script MT', cursive, serif" }}
-        >
-          Sarowar
-        </p>
-        <div className="w-full h-[1.5px] bg-[#1D2088]/70" />
-        <p className="text-[9.5px] font-bold text-slate-600 mt-0.5">Authorized Signature</p>
-      </div>
     </div>
-
-    {/* প্রিন্ট ও বন্ধ করার বাটন (প্রিন্টের সময় লুকানো থাকবে) */}
-    <div className="no-print-btn flex gap-2 mt-4 pt-3 border-t border-slate-100">
-      <button
-        type="button"
-        onClick={() => window.print()}
-        className="flex-1 bg-blue-900 hover:bg-blue-800 text-white py-2 rounded-xl text-xs font-bold shadow-sm transition"
-      >
-        প্রিন্ট / PDF
-      </button>
-      <button
-        type="button"
-        onClick={() => setSelectedReceiptData(null)}
-        className="px-4 bg-slate-200 hover:bg-slate-300 text-slate-800 py-2 rounded-xl text-xs font-bold transition"
-      >
-        বন্ধ করুন
-      </button>
-    </div>
-  </div>
-</div>
   </div>
 )}
+    
 {/* রেজাল্ট এন্ট্রি (শিক্ষক) ও আমার মার্কশিট (স্টুডেন্ট) */}
 {showResultModal && (
   <div
