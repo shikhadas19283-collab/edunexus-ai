@@ -4458,150 +4458,225 @@ const handlePublishStudentResult = async (st, rank) => {
   </div>
 )}
 
-{/* প্রিমিয়াম ১-পেজ মার্কশিট */}
+{/* মডার্ন কর্পোরেট / ইন্টারন্যাশনাল স্ট্যান্ডার্ড একাডেমিক সার্টিফিকেট ও ট্রান্সক্রিপ্ট */}
 {selectedMarksheet && (
   <div
     onClick={() => setSelectedMarksheet(null)}
-    className="fixed inset-0 z-[9999] bg-black/85 flex items-center justify-center p-3"
+    className="fixed inset-0 z-[9999] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto"
   >
     <div
       id="printable-money-receipt"
       onClick={(e) => e.stopPropagation()}
-      className="relative w-full max-w-[390px] mx-auto bg-white text-slate-900 rounded-2xl overflow-hidden shadow-2xl border-2 border-[#1D2088]/25 p-1.5"
+      className="relative w-full max-w-[720px] mx-auto bg-white text-slate-900 rounded-xl shadow-2xl overflow-hidden border border-slate-200 print:shadow-none print:border-0 print:rounded-none print:max-w-full print:w-full"
+      style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}
     >
-      <div className="relative rounded-xl border border-[#D32F2F]/35 overflow-hidden bg-white">
-        <div className="h-2.5 w-full bg-gradient-to-r from-[#1D2088] via-blue-600 to-[#D32F2F]" />
+      {/* উপরের সূক্ষ্ম কর্পোরেট অ্যাক্সেন্ট বার */}
+      <div className="h-1.5 w-full bg-[#1D2088]" />
 
-        <div className="pointer-events-none select-none absolute inset-0 flex items-center justify-center opacity-[0.035] -rotate-25">
-          <span className="text-[36px] font-black tracking-widest text-[#1D2088] whitespace-nowrap">
-            LANGUAGE CLASSROOM
-          </span>
-        </div>
-
-        <div className="relative p-4.5 sm:p-5">
-          <div className="flex items-center justify-between gap-3 pb-3 border-b-2 border-dashed border-slate-200">
-            <div className="w-14 h-10 rounded-lg border border-slate-200 p-0.5 bg-white shadow-sm shrink-0 flex items-center justify-center overflow-hidden">
+      <div className="px-6 sm:px-10 py-6 sm:py-8">
+        {/* ১. হেডার: বামে ব্র্যান্ডিং, ডানে ডকুমেন্ট ইনফো */}
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-5 border-b border-slate-200">
+          <div className="flex items-center gap-3.5">
+            <div className="w-14 h-14 rounded-lg border border-slate-200 bg-white p-1 flex items-center justify-center shrink-0">
               <img
                 src="/IMG_20261215_201328.jpg"
                 alt="Language Classroom"
                 className="w-full h-full object-contain"
               />
             </div>
-            <div className="text-right">
-              <h3 className="text-[18px] font-extrabold text-[#1D2088] leading-tight tracking-tight">
+            <div>
+              <h2 className="text-[20px] sm:text-[22px] font-bold text-slate-900 tracking-tight leading-tight">
                 Language Classroom
-              </h3>
-              <p className="text-[9px] font-semibold text-[#D32F2F] italic">
-                (A Platform to Learn and Practice Languages)
-              </p>
-              <p className="text-[9.5px] font-extrabold text-slate-500 mt-0.5 uppercase tracking-wider">
-                Academic Progress &amp; Result Sheet
+              </h2>
+              <p className="text-[11px] font-medium text-slate-500 mt-0.5">
+                A Platform to Learn and Practice Languages • Brahmanbaria
               </p>
             </div>
           </div>
 
-          <div className="bg-gradient-to-r from-indigo-50 via-blue-50 to-rose-50 border border-indigo-200/80 rounded-xl px-3 py-2 my-3 text-center">
-            <p className="text-[13px] font-extrabold text-[#1D2088]">{selectedMarksheet.examTitle}</p>
-            <p className="text-[9.5px] font-semibold text-slate-500 mt-0.5">প্রকাশের তারিখ: {selectedMarksheet.date}</p>
+          <div className="sm:text-right text-[11px] text-slate-500 space-y-0.5 shrink-0">
+            <p className="font-bold text-[#1D2088] uppercase tracking-wider text-[10px]">
+              Official Assessment Report
+            </p>
+            <p>
+              Ref ID:{' '}
+              <span className="font-semibold text-slate-800">
+                LC-{new Date().getFullYear()}-{String(selectedMarksheet.roll || '01').replace(/\s+/g, '')}
+              </span>
+            </p>
+            <p>
+              Issued: <span className="font-semibold text-slate-800">{selectedMarksheet.date}</span>
+            </p>
           </div>
+        </div>
 
-          <div className="space-y-1.5 text-[12px] py-1">
-            <div className="flex justify-between items-center border-b border-slate-100 pb-1">
-              <span className="text-slate-500 font-medium">শিক্ষার্থীর নাম:</span>
-              <span className="font-extrabold text-slate-900">{selectedMarksheet.name}</span>
+        {/* ২. শিক্ষার্থীর তথ্য ও পরীক্ষার শিরোনাম */}
+        <div className="py-5 border-b border-slate-200">
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.16em]">
+            Candidate Information
+          </p>
+          <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-6 text-[12.5px]">
+            <div className="flex items-baseline justify-between sm:justify-start sm:gap-2">
+              <span className="text-slate-500">Full Name:</span>
+              <span className="font-bold text-slate-900 text-[14px]">
+                {selectedMarksheet.name}
+              </span>
             </div>
-            <div className="flex justify-between items-center border-b border-slate-100 pb-1">
-              <span className="text-slate-500 font-medium">রোল ও ব্যাচ:</span>
-              <span className="font-bold text-slate-800">
-                {selectedMarksheet.roll || 'N/A'} {selectedMarksheet.batch ? `(${selectedMarksheet.batch})` : ''}
+            <div className="flex items-baseline justify-between sm:justify-start sm:gap-2">
+              <span className="text-slate-500">Roll No:</span>
+              <span className="font-semibold text-slate-800">
+                {selectedMarksheet.roll || 'N/A'}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between sm:justify-start sm:gap-2">
+              <span className="text-slate-500">Batch:</span>
+              <span className="font-semibold text-slate-800">
+                {selectedMarksheet.batch || 'General'}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between sm:justify-start sm:gap-2">
+              <span className="text-slate-500">Assessment:</span>
+              <span className="font-semibold text-[#1D2088]">
+                {selectedMarksheet.examTitle}
               </span>
             </div>
           </div>
+        </div>
 
-          <div className="mt-2.5 grid grid-cols-3 gap-2">
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-2 text-center">
-              <span className="text-[9.5px] font-bold text-slate-500 block">মোট নম্বর</span>
-              <span className="text-[15px] font-black text-slate-800">{selectedMarksheet.fullMarks}</span>
+        {/* ৩. ক্লিন একাডেমিক রেজাল্ট টেবিল */}
+        {(() => {
+          const full = Number(selectedMarksheet.fullMarks) || 0;
+          const obt =
+            selectedMarksheet.obtained !== null &&
+            selectedMarksheet.obtained !== undefined &&
+            !isNaN(Number(selectedMarksheet.obtained))
+              ? Number(selectedMarksheet.obtained)
+              : null;
+          const pct = full > 0 && obt !== null ? Math.round((obt / full) * 100) : null;
+
+          return (
+            <div className="py-5">
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.16em] mb-2.5">
+                Performance Summary
+              </p>
+              <div className="overflow-hidden rounded-lg border border-slate-200">
+                <table className="w-full text-left border-collapse text-[12px]">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] uppercase tracking-wider">
+                      <th className="py-2.5 px-3.5 font-bold">Assessment Title</th>
+                      <th className="py-2.5 px-3 font-bold text-center">Full Marks</th>
+                      <th className="py-2.5 px-3 font-bold text-center">Obtained</th>
+                      <th className="py-2.5 px-3 font-bold text-center">Percentage</th>
+                      <th className="py-2.5 px-3.5 font-bold text-center">Merit Rank</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="bg-white">
+                      <td className="py-3.5 px-3.5 font-semibold text-slate-900">
+                        {selectedMarksheet.examTitle}
+                      </td>
+                      <td className="py-3.5 px-3 text-center font-semibold text-slate-700">
+                        {selectedMarksheet.fullMarks}
+                      </td>
+                      <td className="py-3.5 px-3 text-center font-bold text-[#1D2088] text-[13.5px]">
+                        {obt !== null ? obt : '—'}
+                      </td>
+                      <td className="py-3.5 px-3 text-center font-semibold text-slate-800">
+                        {pct !== null ? `${pct}%` : '—'}
+                      </td>
+                      <td className="py-3.5 px-3.5 text-center">
+                        <span className="inline-block px-2.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-bold text-slate-800">
+                          #{selectedMarksheet.rank}
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              {/* মূল্যায়ন ও শিক্ষকের মন্তব্য */}
+              {(selectedMarksheet.customResult || selectedMarksheet.remark) && (
+                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {selectedMarksheet.customResult && (
+                    <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3">
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                        Final Grade / Evaluation
+                      </span>
+                      <p className="text-[13.5px] font-bold text-slate-900 mt-1 break-words">
+                        {selectedMarksheet.customResult}
+                      </p>
+                    </div>
+                  )}
+                  {selectedMarksheet.remark && (
+                    <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3">
+                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                        Instructor&apos;s Remark
+                      </span>
+                      <p className="text-[12.5px] font-medium text-slate-700 mt-1 leading-snug break-words">
+                        {selectedMarksheet.remark}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-2 text-center">
-              <span className="text-[9.5px] font-bold text-blue-600 block">প্রাপ্ত নম্বর</span>
-              <span className="text-[15px] font-black text-blue-800">
-                {selectedMarksheet.obtained !== null && selectedMarksheet.obtained !== undefined
-                  ? selectedMarksheet.obtained
-                  : '-'}
-              </span>
-            </div>
-            <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-2 text-center">
-              <span className="text-[9.5px] font-bold text-indigo-600 block">মেধাক্রম</span>
-              <span className="text-[15px] font-black text-[#1D2088]">#{selectedMarksheet.rank}</span>
-            </div>
+          );
+        })()}
+
+        {/* ৪. ক্লিন ফুটার ও সিগনেচার */}
+        <div className="flex items-end justify-between mt-6 pt-5 border-t border-slate-200">
+          <div className="text-[10px] text-slate-500 max-w-[260px] leading-relaxed">
+            <p className="font-semibold text-slate-700">Official Digital Transcript</p>
+            <p>
+              This document is electronically generated by Language Classroom and is valid without a physical stamp.
+            </p>
           </div>
 
-          {selectedMarksheet.customResult && (
-            <div className="mt-3 bg-emerald-50/70 border border-emerald-200 rounded-xl px-3.5 py-2.5">
-              <span className="text-[9.5px] font-extrabold text-emerald-700 uppercase tracking-wider block">
-                ফলাফল ও মূল্যায়ন (Evaluation / Grade)
-              </span>
-              <p className="text-[13px] font-extrabold text-emerald-950 mt-0.5 leading-snug break-words">
-                {selectedMarksheet.customResult}
-              </p>
-            </div>
-          )}
-
-          {selectedMarksheet.remark && (
-            <div className="mt-2.5 bg-amber-50/70 border border-amber-200 rounded-xl px-3.5 py-2">
-              <span className="text-[9.5px] font-bold text-amber-700 block">শিক্ষকের মন্তব্য:</span>
-              <p className="text-[11.5px] font-medium text-slate-800 mt-0.5 leading-snug break-words">
-                {selectedMarksheet.remark}
-              </p>
-            </div>
-          )}
-
-          <div className="flex items-end justify-between mt-5 pt-3 border-t border-dashed border-slate-200">
-            <div className="text-[9px] text-slate-400 leading-snug">
-              <p className="font-bold text-slate-600">✓ Official Digital Copy</p>
-              <p>Language Classroom</p>
-            </div>
-            <div className="text-center min-w-[130px]">
-              <p
-                className="text-[20px] leading-none text-[#1D2088] pb-1"
-                style={{ fontFamily: "'Great Vibes', 'Brush Script MT', cursive, serif" }}
-              >
-                Supanul Islam Supan
-              </p>
-              <div className="w-full h-[1.5px] bg-[#1D2088]/70" />
-              <p className="text-[9px] font-bold text-slate-600 mt-0.5">Founder &amp; Chairman</p>
-            </div>
+          <div className="text-right min-w-[165px]">
+            <p
+              className="text-[24px] leading-none text-slate-900 pb-1.5"
+              style={{ fontFamily: "'Great Vibes', 'Brush Script MT', cursive, serif" }}
+            >
+              Supanul Islam Supan
+            </p>
+            <div className="w-full h-[1px] bg-slate-400" />
+            <p className="text-[10.5px] font-bold text-slate-900 mt-1">
+              Supanul Islam Supan
+            </p>
+            <p className="text-[9.5px] font-medium text-slate-500">
+              Founder &amp; Chairman, Language Classroom
+            </p>
           </div>
+        </div>
 
-          <div className="no-print-btn flex gap-2 mt-4 pt-3 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="flex-1 bg-blue-900 hover:bg-blue-800 text-white py-2 rounded-xl text-xs font-bold shadow-sm transition"
-            >
-              প্রিন্ট / PDF
-            </button>
-            <a
-              href={`https://wa.me/88${(selectedMarksheet.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(
-                `Language Classroom - অফিশিয়াল রেজাল্ট\nপরীক্ষা: ${selectedMarksheet.examTitle}\nশিক্ষার্থী: ${selectedMarksheet.name}\nনম্বর: ${selectedMarksheet.obtained ?? '-'}/${selectedMarksheet.fullMarks}\nমেধাক্রম: #${selectedMarksheet.rank}${
-                  selectedMarksheet.customResult ? `\nফলাফল: ${selectedMarksheet.customResult}` : ''
-                }${selectedMarksheet.remark ? `\nমন্তব্য: ${selectedMarksheet.remark}` : ''}`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-xs font-bold flex items-center"
-            >
-              WhatsApp
-            </a>
-            <button
-              type="button"
-              onClick={() => setSelectedMarksheet(null)}
-              className="px-3 bg-slate-200 hover:bg-slate-300 text-slate-800 py-2 rounded-xl text-xs font-bold"
-            >
-              বন্ধ
-            </button>
-          </div>
+        {/* ৫. অ্যাকশন বাটন (প্রিন্ট/PDF-এ লুকানো থাকবে) */}
+        <div className="no-print-btn flex gap-2 mt-6 pt-4 border-t border-slate-100">
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="flex-1 bg-[#1D2088] hover:bg-blue-900 text-white py-2.5 rounded-lg text-xs font-semibold transition"
+          >
+            প্রিন্ট / PDF ডাউনলোড
+          </button>
+          <a
+            href={`https://wa.me/88${(selectedMarksheet.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(
+              `Language Classroom - Official Assessment Report\nExam: ${selectedMarksheet.examTitle}\nCandidate: ${selectedMarksheet.name}\nScore: ${selectedMarksheet.obtained ?? '-'}/${selectedMarksheet.fullMarks}\nMerit Rank: #${selectedMarksheet.rank}${
+                selectedMarksheet.customResult ? `\nEvaluation: ${selectedMarksheet.customResult}` : ''
+              }${selectedMarksheet.remark ? `\nRemark: ${selectedMarksheet.remark}` : ''}`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-xs font-semibold flex items-center transition"
+          >
+            WhatsApp
+          </a>
+          <button
+            type="button"
+            onClick={() => setSelectedMarksheet(null)}
+            className="px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-lg text-xs font-semibold transition"
+          >
+            বন্ধ
+          </button>
         </div>
       </div>
     </div>
