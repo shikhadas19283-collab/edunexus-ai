@@ -4460,12 +4460,31 @@ const handlePublishStudentResult = async (st, rank) => {
 
 {/* আন্তর্জাতিক মানের মিনিমালিস্ট ল্যান্ডস্কেপ সার্টিফিকেট ও মার্কশিট */}
 {selectedMarksheet && (
-  <div
+    <div
     onClick={() => setSelectedMarksheet(null)}
     className="fixed inset-0 z-[9999] bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-2 sm:p-4 overflow-y-auto"
   >
+    <style>{`
+      @media print {
+        @page { size: landscape; margin: 8mm; }
+        body * { visibility: hidden !important; }
+        #printable-certificate, #printable-certificate * { visibility: visible !important; }
+        #printable-certificate {
+          position: fixed !important;
+          left: 0 !important;
+          top: 0 !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          box-shadow: none !important;
+        }
+        .no-print-btn { display: none !important; }
+      }
+    `}</style>
+
     <div
-      id="printable-money-receipt"
+      id="printable-certificate"
       onClick={(e) => e.stopPropagation()}
       className="relative w-full max-w-[820px] bg-[#FCFBF7] text-[#111827] shadow-2xl print:shadow-none print:max-w-full print:w-full print:m-0"
       style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}
