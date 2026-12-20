@@ -1886,53 +1886,160 @@ const handleConfirmDeleteGroup = async () => {
         </div>
       )}
       {/* প্রিমিয়াম গ্লাসমরফিজম হেডার */}
-            <header className={`sticky top-0 z-30 backdrop-blur-xl border-b px-3.5 py-2.5 transition-colors ${darkMode ? 'bg-[#0B0F19]/85 border-slate-800/80 text-slate-100' : 'bg-white/85 border-slate-200/80 text-slate-900'}`}>
-        <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-                        <img
-              src="/IMG_20261215_201328.jpg"
-              alt="Language Classroom"
-              className="w-10 h-8 rounded-lg object-contain bg-white p-0.5 border border-slate-300 shadow-sm shrink-0"
-            />
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h1 className="font-bold text-sm tracking-tight leading-none">Language Classroom</h1>
-                {user && roleBadge()}
-              </div>
-              <span className="text-[10px] text-slate-400 font-medium">Smart Learning • <span className="text-blue-500 font-bold">{xp} XP</span></span>
-            </div>
+            <header className="sticky top-0 z-30 px-2.5 pt-2 pb-1">
+  <div
+    className={`max-w-3xl mx-auto rounded-2xl border backdrop-blur-2xl px-2.5 sm:px-3.5 py-2 shadow-lg transition-all duration-300 ${
+      darkMode
+        ? 'bg-[#0F172A]/85 border-slate-700/60 shadow-black/40 text-slate-100'
+        : 'bg-white/90 border-slate-200/90 shadow-slate-300/40 text-slate-900'
+    }`}
+  >
+    <div className="flex items-center justify-between gap-2 w-full">
+      {/* বাম পাশ: গ্লোয়িং লোগো, ব্র্যান্ড নাম ও XP */}
+      <div className="flex items-center gap-2 min-w-0">
+        <div className="relative shrink-0 p-[1.5px] rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-500 to-cyan-400 shadow-sm">
+          <img
+            src="/IMG_20261215_201328.jpg"
+            alt="Language Classroom"
+            className="w-8 h-7 sm:w-9 sm:h-8 rounded-[10px] object-contain bg-white p-0.5 block"
+          />
+        </div>
+
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <h1
+              className={`font-extrabold text-[12px] sm:text-sm tracking-tight leading-none truncate bg-clip-text text-transparent ${
+                darkMode
+                  ? 'bg-gradient-to-r from-white via-blue-100 to-cyan-300'
+                  : 'bg-gradient-to-r from-slate-900 via-blue-800 to-indigo-600'
+              }`}
+            >
+              Language Classroom
+            </h1>
+            {user && <span className="shrink-0 scale-90 origin-left">{roleBadge()}</span>}
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <button onClick={handleEnableNotifications} className={`p-1.5 rounded-lg border transition ${darkMode ? 'border-slate-800 bg-slate-900/60 hover:bg-slate-800' : 'border-slate-200 bg-slate-50 hover:bg-slate-100'} ${notifPermission === 'granted' ? 'text-emerald-500' : 'text-slate-400'}`}>
-              {notifPermission === 'granted' ? <BellRing className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
-            </button>
-
-            <div className={`flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-mono ${darkMode ? 'bg-slate-900/80 border-slate-800 text-slate-200' : 'bg-slate-100 border-slate-200 text-slate-700'}`} title="Study Timer">
-              <Clock className="w-3 h-3 text-blue-500" /><span>{formatTime(timerSeconds)}</span>
-              <button onClick={() => setTimerRunning(!timerRunning)} className="text-blue-500 hover:text-blue-400 ml-0.5">{timerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}</button>
-              <button onClick={() => { setTimerRunning(false); setTimerSeconds(25 * 60); }} className="text-slate-400 hover:text-slate-300"><RotateCcw className="w-3 h-3" /></button>
-            </div>
-
-            <button onClick={() => setDarkMode(!darkMode)} className={`p-1.5 rounded-lg border transition ${darkMode ? 'border-slate-800 bg-slate-900/60 text-amber-400 hover:bg-slate-800' : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'}`}>
-              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-
-            {!authLoading && (
-              user ? (
-                              <div className={`flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-full border ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
-                <img src={userProfile?.photoURL || user.photoURL || '/IMG_be86c95a-41a7-45b3-b543-6e15af4e1fe8.jpg'} alt="User" className="w-6 h-6 rounded-full object-cover" />
-                <button onClick={handleLogout} className="text-slate-400 hover:text-rose-500 transition" title="Logout"><LogOut className="w-3.5 h-3.5" /></button>
-              </div>
-            ) : (
-              <button onClick={handleGoogleSignIn} className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
-                <LogIn className="w-3.5 h-3.5" /><span>Sign In</span>
-              </button>
-            )
-          )}
+          <div className="flex items-center gap-1.5 mt-1">
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-[1px] rounded-md bg-blue-500/15 text-blue-400 border border-blue-500/20 leading-tight">
+              <Sparkles className="w-2.5 h-2.5" />
+              {xp} XP
+            </span>
+            <span className="hidden xs:inline text-[9px] text-slate-400 font-medium truncate">
+              Smart Learning
+            </span>
+          </div>
         </div>
       </div>
-    </header>
+
+      {/* ডান পাশ: অ্যাকশন বাটন ও প্রোফাইল পিল */}
+      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        {/* নোটিফিকেশন বেল */}
+        <button
+          onClick={handleEnableNotifications}
+          title="Notifications"
+          className={`relative p-1.5 sm:p-2 rounded-xl border transition-all active:scale-95 ${
+            notifPermission === 'granted'
+              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
+              : darkMode
+              ? 'bg-slate-800/80 border-slate-700/80 text-slate-300 hover:bg-slate-700'
+              : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200'
+          }`}
+        >
+          {notifPermission === 'granted' ? (
+            <BellRing className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          ) : (
+            <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          )}
+          {unreadNoticeCount > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-[#0F172A] animate-pulse" />
+          )}
+        </button>
+
+        {/* স্টাডি টাইমার (বড় স্ক্রিনে দেখাবে) */}
+        <div
+          title="Study Timer"
+          className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-mono ${
+            darkMode
+              ? 'bg-slate-800/70 border-slate-700/70 text-slate-200'
+              : 'bg-slate-100 border-slate-200 text-slate-700'
+          }`}
+        >
+          <Clock className="w-3 h-3 text-blue-400" />
+          <span>{formatTime(timerSeconds)}</span>
+          <button
+            onClick={() => setTimerRunning(!timerRunning)}
+            className="text-blue-400 hover:text-blue-300 transition"
+          >
+            {timerRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+          </button>
+          <button
+            onClick={() => {
+              setTimerRunning(false);
+              setTimerSeconds(25 * 60);
+            }}
+            className="text-slate-400 hover:text-slate-200 transition"
+          >
+            <RotateCcw className="w-3 h-3" />
+          </button>
+        </div>
+
+        {/* ডার্ক / লাইট মোড */}
+        <button
+          onClick={() => setDarkMode(!darkMode)}
+          title="Toggle Theme"
+          className={`p-1.5 sm:p-2 rounded-xl border transition-all active:scale-95 ${
+            darkMode
+              ? 'bg-amber-500/10 border-amber-500/25 text-amber-400 hover:bg-amber-500/20'
+              : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200'
+          }`}
+        >
+          {darkMode ? (
+            <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          ) : (
+            <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          )}
+        </button>
+
+        {/* প্রোফাইল ও Logout পিল */}
+        {!authLoading &&
+          (user ? (
+            <div
+              className={`flex items-center gap-1 pl-0.5 pr-1 py-0.5 rounded-xl border transition-all ${
+                darkMode
+                  ? 'bg-slate-800/80 border-slate-700/80'
+                  : 'bg-slate-100 border-slate-200'
+              }`}
+            >
+              <img
+                src={
+                  userProfile?.photoURL ||
+                  user.photoURL ||
+                  '/IMG_be86c95a-41a7-45b3-b543-6e15af4e1fe8.jpg'
+                }
+                alt="User"
+                className="w-6 h-6 sm:w-7 sm:h-7 rounded-[9px] object-cover ring-1 ring-blue-500/40 shrink-0"
+              />
+              <button
+                onClick={handleLogout}
+                title="Sign Out"
+                className="p-1 rounded-lg text-rose-400 hover:bg-rose-500/15 hover:text-rose-300 transition active:scale-90"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={handleGoogleSignIn}
+              className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 shadow-md shadow-blue-600/25 transition active:scale-95 shrink-0"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>Sign In</span>
+            </button>
+          ))}
+      </div>
+    </div>
+  </div>
+</header>
 
     <main className="flex-1 max-w-3xl w-full mx-auto p-3 pb-24 flex flex-col">
       {/* ট্যাব ১: AI STUDIO */}
