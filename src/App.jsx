@@ -3166,15 +3166,13 @@ const handleConfirmDeleteGroup = async () => {
 
   {/* উপরের হেডার ও লোগো */}
   <div className="relative flex items-start justify-between gap-2 pt-2 pb-2 border-b border-slate-200/80">
-    <div className="w-14 h-10 rounded-lg border border-slate-300 p-0.5 bg-white shadow-sm shrink-0">
-      <svg viewBox="0 0 120 90" className="w-full h-full">
-        <rect x="2" y="2" width="116" height="86" fill="#FFFFFF" stroke="#1E293B" strokeWidth="3" />
-        <polygon points="18,86 18,64 46,64 46,44 76,44 76,22 116,22 116,86" fill="#1D2088" />
-        <text x="12" y="62" fill="#D32F2F" fontSize="14.5" fontWeight="bold" fontFamily="sans-serif" transform="rotate(-24 12 62)">
-          Language Classroom
-        </text>
-      </svg>
-    </div>
+      <div className="w-16 h-11 rounded-lg border border-slate-200 p-0.5 bg-white shadow-sm shrink-0 overflow-hidden flex items-center justify-center">
+    <img
+      src="/IMG_20261215_201328.jpg"
+      alt="Language Classroom"
+      className="w-full h-full object-contain rounded-[4px]"
+    />
+  </div>
     <div className="text-right flex-1 min-w-0">
       <h3 className="text-[17px] font-extrabold text-[#1D2088] leading-tight tracking-tight">Language Classroom</h3>
       <p className="text-[8.5px] font-semibold text-[#D32F2F] italic mt-0.5">(A Platform to Learn and Practice Languages)</p>
