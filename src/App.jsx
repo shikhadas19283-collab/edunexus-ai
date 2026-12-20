@@ -4458,226 +4458,224 @@ const handlePublishStudentResult = async (st, rank) => {
   </div>
 )}
 
-{/* মডার্ন কর্পোরেট / ইন্টারন্যাশনাল স্ট্যান্ডার্ড একাডেমিক সার্টিফিকেট ও ট্রান্সক্রিপ্ট */}
+{/* আন্তর্জাতিক মানের মিনিমালিস্ট ল্যান্ডস্কেপ সার্টিফিকেট ও মার্কশিট */}
 {selectedMarksheet && (
   <div
     onClick={() => setSelectedMarksheet(null)}
-    className="fixed inset-0 z-[9999] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto"
+    className="fixed inset-0 z-[9999] bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-2 sm:p-4 overflow-y-auto"
   >
     <div
       id="printable-money-receipt"
       onClick={(e) => e.stopPropagation()}
-      className="relative w-full max-w-[720px] mx-auto bg-white text-slate-900 rounded-xl shadow-2xl overflow-hidden border border-slate-200 print:shadow-none print:border-0 print:rounded-none print:max-w-full print:w-full"
+      className="relative w-full max-w-[820px] bg-[#FCFBF7] text-[#111827] shadow-2xl print:shadow-none print:max-w-full print:w-full print:m-0"
       style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}
     >
-      {/* উপরের সূক্ষ্ম কর্পোরেট অ্যাক্সেন্ট বার */}
-      <div className="h-1.5 w-full bg-[#1D2088]" />
+      {/* ক্লাসিক আউটার ও ইনার ফ্রেম */}
+      <div className="p-4 sm:p-6">
+        <div className="border-[2px] border-[#0F1E3D] p-1.5">
+          <div className="relative border border-[#B8973E]/70 px-6 sm:px-12 py-7 sm:py-10 overflow-hidden bg-[#FCFBF7]">
+            {/* চার কোনায় সূক্ষ্ম কর্নার মার্কার */}
+            <div className="pointer-events-none absolute top-0 left-0 w-5 h-5 border-t-[3px] border-l-[3px] border-[#0F1E3D]" />
+            <div className="pointer-events-none absolute top-0 right-0 w-5 h-5 border-t-[3px] border-r-[3px] border-[#0F1E3D]" />
+            <div className="pointer-events-none absolute bottom-0 left-0 w-5 h-5 border-b-[3px] border-l-[3px] border-[#0F1E3D]" />
+            <div className="pointer-events-none absolute bottom-0 right-0 w-5 h-5 border-b-[3px] border-r-[3px] border-[#0F1E3D]" />
 
-      <div className="px-6 sm:px-10 py-6 sm:py-8">
-        {/* ১. হেডার: বামে ব্র্যান্ডিং, ডানে ডকুমেন্ট ইনফো */}
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-5 border-b border-slate-200">
-          <div className="flex items-center gap-3.5">
-            <div className="w-14 h-14 rounded-lg border border-slate-200 bg-white p-1 flex items-center justify-center shrink-0">
-              <img
-                src="/IMG_20261215_201328.jpg"
-                alt="Language Classroom"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <div>
-              <h2 className="text-[20px] sm:text-[22px] font-bold text-slate-900 tracking-tight leading-tight">
+            {/* ১. হেডার: লোগো ও প্রতিষ্ঠানের নাম */}
+            <div className="flex flex-col items-center text-center">
+              <div className="w-14 h-14 rounded-full border border-[#B8973E]/60 bg-white p-1 flex items-center justify-center mb-3">
+                <img
+                  src="/IMG_20261215_201328.jpg"
+                  alt="Language Classroom"
+                  className="w-full h-full object-contain rounded-full"
+                />
+              </div>
+              <h2
+                className="text-[20px] sm:text-[24px] font-bold tracking-[0.14em] text-[#0F1E3D] uppercase"
+                style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
+              >
                 Language Classroom
               </h2>
-              <p className="text-[11px] font-medium text-slate-500 mt-0.5">
+              <p className="text-[9.5px] sm:text-[10px] font-semibold tracking-[0.22em] text-[#6B7280] uppercase mt-1">
                 A Platform to Learn and Practice Languages • Brahmanbaria
               </p>
             </div>
-          </div>
 
-          <div className="sm:text-right text-[11px] text-slate-500 space-y-0.5 shrink-0">
-            <p className="font-bold text-[#1D2088] uppercase tracking-wider text-[10px]">
-              Official Assessment Report
-            </p>
-            <p>
-              Ref ID:{' '}
-              <span className="font-semibold text-slate-800">
-                LC-{new Date().getFullYear()}-{String(selectedMarksheet.roll || '01').replace(/\s+/g, '')}
+            {/* সূক্ষ্ম ডিভাইডার ও সার্টিফিকেট টাইটেল */}
+            <div className="my-5 sm:my-6 flex items-center justify-center gap-4">
+              <div className="h-[1px] flex-1 bg-[#B8973E]/50" />
+              <span
+                className="text-[11px] sm:text-[12px] font-bold tracking-[0.28em] text-[#8C6D1F] uppercase"
+                style={{ fontFamily: "'Georgia', serif" }}
+              >
+                Certificate of Achievement
               </span>
-            </p>
-            <p>
-              Issued: <span className="font-semibold text-slate-800">{selectedMarksheet.date}</span>
-            </p>
-          </div>
-        </div>
+              <div className="h-[1px] flex-1 bg-[#B8973E]/50" />
+            </div>
 
-        {/* ২. শিক্ষার্থীর তথ্য ও পরীক্ষার শিরোনাম */}
-        <div className="py-5 border-b border-slate-200">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.16em]">
-            Candidate Information
-          </p>
-          <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-6 text-[12.5px]">
-            <div className="flex items-baseline justify-between sm:justify-start sm:gap-2">
-              <span className="text-slate-500">Full Name:</span>
-              <span className="font-bold text-slate-900 text-[14px]">
-                {selectedMarksheet.name}
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between sm:justify-start sm:gap-2">
-              <span className="text-slate-500">Roll No:</span>
-              <span className="font-semibold text-slate-800">
-                {selectedMarksheet.roll || 'N/A'}
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between sm:justify-start sm:gap-2">
-              <span className="text-slate-500">Batch:</span>
-              <span className="font-semibold text-slate-800">
-                {selectedMarksheet.batch || 'General'}
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between sm:justify-start sm:gap-2">
-              <span className="text-slate-500">Assessment:</span>
-              <span className="font-semibold text-[#1D2088]">
-                {selectedMarksheet.examTitle}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* ৩. ক্লিন একাডেমিক রেজাল্ট টেবিল */}
-        {(() => {
-          const full = Number(selectedMarksheet.fullMarks) || 0;
-          const obt =
-            selectedMarksheet.obtained !== null &&
-            selectedMarksheet.obtained !== undefined &&
-            !isNaN(Number(selectedMarksheet.obtained))
-              ? Number(selectedMarksheet.obtained)
-              : null;
-          const pct = full > 0 && obt !== null ? Math.round((obt / full) * 100) : null;
-
-          return (
-            <div className="py-5">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.16em] mb-2.5">
-                Performance Summary
+            {/* ২. মূল প্রশংসাপত্র অংশ */}
+            <div className="text-center">
+              <p className="text-[11px] font-medium text-[#6B7280] italic tracking-wide">
+                This is to certify that
               </p>
-              <div className="overflow-hidden rounded-lg border border-slate-200">
-                <table className="w-full text-left border-collapse text-[12px]">
-                  <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] uppercase tracking-wider">
-                      <th className="py-2.5 px-3.5 font-bold">Assessment Title</th>
-                      <th className="py-2.5 px-3 font-bold text-center">Full Marks</th>
-                      <th className="py-2.5 px-3 font-bold text-center">Obtained</th>
-                      <th className="py-2.5 px-3 font-bold text-center">Percentage</th>
-                      <th className="py-2.5 px-3.5 font-bold text-center">Merit Rank</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr className="bg-white">
-                      <td className="py-3.5 px-3.5 font-semibold text-slate-900">
-                        {selectedMarksheet.examTitle}
-                      </td>
-                      <td className="py-3.5 px-3 text-center font-semibold text-slate-700">
-                        {selectedMarksheet.fullMarks}
-                      </td>
-                      <td className="py-3.5 px-3 text-center font-bold text-[#1D2088] text-[13.5px]">
-                        {obt !== null ? obt : '—'}
-                      </td>
-                      <td className="py-3.5 px-3 text-center font-semibold text-slate-800">
-                        {pct !== null ? `${pct}%` : '—'}
-                      </td>
-                      <td className="py-3.5 px-3.5 text-center">
-                        <span className="inline-block px-2.5 py-0.5 rounded bg-slate-100 border border-slate-200 font-bold text-slate-800">
-                          #{selectedMarksheet.rank}
-                        </span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+
+              <h3
+                className="mt-2 pb-1.5 inline-block px-8 border-b border-[#0F1E3D]/35 text-[28px] sm:text-[36px] font-normal text-[#0F1E3D] leading-tight"
+                style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
+              >
+                {selectedMarksheet.name}
+              </h3>
+
+              <p className="text-[11px] text-[#4B5563] mt-2.5 tracking-wide">
+                Roll No: <span className="font-bold text-[#111827]">{selectedMarksheet.roll || 'N/A'}</span>
+                {selectedMarksheet.batch ? (
+                  <>
+                    <span className="mx-2 text-[#B8973E]">•</span>
+                    Batch: <span className="font-bold text-[#111827]">{selectedMarksheet.batch}</span>
+                  </>
+                ) : null}
+              </p>
+
+              <p className="mt-3.5 text-[12px] sm:text-[13px] text-[#374151] max-w-xl mx-auto leading-relaxed">
+                has successfully completed the assessment{' '}
+                <span className="font-bold text-[#0F1E3D]">{selectedMarksheet.examTitle}</span>
+                {selectedMarksheet.customResult ? (
+                  <>
+                    {' '}with the evaluation of{' '}
+                    <span className="font-bold text-[#0F1E3D]">{selectedMarksheet.customResult}</span>
+                  </>
+                ) : null}
+                .
+              </p>
+            </div>
+
+            {/* ৩. সংক্ষিপ্ত ও পরিচ্ছন্ন স্কোর স্ট্রিপ */}
+            {(() => {
+              const full = Number(selectedMarksheet.fullMarks) || 0;
+              const obt =
+                selectedMarksheet.obtained !== null &&
+                selectedMarksheet.obtained !== undefined &&
+                !isNaN(Number(selectedMarksheet.obtained))
+                  ? Number(selectedMarksheet.obtained)
+                  : null;
+              const pct = full > 0 && obt !== null ? Math.round((obt / full) * 100) : null;
+
+              return (
+                <div className="mt-6 max-w-lg mx-auto border-y border-[#E5E7EB] py-3 grid grid-cols-4 divide-x divide-[#E5E7EB] text-center">
+                  <div className="px-2">
+                    <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-[#6B7280]">
+                      Full Marks
+                    </span>
+                    <span className="block text-[15px] sm:text-[16px] font-bold text-[#111827] mt-0.5">
+                      {selectedMarksheet.fullMarks}
+                    </span>
+                  </div>
+                  <div className="px-2">
+                    <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-[#6B7280]">
+                      Obtained
+                    </span>
+                    <span className="block text-[15px] sm:text-[16px] font-bold text-[#0F1E3D] mt-0.5">
+                      {obt !== null ? obt : '—'}
+                    </span>
+                  </div>
+                  <div className="px-2">
+                    <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-[#6B7280]">
+                      Percentage
+                    </span>
+                    <span className="block text-[15px] sm:text-[16px] font-bold text-[#111827] mt-0.5">
+                      {pct !== null ? `${pct}%` : '—'}
+                    </span>
+                  </div>
+                  <div className="px-2">
+                    <span className="block text-[9px] font-semibold uppercase tracking-[0.14em] text-[#6B7280]">
+                      Position
+                    </span>
+                    <span className="block text-[15px] sm:text-[16px] font-bold text-[#8C6D1F] mt-0.5">
+                      #{selectedMarksheet.rank}
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {selectedMarksheet.remark && (
+              <p className="mt-3 text-center text-[11px] italic text-[#4B5563]">
+                &ldquo;{selectedMarksheet.remark}&rdquo;
+              </p>
+            )}
+
+            {/* ৪. ফুটার: তারিখ/আইডি এবং অথরাইজড সিগনেচার */}
+            <div className="mt-8 sm:mt-10 flex items-end justify-between gap-4">
+              <div className="text-left min-w-[140px]">
+                <p className="text-[11px] font-semibold text-[#111827]">
+                  {selectedMarksheet.date}
+                </p>
+                <div className="w-32 h-[1px] bg-[#0F1E3D]/40 my-1.5" />
+                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#6B7280]">
+                  Date of Issue
+                </p>
+                <p className="text-[8.5px] text-[#9CA3AF] mt-1 tracking-wider uppercase">
+                  Ref: LC-{new Date().getFullYear()}-{String(selectedMarksheet.roll || '01').replace(/\s+/g, '')}
+                </p>
               </div>
 
-              {/* মূল্যায়ন ও শিক্ষকের মন্তব্য */}
-              {(selectedMarksheet.customResult || selectedMarksheet.remark) && (
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {selectedMarksheet.customResult && (
-                    <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3">
-                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                        Final Grade / Evaluation
-                      </span>
-                      <p className="text-[13.5px] font-bold text-slate-900 mt-1 break-words">
-                        {selectedMarksheet.customResult}
-                      </p>
-                    </div>
-                  )}
-                  {selectedMarksheet.remark && (
-                    <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3">
-                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                        Instructor&apos;s Remark
-                      </span>
-                      <p className="text-[12.5px] font-medium text-slate-700 mt-1 leading-snug break-words">
-                        {selectedMarksheet.remark}
-                      </p>
-                    </div>
-                  )}
+              {/* সূক্ষ্ম মনোগ্রাম সিল */}
+              <div className="hidden sm:flex w-14 h-14 rounded-full border border-[#B8973E]/70 items-center justify-center">
+                <div className="w-11 h-11 rounded-full border border-dashed border-[#0F1E3D]/40 flex items-center justify-center">
+                  <span
+                    className="text-[10px] font-bold text-[#0F1E3D] tracking-widest"
+                    style={{ fontFamily: "'Georgia', serif" }}
+                  >
+                    LC
+                  </span>
                 </div>
-              )}
+              </div>
+
+              <div className="text-center min-w-[175px]">
+                <p
+                  className="text-[24px] sm:text-[26px] leading-none text-[#0F1E3D] pb-1"
+                  style={{ fontFamily: "'Great Vibes', 'Brush Script MT', cursive, serif" }}
+                >
+                  Supanul Islam Supan
+                </p>
+                <div className="w-full h-[1px] bg-[#0F1E3D]/50 my-1" />
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#111827]">
+                  Founder &amp; Chairman
+                </p>
+                <p className="text-[9px] text-[#6B7280] mt-0.5">Language Classroom</p>
+              </div>
             </div>
-          );
-        })()}
-
-        {/* ৪. ক্লিন ফুটার ও সিগনেচার */}
-        <div className="flex items-end justify-between mt-6 pt-5 border-t border-slate-200">
-          <div className="text-[10px] text-slate-500 max-w-[260px] leading-relaxed">
-            <p className="font-semibold text-slate-700">Official Digital Transcript</p>
-            <p>
-              This document is electronically generated by Language Classroom and is valid without a physical stamp.
-            </p>
-          </div>
-
-          <div className="text-right min-w-[165px]">
-            <p
-              className="text-[24px] leading-none text-slate-900 pb-1.5"
-              style={{ fontFamily: "'Great Vibes', 'Brush Script MT', cursive, serif" }}
-            >
-              Supanul Islam Supan
-            </p>
-            <div className="w-full h-[1px] bg-slate-400" />
-            <p className="text-[10.5px] font-bold text-slate-900 mt-1">
-              Supanul Islam Supan
-            </p>
-            <p className="text-[9.5px] font-medium text-slate-500">
-              Founder &amp; Chairman, Language Classroom
-            </p>
           </div>
         </div>
+      </div>
 
-        {/* ৫. অ্যাকশন বাটন (প্রিন্ট/PDF-এ লুকানো থাকবে) */}
-        <div className="no-print-btn flex gap-2 mt-6 pt-4 border-t border-slate-100">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="flex-1 bg-[#1D2088] hover:bg-blue-900 text-white py-2.5 rounded-lg text-xs font-semibold transition"
-          >
-            প্রিন্ট / PDF ডাউনলোড
-          </button>
-          <a
-            href={`https://wa.me/88${(selectedMarksheet.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(
-              `Language Classroom - Official Assessment Report\nExam: ${selectedMarksheet.examTitle}\nCandidate: ${selectedMarksheet.name}\nScore: ${selectedMarksheet.obtained ?? '-'}/${selectedMarksheet.fullMarks}\nMerit Rank: #${selectedMarksheet.rank}${
-                selectedMarksheet.customResult ? `\nEvaluation: ${selectedMarksheet.customResult}` : ''
-              }${selectedMarksheet.remark ? `\nRemark: ${selectedMarksheet.remark}` : ''}`
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-4 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-lg text-xs font-semibold flex items-center transition"
-          >
-            WhatsApp
-          </a>
-          <button
-            type="button"
-            onClick={() => setSelectedMarksheet(null)}
-            className="px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-lg text-xs font-semibold transition"
-          >
-            বন্ধ
-          </button>
-        </div>
+      {/* অ্যাকশন বাটন (সার্টিফিকেটের বাইরে ও প্রিন্টের সময় লুকানো থাকবে) */}
+      <div className="no-print-btn flex gap-2 px-4 sm:px-6 pb-4 sm:pb-6 bg-[#FCFBF7]">
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="flex-1 bg-[#0F1E3D] hover:bg-[#1A2D54] text-white py-2.5 rounded-lg text-xs font-semibold tracking-wide transition"
+        >
+          প্রিন্ট / PDF ডাউনলোড
+        </button>
+        <a
+          href={`https://wa.me/88${(selectedMarksheet.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(
+            `Language Classroom - Certificate of Achievement\nAssessment: ${selectedMarksheet.examTitle}\nCandidate: ${selectedMarksheet.name}\nScore: ${selectedMarksheet.obtained ?? '-'}/${selectedMarksheet.fullMarks}\nPosition: #${selectedMarksheet.rank}${
+              selectedMarksheet.customResult ? `\nEvaluation: ${selectedMarksheet.customResult}` : ''
+            }${selectedMarksheet.remark ? `\nRemark: ${selectedMarksheet.remark}` : ''}`
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-4 bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-lg text-xs font-semibold flex items-center transition"
+        >
+          WhatsApp
+        </a>
+        <button
+          type="button"
+          onClick={() => setSelectedMarksheet(null)}
+          className="px-4 bg-slate-200 hover:bg-slate-300 text-slate-800 py-2.5 rounded-lg text-xs font-semibold transition"
+        >
+          বন্ধ
+        </button>
       </div>
     </div>
   </div>
