@@ -8,24 +8,50 @@
     <meta name="theme-color" content="#050816" />
     <link rel="manifest" href="/manifest.json" />
     <title>Language Classroom</title>
+
+    <!-- প্রিমিয়াম গুগল ফন্টস: Hind Siliguri, Plus Jakarta Sans ও Great Vibes (Signature-এর জন্য) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
     <style>
-      body {
+      html, body {
+        max-width: 100%;
+        overflow-x: hidden;
         font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
         overscroll-behavior-y: contain;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+        scroll-behavior: smooth;
       }
       * {
         -webkit-overflow-scrolling: touch;
+        box-sizing: border-box;
       }
       button, a, input, select, textarea {
-        transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+        transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
       }
       button:active {
         transform: scale(0.97);
+      }
+
+      /* প্রিমিয়াম স্লিম স্ক্রলবার */
+      ::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.35);
+        border-radius: 999px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(56, 189, 248, 0.55);
       }
 
       /* আল্ট্রা-প্রিমিয়াম ৩ডি ওয়ার্প স্পেস-জাম্প অ্যাপ ওপেনিং অ্যানিমেশন */
@@ -159,6 +185,7 @@
         border-radius: 22px;
         object-fit: cover;
         display: block;
+        background: #ffffff;
       }
       .lc-splash-title {
         margin-top: 24px;
@@ -401,6 +428,13 @@
         let h = (canvas.height = window.innerHeight);
         let cx = w / 2;
         let cy = h / 2;
+
+        window.addEventListener('resize', () => {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+          cx = w / 2;
+          cy = h / 2;
+        });
 
         window.addEventListener('pointermove', (e) => {
           cx = w / 2 + (e.clientX - w / 2) * 0.25;
