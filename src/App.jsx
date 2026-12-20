@@ -2239,7 +2239,23 @@ const [selectedMarksheet, setSelectedMarksheet] = useState(null);
                 ].map(st => {
                   const Icon = st.icon;
                   return (
-                   <button key={st.id} onClick={() => { if (st.id === 'result_entry') { setShowResultModal(true); return; } setGroupSubTab(st.id); if (st.id === 'notices') setUnreadNoticeCount(0); }} ...>
+                                 <button
+                key={st.id}
+                onClick={() => {
+                  if (st.id === 'result_entry') {
+                    setShowResultModal(true);
+                    return;
+                  }
+                  setGroupSubTab(st.id);
+                  if (st.id === 'notices') setUnreadNoticeCount(0);
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition ${
+                  groupSubTab === st.id
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-slate-800/60 text-slate-300 hover:bg-slate-700'
+                }`}
+              >
+
                       <Icon className="w-3.5 h-3.5" /><span>{st.label}</span>
                     </button>
                   );
