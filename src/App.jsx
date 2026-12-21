@@ -261,47 +261,228 @@ export default function App() {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3500);
   };
-  const handleExportPrintPdf = (title, content) => {
-    const printWin = window.open('', '_blank');
-    if (!printWin) {
-      showToast("পপ-আপ ব্লক করা আছে, ব্রাউজার থেকে Allow দিন।");
-      return;
-    }
-    const formattedHtml = content
-      .replace(/\n/g, '<br/>')
-      .replace(/▸\s*([^<]+)/g, '<div class="sec-head">$1</div>');
+  const handlePrintStudyNote = (title, rawContent) => {
+  const safeTitle = title || 'Smart Study Sheet';
+  const todayStr = new Date().toLocaleDateString('bn-BD');
 
-    printWin.document.write(`
-      <!DOCTYPE html>
-      <html lang="bn">
-      <head>
-        <meta charset="UTF-8" />
-        <title>${title || 'EduNexus AI Study Note'}</title>
-        <style>
-          @page { size: A4; margin: 10mm; }
-          body { font-family: 'Noto Sans Bengali', sans-serif; color: #1e293b; line-height: 1.45; font-size: 13px; margin: 0; }
-          .header { background: linear-gradient(90deg, #4f46e5, #7c3aed); color: #fff; padding: 10px 14px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-          .header h1 { font-size: 16px; margin: 0; }
-          .header span { font-size: 11px; opacity: 0.9; }
-          .sec-head { background: #eef2ff; color: #3730a3; font-weight: bold; padding: 4px 8px; border-left: 3px solid #4f46e5; margin: 8px 0 4px; border-radius: 4px; }
-          .content { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; background: #ffffff; }
-          .footer { margin-top: 8px; text-align: right; font-size: 10px; color: #64748b; }
-          @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <h1>${title || 'স্টাডি নোট'}</h1>
-          <span>EduNexus AI • Smart Study Sheet</span>
-        </div>
-        <div class="content">${formattedHtml}</div>
-        <div class="footer">তারিখ: ${new Date().toLocaleDateString('bn-BD')}</div>
-        <script>window.onload = () => { window.print(); };</script>
-      </body>
-      </html>
-    `);
-    printWin.document.close();
+  // প্লেইন টেক্সটকে প্রিমিয়াম HTML কার্ড ও লিস্টে রূপান্তর করা
+  const formatContentToHtml = (text) => {
+    const lines = String(text || '').split('\n');
+    let html = '';
+    let inList = false;
+
+    const closeList = () => {
+      if (inList) {
+        html += '</ul>';
+        inList = false;
+      }
+    };
+
+    lines.forEach((rawLine) => {
+      const line = rawLine.trim();
+      if (!line) {
+        closeList();
+        return;
+      }
+
+      // ১. নম্বরযুক্ত হেডিং (যেমন: ১. গল্প চেনার উপায়: অথবা 1. Title:)
+      if (/^([০-৯0-9]+\.)\s+.*:$/.test(line) || /^([০-৯0-9]+\.)\s+.{3,45}$/.test(line)) {
+        closeList();
+        html += `<h3 class="section-heading">${line}</h3>`;
+        return;
+      }
+
+      // ২. বুলেট লিস্ট (যেমন: - The Fox and the Grapes)
+      if (/^[-•*]\s+/.test(line)) {
+        if (!inList) {
+          html += '<ul class="bullet-list">';
+          inList = true;
+        }
+        const itemText = line.replace(/^[-•*]\s+/, '');
+        html += `<li>${itemText}</li>`;
+        return;
+      }
+
+      // ৩. সাধারণ অনুচ্ছেদ
+      closeList();
+      html += `<p class="body-text">${line}</p>`;
+    });
+
+    closeList();
+    return html;
   };
+
+  const formattedBody = formatContentToHtml(rawContent);
+
+  const printWindow = window.open('', '_blank');
+  if (!printWindow) {
+    alert('অনুগ্রহ করে পপ-আপ (Pop-up) অনুমতি দিন।');
+    return;
+  }
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="bn">
+    <head>
+      <meta charset="UTF-8" />
+      <title>${safeTitle} - EduNexus AI</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+      <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+          font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+          background: #f1f5f9;
+          color: #1e293b;
+          padding: 20px;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        .sheet {
+          max-width: 794px;
+          margin: 0 auto;
+          background: #ffffff;
+          border-radius: 12px;
+          overflow: hidden;
+          border: 1px solid #e2e8f0;
+          box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        }
+        .header {
+          background: linear-gradient(135deg, #0f1e3d 0%, #1d2088 100%);
+          color: #ffffff;
+          padding: 20px 28px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          border-bottom: 4px solid #d4af37;
+        }
+        .badge {
+          display: inline-block;
+          background: rgba(255, 255, 255, 0.16);
+          border: 1px solid rgba(255, 255, 255, 0.28);
+          color: #fef08a;
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          padding: 3px 10px;
+          border-radius: 999px;
+          margin-bottom: 6px;
+        }
+        .title {
+          font-size: 22px;
+          font-weight: 700;
+          line-height: 1.25;
+        }
+        .meta {
+          text-align: right;
+          font-size: 11px;
+          color: #cbd5e1;
+          line-height: 1.5;
+        }
+        .meta strong {
+          color: #ffffff;
+          display: block;
+          font-size: 12px;
+        }
+        .content {
+          padding: 22px 28px 18px;
+        }
+        .body-text {
+          font-size: 12.5px;
+          line-height: 1.65;
+          color: #334155;
+          margin-bottom: 8px;
+        }
+        .section-heading {
+          font-size: 13.5px;
+          font-weight: 700;
+          color: #0f1e3d;
+          background: #f8fafc;
+          border-left: 3.5px solid #1d2088;
+          padding: 5px 10px;
+          margin: 12px 0 6px;
+          border-radius: 0 6px 6px 0;
+        }
+        .bullet-list {
+          list-style: none;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 5px 14px;
+          margin: 6px 0 10px;
+          padding: 10px 14px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+        }
+        .bullet-list li {
+          font-size: 11.5px;
+          color: #1e293b;
+          position: relative;
+          padding-left: 14px;
+          line-height: 1.45;
+        }
+        .bullet-list li::before {
+          content: "▪";
+          color: #1d2088;
+          position: absolute;
+          left: 0;
+          font-weight: bold;
+        }
+        .footer {
+          border-top: 1px dashed #cbd5e1;
+          padding: 10px 28px 14px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 10px;
+          color: #64748b;
+          background: #fcfdff;
+        }
+        @media print {
+          @page { size: A4 portrait; margin: 8mm; }
+          body { background: #ffffff; padding: 0; }
+          .sheet {
+            max-width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-shadow: none;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="sheet">
+        <div class="header">
+          <div>
+            <span class="badge">Smart Study Sheet</span>
+            <h1 class="title">${safeTitle}</h1>
+          </div>
+          <div class="meta">
+            <strong>EduNexus AI</strong>
+            তারিখ: ${todayStr}
+          </div>
+        </div>
+        <div class="content">
+          ${formattedBody}
+        </div>
+        <div class="footer">
+          <span>Powered by <strong>EduNexus AI</strong></span>
+          <span>Smart Academic Note • A4 Print Ready</span>
+        </div>
+      </div>
+      <script>
+        window.onload = function() {
+          setTimeout(function() { window.print(); }, 400);
+        };
+      </script>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
+};
+
   const [user, setUser] = useState(null);
     const [showAuthForm, setShowAuthForm] = useState(false);
   const [userProfile, setUserProfile] = useState(null);
