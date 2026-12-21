@@ -261,227 +261,193 @@ export default function App() {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 3500);
   };
-  const handlePrintStudyNote = (title, rawContent) => {
-  const safeTitle = title || 'Smart Study Sheet';
-  const todayStr = new Date().toLocaleDateString('bn-BD');
+  
+    const handleExportPrintPdf = (title, content) => {
+    const safeTitle = title || 'স্টাডি নোট';
+    const todayStr = new Date().toLocaleDateString('bn-BD');
 
-  // প্লেইন টেক্সটকে প্রিমিয়াম HTML কার্ড ও লিস্টে রূপান্তর করা
-  const formatContentToHtml = (text) => {
-    const lines = String(text || '').split('\n');
-    let html = '';
-    let inList = false;
+    const formatContentToHtml = (text) => {
+      const lines = String(text || '').split('\n');
+      let html = '';
+      let inList = false;
 
-    const closeList = () => {
-      if (inList) {
-        html += '</ul>';
-        inList = false;
-      }
+      const closeList = () => {
+        if (inList) {
+          html += '</ul>';
+          inList = false;
+        }
+      };
+
+      lines.forEach((rawLine) => {
+        const line = rawLine.trim();
+        if (!line) {
+          closeList();
+          return;
+        }
+
+        if (/^([০-৯0-9]+\.)\s+.*:$/.test(line) || /^([০-৯0-9]+\.)\s+.{3,45}$/.test(line)) {
+          closeList();
+          html += `<h3 class="section-heading">${line}</h3>`;
+          return;
+        }
+
+        if (/^[-•*]\s+/.test(line)) {
+          if (!inList) {
+            html += '<ul class="bullet-list">';
+            inList = true;
+          }
+          const itemText = line.replace(/^[-•*]\s+/, '');
+          html += `<li>${itemText}</li>`;
+          return;
+        }
+
+        closeList();
+        html += `<p class="body-text">${line}</p>`;
+      });
+
+      closeList();
+      return html;
     };
 
-    lines.forEach((rawLine) => {
-      const line = rawLine.trim();
-      if (!line) {
-        closeList();
-        return;
-      }
+    const formattedHtml = formatContentToHtml(content);
 
-      // ১. নম্বরযুক্ত হেডিং (যেমন: ১. গল্প চেনার উপায়: অথবা 1. Title:)
-      if (/^([০-৯0-9]+\.)\s+.*:$/.test(line) || /^([০-৯0-9]+\.)\s+.{3,45}$/.test(line)) {
-        closeList();
-        html += `<h3 class="section-heading">${line}</h3>`;
-        return;
-      }
+    const oldFrame = document.getElementById('edunexus-print-frame');
+    if (oldFrame) oldFrame.remove();
 
-      // ২. বুলেট লিস্ট (যেমন: - The Fox and the Grapes)
-      if (/^[-•*]\s+/.test(line)) {
-        if (!inList) {
-          html += '<ul class="bullet-list">';
-          inList = true;
-        }
-        const itemText = line.replace(/^[-•*]\s+/, '');
-        html += `<li>${itemText}</li>`;
-        return;
-      }
+    const iframe = document.createElement('iframe');
+    iframe.id = 'edunexus-print-frame';
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
 
-      // ৩. সাধারণ অনুচ্ছেদ
-      closeList();
-      html += `<p class="body-text">${line}</p>`;
-    });
-
-    closeList();
-    return html;
-  };
-
-  const formattedBody = formatContentToHtml(rawContent);
-
-  const printWindow = window.open('', '_blank');
-  if (!printWindow) {
-    alert('অনুগ্রহ করে পপ-আপ (Pop-up) অনুমতি দিন।');
-    return;
-  }
-
-  printWindow.document.write(`
-    <!DOCTYPE html>
-    <html lang="bn">
-    <head>
-      <meta charset="UTF-8" />
-      <title>${safeTitle} - EduNexus AI</title>
-      <link rel="preconnect" href="https://fonts.googleapis.com">
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-      <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-      <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-          font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
-          background: #f1f5f9;
-          color: #1e293b;
-          padding: 20px;
-          -webkit-print-color-adjust: exact !important;
-          print-color-adjust: exact !important;
-        }
-        .sheet {
-          max-width: 794px;
-          margin: 0 auto;
-          background: #ffffff;
-          border-radius: 12px;
-          overflow: hidden;
-          border: 1px solid #e2e8f0;
-          box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
-        }
-        .header {
-          background: linear-gradient(135deg, #0f1e3d 0%, #1d2088 100%);
-          color: #ffffff;
-          padding: 20px 28px;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          border-bottom: 4px solid #d4af37;
-        }
-        .badge {
-          display: inline-block;
-          background: rgba(255, 255, 255, 0.16);
-          border: 1px solid rgba(255, 255, 255, 0.28);
-          color: #fef08a;
-          font-size: 10px;
-          font-weight: 700;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          padding: 3px 10px;
-          border-radius: 999px;
-          margin-bottom: 6px;
-        }
-        .title {
-          font-size: 22px;
-          font-weight: 700;
-          line-height: 1.25;
-        }
-        .meta {
-          text-align: right;
-          font-size: 11px;
-          color: #cbd5e1;
-          line-height: 1.5;
-        }
-        .meta strong {
-          color: #ffffff;
-          display: block;
-          font-size: 12px;
-        }
-        .content {
-          padding: 22px 28px 18px;
-        }
-        .body-text {
-          font-size: 12.5px;
-          line-height: 1.65;
-          color: #334155;
-          margin-bottom: 8px;
-        }
-        .section-heading {
-          font-size: 13.5px;
-          font-weight: 700;
-          color: #0f1e3d;
-          background: #f8fafc;
-          border-left: 3.5px solid #1d2088;
-          padding: 5px 10px;
-          margin: 12px 0 6px;
-          border-radius: 0 6px 6px 0;
-        }
-        .bullet-list {
-          list-style: none;
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 5px 14px;
-          margin: 6px 0 10px;
-          padding: 10px 14px;
-          background: #f8fafc;
-          border: 1px solid #e2e8f0;
-          border-radius: 8px;
-        }
-        .bullet-list li {
-          font-size: 11.5px;
-          color: #1e293b;
-          position: relative;
-          padding-left: 14px;
-          line-height: 1.45;
-        }
-        .bullet-list li::before {
-          content: "▪";
-          color: #1d2088;
-          position: absolute;
-          left: 0;
-          font-weight: bold;
-        }
-        .footer {
-          border-top: 1px dashed #cbd5e1;
-          padding: 10px 28px 14px;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          font-size: 10px;
-          color: #64748b;
-          background: #fcfdff;
-        }
-        @media print {
-          @page { size: A4 portrait; margin: 8mm; }
-          body { background: #ffffff; padding: 0; }
-          .sheet {
-            max-width: 100%;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            box-shadow: none;
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(`
+      <!DOCTYPE html>
+      <html lang="bn">
+      <head>
+        <meta charset="UTF-8" />
+        <title>${safeTitle} - EduNexus AI</title>
+        <style>
+          * { box-sizing: border-box; margin: 0; padding: 0; }
+          body {
+            font-family: 'Noto Sans Bengali', 'Hind Siliguri', system-ui, sans-serif;
+            background: #ffffff;
+            color: #1e293b;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
           }
-        }
-      </style>
-    </head>
-    <body>
-      <div class="sheet">
-        <div class="header">
-          <div>
-            <span class="badge">Smart Study Sheet</span>
-            <h1 class="title">${safeTitle}</h1>
+          .sheet {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+          }
+          .header {
+            background: linear-gradient(135deg, #0f1e3d 0%, #1d2088 100%);
+            color: #ffffff;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #d4af37;
+          }
+          .badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.16);
+            color: #fef08a;
+            font-size: 9.5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 99px;
+            margin-bottom: 4px;
+          }
+          .title { font-size: 19px; font-weight: bold; }
+          .meta { text-align: right; font-size: 11px; color: #cbd5e1; }
+          .meta strong { color: #ffffff; display: block; font-size: 12px; }
+          .content { padding: 18px 24px 14px; }
+          .body-text { font-size: 12px; line-height: 1.6; color: #334155; margin-bottom: 7px; }
+          .section-heading {
+            font-size: 13px;
+            font-weight: bold;
+            color: #0f1e3d;
+            background: #f8fafc;
+            border-left: 3.5px solid #1d2088;
+            padding: 4px 10px;
+            margin: 10px 0 5px;
+            border-radius: 0 6px 6px 0;
+          }
+          .bullet-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px 14px;
+            margin: 5px 0 8px;
+            padding: 8px 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+          }
+          .bullet-list li {
+            font-size: 11px;
+            color: #1e293b;
+            position: relative;
+            padding-left: 12px;
+            line-height: 1.45;
+          }
+          .bullet-list li::before {
+            content: "▪";
+            color: #1d2088;
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+          }
+          .footer {
+            border-top: 1px dashed #cbd5e1;
+            padding: 8px 24px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: #64748b;
+            background: #fcfdff;
+          }
+          @page { size: A4 portrait; margin: 8mm; }
+        </style>
+      </head>
+      <body>
+        <div class="sheet">
+          <div class="header">
+            <div>
+              <span class="badge">Smart Study Sheet</span>
+              <h1 class="title">${safeTitle}</h1>
+            </div>
+            <div class="meta">
+              <strong>EduNexus AI</strong>
+              তারিখ: ${todayStr}
+            </div>
           </div>
-          <div class="meta">
-            <strong>EduNexus AI</strong>
-            তারিখ: ${todayStr}
+          <div class="content">${formattedHtml}</div>
+          <div class="footer">
+            <span>Powered by <strong>EduNexus AI</strong></span>
+            <span>Smart Academic Note • A4 Print Ready</span>
           </div>
         </div>
-        <div class="content">
-          ${formattedBody}
-        </div>
-        <div class="footer">
-          <span>Powered by <strong>EduNexus AI</strong></span>
-          <span>Smart Academic Note • A4 Print Ready</span>
-        </div>
-      </div>
-      <script>
-        window.onload = function() {
-          setTimeout(function() { window.print(); }, 400);
-        };
-      </script>
-    </body>
-    </html>
-  `);
-  printWindow.document.close();
-};
+      </body>
+      </html>
+    `);
+    doc.close();
+
+    setTimeout(() => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+    }, 350);
+  };
 
   const [user, setUser] = useState(null);
     const [showAuthForm, setShowAuthForm] = useState(false);
