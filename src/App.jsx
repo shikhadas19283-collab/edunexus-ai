@@ -1540,23 +1540,34 @@ const handlePublishStudentResult = async (st, rank) => {
       showToast("ছবি বড় হওয়ায় পাঠানো যায়নি।");
     }
   };
-  const handleMarkMessageSeen = async (msg) => {
+    const handleMarkMessageSeen = async (msg) => {
     if (!msg?.id || (!user && !lcUser)) return;
-    const myName = lcUser?.name || userProfile?.displayName || user?.displayName || 'Student';
-    if ((msg.seenBy || []).includes(myName)) return;
+    const myName = (lcUser?.name || userProfile?.displayName || user?.displayName || 'Student').trim();
+    const currentSeen = Array.isArray(msg.seenBy) ? msg.seenBy : [];
+    if (currentSeen.includes(myName)) return;
     try {
-      await updateDoc(doc(db, 'group_messages', msg.id), { seenBy: arrayUnion(myName) });
-    } catch {}
+      const updatedSeen = [...currentSeen, myName];
+      await updateDoc(doc(db, 'group_messages', msg.id), { seenBy: updatedSeen });
+    } catch (err) {
+      console.error('Seen error:', err);
+      showToast('❌ Seen error: ' + (err?.code || err?.message));
+    }
   };
 
   const handleMarkNoticeSeen = async (notice) => {
     if (!notice?.id || (!user && !lcUser)) return;
-    const myName = lcUser?.name || userProfile?.displayName || user?.displayName || 'Student';
-    if ((notice.seenBy || []).includes(myName)) return;
+    const myName = (lcUser?.name || userProfile?.displayName || user?.displayName || 'Student').trim();
+    const currentSeen = Array.isArray(notice.seenBy) ? notice.seenBy : [];
+    if (currentSeen.includes(myName)) return;
     try {
-      await updateDoc(doc(db, 'group_notices', notice.id), { seenBy: arrayUnion(myName) });
-    } catch {}
+      const updatedSeen = [...currentSeen, myName];
+      await updateDoc(doc(db, 'group_notices', notice.id), { seenBy: updatedSeen });
+    } catch (err) {
+      console.error('Notice seen error:', err);
+      showToast('❌ Notice seen error: ' + (err?.code || err?.message));
+    }
   };
+
     useEffect(() => {
     if (activeTab !== 'classroom' || (!user && !lcUser)) return;
     if (groupSubTab === 'chat' && groupMsgs.length > 0) {
