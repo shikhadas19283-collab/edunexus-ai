@@ -610,15 +610,89 @@ const handleConfirmDeleteGroup = async () => {
     const nextNum = existingNums.length > 0 ? Math.max(...existingNums) + 1 : 1;
     return `${prefix}${String(nextNum).padStart(2, '0')}`;
   };
+    const [isEmailApproved, setIsEmailApproved] = useState(() => {
+    try {
+      const savedEmail = localStorage.getItem('lc_approved_email') || '';
+      return Boolean(savedEmail);
+    } catch {
+      return false;
+    }
+  });
+  const [approvalChecking, setApprovalChecking] = useState(true);
+
   useEffect(() => {
-    const canManageLc = userProfile?.role === 'host' || userProfile?.role === 'teacher' || (user?.email && HOST_EMAILS.includes(user.email.toLowerCase()));
-    if (!canManageLc) return;
-    const qLc = query(collection(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users'), orderBy('createdAt', 'desc'));
-    const unsubLc = onSnapshot(qLc, (snap) => {
-      setLcAllMembers(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-    });
-    return () => unsubLc();
+    const email = (user?.email || '').trim().toLowerCase();
+    const canManageLc =
+      userProfile?.role === 'host' ||
+      userProfile?.role === 'teacher' ||
+      (email && HOST_EMAILS.includes(email));
+
+    if (!email) {
+      setIsEmailApproved(false);
+      setApprovalChecking(false);
+      return;
+    }
+
+    // ১. শিক্ষক বা হোস্ট হলে সাথে সাথে আনলক
+    if (canManageLc) {
+      setIsEmailApproved(true);
+      setApprovalChecking(false);
+      try {
+        localStorage.setItem('lc_approved_email', email);
+      } catch {}
+    }
+
+    // ২. আগে এই ইমেইলটি অ্যাপ্রুভ হয়ে localStorage-এ সেভ থাকলে সাথে সাথে আনলক রাখবে
+    let alreadyCached = false;
+    try {
+      alreadyCached = localStorage.getItem('lc_approved_email') === email;
+      if (alreadyCached) setIsEmailApproved(true);
+    } catch {}
+
+    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users');
+
+    // ৩. Firebase থেকে রিয়েল-টাইমে চেক (শুধু appliedByEmail ও approved স্ট্যাটাস)
+    const qApproved = query(
+      colRef,
+      where('appliedByEmail', '==', email),
+      where('status', '==', 'approved')
+    );
+
+    const unsubApproved = onSnapshot(
+      qApproved,
+      (snap) => {
+        if (canManageLc || !snap.empty) {
+          setIsEmailApproved(true);
+          try {
+            localStorage.setItem('lc_approved_email', email);
+          } catch {}
+        } else if (!alreadyCached) {
+          // যদি আগে কখনো অ্যাপ্রুভ না হয়ে থাকে, তবেই কেবল false হবে
+          setIsEmailApproved(false);
+        }
+        setApprovalChecking(false);
+      },
+      () => {
+        // নেটওয়ার্ক বা অন্য কোনো এরর হলে আগে থেকে অ্যাপ্রুভড ইউজারকে লক করবে না
+        setApprovalChecking(false);
+      }
+    );
+
+    // ৪. শিক্ষক বা হোস্ট হলে সবার তালিকা লোড করা
+    let unsubLc = () => {};
+    if (canManageLc) {
+      const qLc = query(colRef, orderBy('createdAt', 'desc'));
+      unsubLc = onSnapshot(qLc, (snap) => {
+        setLcAllMembers(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      });
+    }
+
+    return () => {
+      unsubApproved();
+      unsubLc();
+    };
   }, [user, userProfile]);
+
 
   // ১. নম্বর দিয়ে নতুন আবেদন (Apply)
     const handleLcApply = async (e) => {
@@ -2469,6 +2543,21 @@ const handlePublishStudentResult = async (st, rank) => {
         )}
         {/* ট্যাব ২: CLASSROOM */}
         {activeTab === 'classroom' && (
+                {activeTab === 'classroom' && (
+            !isTeacherOrHost && !isEmailApproved && !approvalChecking ? (
+              <div className="max-w-md mx-auto my-8 p-6 rounded-2xl bg-slate-900 border border-slate-700 text-center space-y-3 shadow-lg">
+                <div className="w-12 h-12 mx-auto rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl">
+                  🔒
+                </div>
+                <h3 className="text-base font-bold text-white">
+                  Classroom ট্যাবটি লক করা আছে
+                </h3>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  আপনার ইমেইল (<span className="text-indigo-300 font-semibold">{user?.email || 'লগইন করা হয়নি'}</span>) এখনো অ্যাপ্রুভ করা হয়নি। একবার অ্যাডমিন আপনার ইমেইল অ্যাপ্রুভ করে দিলে Classroom ট্যাবটি স্বয়ংক্রিয়ভাবে আনলক হয়ে যাবে।
+                </p>
+              </div>
+            ) : (
+
           <div className="space-y-3">
             <div className={`p-3 rounded-2xl border space-y-2.5 ${cardBg}`}>
               <div className="flex items-center justify-between gap-2">
@@ -3343,6 +3432,7 @@ const handlePublishStudentResult = async (st, rank) => {
                 </div>
               )}
             </div>
+              )
         )}
         {/* ট্যাব ৩: AI QUIZ, 1v1 QUIZ BATTLE & ANTI-CHEATING EXAM MODE */}
         {activeTab === 'exam' && (
