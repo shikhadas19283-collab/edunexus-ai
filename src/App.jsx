@@ -762,8 +762,12 @@ const handleConfirmDeleteGroup = async () => {
         showToast("❌ নম্বর/রোল পাওয়া যায়নি অথবা এখনো অনুমোদন হয়নি!");
       } else {
         const data = { id: foundDoc.id, ...foundDoc.data() };
-        if (data.password !== lcInputPass.trim()) {
-          showToast("❌ পাসওয়ার্ড ভুল হয়েছে!");
+                  const cleanPhone = String(data.phone || '').replace(/\D/g, '');
+          const fallbackPass = cleanPhone.slice(-4);
+          const savedPass = String(data.password || '').trim() || fallbackPass;
+          const inputPass = String(lcInputPass || '').trim();
+          if (inputPass.toLowerCase() !== savedPass.toLowerCase()) {
+            showToast("❌ পাসওয়ার্ড ভুল হয়েছে!");
         } else {
           const safeUser = { ...data, password: '***' };
           setLcUser(safeUser);
