@@ -1557,16 +1557,16 @@ const handlePublishStudentResult = async (st, rank) => {
       await updateDoc(doc(db, 'group_notices', notice.id), { seenBy: arrayUnion(myName) });
     } catch {}
   };
-  useEffect(() => {
-    if (!user && !lcUser) return;
+    useEffect(() => {
+    if (activeTab !== 'classroom' || (!user && !lcUser)) return;
     if (groupSubTab === 'chat' && groupMsgs.length > 0) {
       groupMsgs.slice(-15).forEach((m) => handleMarkMessageSeen(m));
     }
     if (groupSubTab === 'notices' && notices.length > 0) {
       notices.forEach((n) => handleMarkNoticeSeen(n));
     }
-  }, [groupSubTab, groupMsgs.length, notices.length, user, lcUser]);
-
+  }, [activeTab, groupSubTab, groupMsgs.length, notices.length, user, lcUser]);
+  
 
   const handleTogglePinMsg = async (msg) => { if (isTeacherOrHost) await updateDoc(doc(db, 'group_messages', msg.id), { pinned: !msg.pinned }); };
   const handleLikeMsg = async (msg) => {
