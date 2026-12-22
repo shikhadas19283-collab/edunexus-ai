@@ -1541,11 +1541,32 @@ const handlePublishStudentResult = async (st, rank) => {
     }
   };
   const handleMarkMessageSeen = async (msg) => {
-    if (!user) return;
-    const myName = userProfile?.displayName || user.displayName || 'Student';
+    if (!msg?.id || (!user && !lcUser)) return;
+    const myName = lcUser?.name || userProfile?.displayName || user?.displayName || 'Student';
     if ((msg.seenBy || []).includes(myName)) return;
-    await updateDoc(doc(db, 'group_messages', msg.id), { seenBy: arrayUnion(myName) });
+    try {
+      await updateDoc(doc(db, 'group_messages', msg.id), { seenBy: arrayUnion(myName) });
+    } catch {}
   };
+
+  const handleMarkNoticeSeen = async (notice) => {
+    if (!notice?.id || (!user && !lcUser)) return;
+    const myName = lcUser?.name || userProfile?.displayName || user?.displayName || 'Student';
+    if ((notice.seenBy || []).includes(myName)) return;
+    try {
+      await updateDoc(doc(db, 'group_notices', notice.id), { seenBy: arrayUnion(myName) });
+    } catch {}
+  };
+  useEffect(() => {
+    if (!user && !lcUser) return;
+    if (groupSubTab === 'chat' && groupMsgs.length > 0) {
+      groupMsgs.slice(-15).forEach((m) => handleMarkMessageSeen(m));
+    }
+    if (groupSubTab === 'notices' && notices.length > 0) {
+      notices.forEach((n) => handleMarkNoticeSeen(n));
+    }
+  }, [groupSubTab, groupMsgs.length, notices.length, user, lcUser]);
+
 
   const handleTogglePinMsg = async (msg) => { if (isTeacherOrHost) await updateDoc(doc(db, 'group_messages', msg.id), { pinned: !msg.pinned }); };
   const handleLikeMsg = async (msg) => {
@@ -2770,7 +2791,7 @@ const handlePublishStudentResult = async (st, rank) => {
                 ))}
 
                 {notices.map(n => (
-                  <div key={n.id} className={`p-4 rounded-2xl border space-y-1 ${cardBg}`}>
+                    <div key={n.id} onClick={() => handleMarkNoticeSeen(n)} className={`p-4 rounded-2xl border space-y-1 ${cardBg}`}>
                     <div className="flex justify-between"><h4 className="font-bold text-sm text-amber-300">🔔 {n.title}</h4>{isTeacherOrHost && <button onClick={() => deleteDoc(doc(db, 'group_notices', n.id))} className="text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}</div>
                     <p className="text-xs whitespace-pre-wrap">{n.body}</p>
                     <div className="flex justify-between items-center text-[10px] text-slate-400 pt-1">
