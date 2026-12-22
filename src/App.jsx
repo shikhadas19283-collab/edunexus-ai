@@ -2542,7 +2542,7 @@ const handlePublishStudentResult = async (st, rank) => {
           </div>
         )}
         {/* ট্যাব ২: CLASSROOM */}
-        {activeTab === 'classroom' && (
+      
                 {activeTab === 'classroom' && (
             !isTeacherOrHost && !isEmailApproved && !approvalChecking ? (
               <div className="max-w-md mx-auto my-8 p-6 rounded-2xl bg-slate-900 border border-slate-700 text-center space-y-3 shadow-lg">
