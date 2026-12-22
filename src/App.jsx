@@ -1610,6 +1610,86 @@ const handlePublishStudentResult = async (st, rank) => {
     await updateDoc(doc(db, 'group_homeworks', hw.id), { completedBy: updated });
     if (!exists) { addXp(20); showToast("হোমওয়ার্ক জমা হয়েছে! +20 XP"); }
   };
+  // হোমওয়ার্ক সাবমিশন ও গ্রেডিং স্টেট
+  const [hwSubmissions, setHwSubmissions] = useState([]);
+  const [hwNoteMap, setHwNoteMap] = useState({});
+  const [hwImageMap, setHwImageMap] = useState({});
+  const [hwGradeMap, setHwGradeMap] = useState({});
+  const [hwFeedbackMap, setHwFeedbackMap] = useState({});
+
+  useEffect(() => {
+    if (!user) return;
+    const unsub = onSnapshot(collection(db, 'homework_submissions'), (snap) => {
+      setHwSubmissions(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+    });
+    return () => unsub();
+  }, [user]);
+
+  const handleHwImagePick = (hwId, file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 800;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setHwImageMap((prev) => ({ ...prev, [hwId]: canvas.toDataURL('image/jpeg', 0.65) }));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmitHomework = async (hwId) => {
+    const note = (hwNoteMap[hwId] || '').trim();
+    const image = hwImageMap[hwId] || '';
+    if (!note && !image) {
+      showToast('অনুগ্রহ করে খাতার ছবি দিন অথবা উত্তর লিখুন!');
+      return;
+    }
+    try {
+      await addDoc(collection(db, 'homework_submissions'), {
+        hwId,
+        studentUid: user?.uid || '',
+        studentName: userProfile?.displayName || user?.displayName || 'Student',
+        note,
+        image,
+        grade: '',
+        feedback: '',
+        submittedAt: new Date().toISOString()
+      });
+      setHwNoteMap((prev) => ({ ...prev, [hwId]: '' }));
+      setHwImageMap((prev) => ({ ...prev, [hwId]: '' }));
+      showToast('✅ হোমওয়ার্ক সফলভাবে জমা হয়েছে!');
+    } catch {
+      showToast('জমা দিতে সমস্যা হয়েছে, আবার চেষ্টা করুন।');
+    }
+  };
+
+  const handleGradeHomework = async (subId) => {
+    const grade = (hwGradeMap[subId] || '').trim();
+    const feedback = (hwFeedbackMap[subId] || '').trim();
+    if (!grade && !feedback) {
+      showToast('নম্বর অথবা মন্তব্য লিখুন!');
+      return;
+    }
+    try {
+      await updateDoc(doc(db, 'homework_submissions', subId), {
+        grade,
+        feedback,
+        gradedBy: userProfile?.displayName || 'Teacher',
+        gradedAt: new Date().toISOString()
+      });
+      showToast('✅ মূল্যায়ন সেভ হয়েছে!');
+    } catch {
+      showToast('মূল্যায়ন সেভ করতে সমস্যা হয়েছে।');
+    }
+  };
 
   const handleSaveAttendance = async () => {
     if (!isTeacherOrHost) return;
@@ -2640,6 +2720,103 @@ const handlePublishStudentResult = async (st, rank) => {
                       <h4 className="font-bold text-sm">{hw.title}</h4>
                       <button onClick={() => handleToggleHomeworkDone(hw)} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${isDone ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-200'}`}>{isDone ? '✅ সম্পন্ন' : 'জমা দিন'}</button>
                         {isTeacherOrHost && <button onClick={() => handleUniversalDelete('group_homeworks', hw)} className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}
+                                          {/* সাবমিশন ও গ্রেডিং সেকশন */}
+                    <div className="mt-3 pt-3 border-t border-slate-700/70 space-y-2.5">
+                      {!isTeacherOrHost && (
+                        <div className="space-y-2">
+                          <textarea
+                            rows={2}
+                            value={hwNoteMap[hw.id] || ''}
+                            onChange={(e) => setHwNoteMap((prev) => ({ ...prev, [hw.id]: e.target.value }))}
+                            placeholder="উত্তর লিখুন বা খাতার ছবি যুক্ত করুন..."
+                            className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white outline-none focus:border-indigo-500"
+                          />
+                          <div className="flex flex-wrap items-center gap-2">
+                            <label className="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-semibold text-slate-200">
+                              📷 খাতার ছবি দিন
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => handleHwImagePick(hw.id, e.target.files?.[0])}
+                              />
+                            </label>
+                            {hwImageMap[hw.id] && (
+                              <span className="text-[10.5px] text-emerald-400 font-semibold">✅ ছবি সিলেক্ট হয়েছে</span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleSubmitHomework(hw.id)}
+                              className="ml-auto px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition"
+                            >
+                              জমা দিন
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {hwSubmissions
+                        .filter((s) => s.hwId === hw.id && (isTeacherOrHost || s.studentUid === user?.uid))
+                        .map((sub) => (
+                          <div key={sub.id} className="p-3 rounded-xl bg-slate-900/90 border border-slate-700 space-y-2">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-bold text-white">{sub.studentName}</span>
+                              {sub.grade ? (
+                                <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10.5px] font-bold">
+                                  নম্বর: {sub.grade}
+                                </span>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-semibold">
+                                  মূল্যায়ন বাকি
+                                </span>
+                              )}
+                            </div>
+
+                            {sub.note && <p className="text-[11.5px] text-slate-300 whitespace-pre-wrap">{sub.note}</p>}
+
+                            {sub.image && (
+                              <img
+                                src={sub.image}
+                                alt="Homework"
+                                onClick={() => setPreviewImage(sub.image)}
+                                className="max-h-40 rounded-lg border border-slate-700 cursor-pointer object-contain bg-black/40"
+                              />
+                            )}
+
+                            {sub.feedback && (
+                              <p className="text-[11px] text-indigo-300 bg-indigo-950/50 border border-indigo-800/50 rounded-lg px-2.5 py-1.5">
+                                💬 শিক্ষকের মন্তব্য: {sub.feedback}
+                              </p>
+                            )}
+
+                            {isTeacherOrHost && (
+                              <div className="flex flex-wrap gap-2 pt-1">
+                                <input
+                                  type="text"
+                                  placeholder="নম্বর (যেমন 8/10)"
+                                  defaultValue={sub.grade || ''}
+                                  onChange={(e) => setHwGradeMap((prev) => ({ ...prev, [sub.id]: e.target.value }))}
+                                  className="w-28 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-[11px] text-white outline-none"
+                                />
+                                <input
+                                  type="text"
+                                  placeholder="ছোট মন্তব্য লিখুন..."
+                                  defaultValue={sub.feedback || ''}
+                                  onChange={(e) => setHwFeedbackMap((prev) => ({ ...prev, [sub.id]: e.target.value }))}
+                                  className="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-[11px] text-white outline-none"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => handleGradeHomework(sub.id)}
+                                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold"
+                                >
+                                  সেভ
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                    </div>
                     </div>
                   );
                 })}
