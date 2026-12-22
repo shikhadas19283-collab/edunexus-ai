@@ -1592,15 +1592,46 @@ const handlePublishStudentResult = async (st, rank) => {
     showToast("📚 লাইব্রেরিতে ফাইল যুক্ত হয়েছে!");
   };
 
+    const [hwTeacherImage, setHwTeacherImage] = useState('');
+
+  const handleTeacherHwImagePick = (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 900;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        setHwTeacherImage(canvas.toDataURL('image/jpeg', 0.7));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleAddHomework = async (e) => {
     e.preventDefault();
-    if (!isTeacherOrHost || !hwTitle.trim()) return;
+    if (!isTeacherOrHost || (!hwTitle.trim() && !hwTeacherImage)) return;
     await addDoc(collection(db, 'group_homeworks'), {
-      groupId: selectedGroupId, title: hwTitle.trim(), dueDate: hwDue || 'পরবর্তী ক্লাস',
-      teacherName: userProfile?.displayName || user.displayName, completedBy: [], clientTime: Date.now()
+      groupId: selectedGroupId,
+      title: hwTitle.trim() || 'হোমওয়ার্ক (ছবি দেখুন)',
+      dueDate: hwDue || 'পরবর্তী ক্লাস',
+      image: hwTeacherImage || '',
+      teacherName: userProfile?.displayName || user.displayName,
+      completedBy: [],
+      clientTime: Date.now()
     });
-    setHwTitle(''); setHwDue('');
+    setHwTitle('');
+    setHwDue('');
+    setHwTeacherImage('');
+    showToast('✅ হোমওয়ার্ক দেওয়া হয়েছে!');
   };
+
 
   const handleToggleHomeworkDone = async (hw) => {
     if (!user) return;
@@ -2710,6 +2741,30 @@ const handlePublishStudentResult = async (st, rank) => {
                   <form onSubmit={handleAddHomework} className={`p-4 rounded-2xl border space-y-2 ${cardBg}`}>
                     <input type="text" value={hwTitle} onChange={(e) => setHwTitle(e.target.value)} placeholder="হোমওয়ার্কের বিবরণ" className={`w-full rounded-xl border px-3 py-2 text-xs ${inputBg}`} />
                     <input type="text" value={hwDue} onChange={(e) => setHwDue(e.target.value)} placeholder="শেষ তারিখ" className={`w-full rounded-xl border px-3 py-2 text-xs ${inputBg}`} />
+                                          <div className="flex flex-wrap items-center gap-2">
+                        <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-slate-200">
+                          📷 প্রশ্ন / ছবির ফাইল দিন
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => handleTeacherHwImagePick(e.target.files?.[0])}
+                          />
+                        </label>
+                        {hwTeacherImage && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] text-emerald-400 font-semibold">✅ ছবি যুক্ত হয়েছে</span>
+                            <button
+                              type="button"
+                              onClick={() => setHwTeacherImage('')}
+                              className="text-[10.5px] text-rose-400 underline"
+                            >
+                              বাদ দিন
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
                     <button type="submit" className="bg-emerald-600 text-white font-bold text-xs px-4 py-2 rounded-xl">হোমওয়ার্ক দিন</button>
                   </form>
                 )}
@@ -2718,6 +2773,14 @@ const handlePublishStudentResult = async (st, rank) => {
                   return (
                     <div key={hw.id} className={`p-4 rounded-2xl border space-y-2 ${cardBg}`}>
                       <h4 className="font-bold text-sm">{hw.title}</h4>
+                                            {hw.image && (
+                        <img
+                          src={hw.image}
+                          alt="Homework"
+                          onClick={() => setPreviewImage(hw.image)}
+                          className="max-h-52 rounded-xl border border-slate-700 cursor-pointer object-contain bg-black/30"
+                        />
+                      )}
                       <button onClick={() => handleToggleHomeworkDone(hw)} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${isDone ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-200'}`}>{isDone ? '✅ সম্পন্ন' : 'জমা দিন'}</button>
                         {isTeacherOrHost && <button onClick={() => handleUniversalDelete('group_homeworks', hw)} className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}
                                           {/* সাবমিশন ও গ্রেডিং সেকশন */}
