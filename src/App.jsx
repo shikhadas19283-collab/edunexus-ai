@@ -1577,7 +1577,13 @@ const handlePublishStudentResult = async (st, rank) => {
       notices.forEach((n) => handleMarkNoticeSeen(n));
     }
   }, [activeTab, groupSubTab, groupMsgs.length, notices.length, user, lcUser]);
-  
+    useEffect(() => {
+    if (activeTab === 'classroom' && groupSubTab === 'chat' && groupMsgs.length > 0) {
+      setTimeout(() => {
+        commEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      }, 150);
+    }
+  }, [activeTab, groupSubTab, groupMsgs.length]);
 
   const handleTogglePinMsg = async (msg) => { if (isTeacherOrHost) await updateDoc(doc(db, 'group_messages', msg.id), { pinned: !msg.pinned }); };
   const handleLikeMsg = async (msg) => {
