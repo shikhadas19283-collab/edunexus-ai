@@ -4519,7 +4519,6 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                   🔒 প্রাথমিক পাসওয়ার্ড: ফোনের শেষ ৪ ডিজিট (শুধু Host বদলাতে পারবেন)
                 </div>
               )}
-
               <button
                 type="submit"
                 className="col-span-2 mt-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition"
