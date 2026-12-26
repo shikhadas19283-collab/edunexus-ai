@@ -173,8 +173,7 @@ const compressImageToBase64 = (file, maxWidth = 650, quality = 0.65) => {
     reader.readAsDataURL(file);
   });
 };
-
-const callGeminiFast = async (prompt, systemInstruction = "", base64Image = null, isJson = false) => {
+const callGeminiFast = async (prompt, systemInstruction = "", base64Image = null, isJson = false, onChunk = null) => {
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("API Key পাওয়া যায়নি। Vercel Environment Variables চেক করুন।");
@@ -200,12 +199,14 @@ const callGeminiFast = async (prompt, systemInstruction = "", base64Image = null
     }
   });
 
-  let lastError = "";
+    let lastError = "";
   for (const model of models) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 25000);
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const useStream = Boolean(onChunk) && !isJson;
+      const endpoint = useStream ? 'streamGenerateContent?alt=sse&' : 'generateContent?';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:${endpoint}key=${apiKey}`;
       const payload = {
         contents: [{ role: "user", parts }],
         systemInstruction: { parts: [{ text: strictRules }] }
@@ -217,10 +218,52 @@ const callGeminiFast = async (prompt, systemInstruction = "", base64Image = null
         signal: controller.signal
       });
       clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        lastError = errData?.error?.message || `Model ${model} unavailable`;
+        continue;
+      }
+
+      // স্ট্রিমিং মোড (শব্দ বাই শব্দ সাথে সাথে স্ক্রিনে দেখাবে)
+      if (useStream && response.body) {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let fullRaw = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split('\n');
+
+          for (const line of lines) {
+            if (line.startsWith('data: ')) {
+              const jsonStr = line.replace('data: ', '').trim();
+              if (!jsonStr || jsonStr === '[DONE]') continue;
+              try {
+                const parsed = JSON.parse(jsonStr);
+                const partText = parsed?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (partText) {
+                  fullRaw += partText;
+                  onChunk(cleanAIOutput(fullRaw));
+                }
+              } catch (e) {}
+            }
+          }
+        }
+
+        if (fullRaw) return cleanAIOutput(fullRaw);
+        lastError = `Model ${model} empty stream`;
+        continue;
+      }
+
+      // সাধারণ মোড (Quiz / Flashcard / JSON-এর জন্য আগের মতোই থাকবে)
       const data = await response.json();
-      if (response.ok && data?.candidates?.[0]?.content?.parts?.[0]?.text) {
+      if (data?.candidates?.[0]?.content?.parts?.[0]?.text) {
         const raw = data.candidates[0].content.parts[0].text;
-        return isJson ? raw : cleanAiOutput(raw);
+        return isJson ? raw : cleanAIOutput(raw);
       }
       lastError = data?.error?.message || `Model ${model} unavailable`;
     } catch (err) {
