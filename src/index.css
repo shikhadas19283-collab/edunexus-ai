@@ -273,3 +273,22 @@ main button:not([class*="bg-indigo-600"]):not([class*="bg-blue-600"]):not([class
     0 1px 0 rgba(0, 0, 0, 0.3),
     0 2px 6px rgba(0, 0, 0, 0.22) !important;
 }
+/* === প্রিমিয়াম iOS-স্টাইল ট্যাব ট্রানজিশন (Blur + Micro-Scale + Spring Slide) === */
+@keyframes premiumTabReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+main > div {
+  animation: premiumTabReveal 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: center top;
+  will-change: transform, opacity, filter;
+}
