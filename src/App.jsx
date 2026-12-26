@@ -1463,7 +1463,6 @@ const handlePublishStudentResult = async (st, rank) => {
       setCalcResult('Error');
     }
   };
-
   const handleGenerateStudyPlan = async () => {
     if (!targetExam.name.trim()) return;
     setLoadingPlan(true);
