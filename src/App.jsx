@@ -18,7 +18,7 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore, collection, addDoc, setDoc, updateDoc, deleteDoc,
-  doc, query, onSnapshot, serverTimestamp, where, getDocs, getDoc, orderBy
+  doc, query, onSnapshot, serverTimestamp, where, getDocs, getDoc, orderBy, arrayUnion
 } from 'firebase/firestore';
 import { getMessaging, getToken, onMessage } from 'firebase/messaging';
 
@@ -513,7 +513,7 @@ export default function App() {
 
   // AI Tutor & Specialized AI Modes
 const [isTutorModeOpen, setIsTutorModeOpen] = useState(false);
-
+const [tutorMode, setTutorMode] = useState('Friendly Tutor');
 const tutorModeOptions = [
   { value: 'Friendly Tutor', label: 'Friendly Tutor', icon: '✨' },
   { value: 'Answer Sheet Evaluator', label: 'Answer Sheet Evaluator', icon: '📝' },
