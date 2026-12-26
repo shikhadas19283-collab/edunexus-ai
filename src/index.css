@@ -157,3 +157,57 @@ button:active {
 .ai-laser-bar {
   animation: laserScan 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+
+/* === শুধুমাত্র AI চ্যাট বক্সের জন্য Gemini গ্লো ও ডট-গ্রিড ব্যাকগ্রাউন্ড === */
+.gemini-chat-area {
+  background-color: #070a12 !important;
+  background-image:
+    /* Gemini-এর মতো রঙিন অরোরা লাইট ও কোণার গ্লো */
+    radial-gradient(circle at 10% 15%, rgba(139, 92, 246, 0.18) 0%, transparent 40%),
+    radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.15) 0%, transparent 45%),
+    radial-gradient(circle at 50% 80%, rgba(99, 102, 241, 0.16) 0%, rgba(168, 85, 247, 0.12) 30%, transparent 70%),
+    radial-gradient(circle at 85% 95%, rgba(39, 209, 143, 0.12) 0%, transparent 35%),
+    /* Gemini-এর মতো ফাইন ডট-গ্রিড প্যাটার্ন */
+    radial-gradient(rgba(147, 51, 234, 0.22) 1.2px, transparent 1.2px) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 20px 20px !important;
+  border: 1px solid rgba(139, 92, 246, 0.35) !important;
+  box-shadow: 
+    inset 0 0 35px rgba(124, 58, 237, 0.15),
+    inset 0 0 15px rgba(56, 189, 248, 0.1),
+    0 8px 32px rgba(0, 0, 0, 0.5) !important;
+  position: relative;
+  overflow-y: auto;
+}
+
+/* চ্যাট বক্সের চারপাশের বর্ডারে হালকা নিয়ন রঙিন আভা */
+.gemini-chat-area::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(39, 209, 143, 0.25), rgba(56, 189, 248, 0.35));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.85;
+}
+
+/* AI মেসেজ বাবল: গ্লাস ইফেক্ট + বেগুনি-নীল সফট গ্লো বর্ডার */
+.gemini-msg-ai {
+  background: linear-gradient(135deg, rgba(17, 21, 38, 0.88), rgba(24, 21, 46, 0.82)) !important;
+  border: 1px solid rgba(139, 92, 246, 0.32) !important;
+  backdrop-filter: blur(14px);
+  box-shadow: 
+    0 4px 16px rgba(0, 0, 0, 0.35),
+    0 0 12px rgba(139, 92, 246, 0.08) !important;
+}
+
+/* ইউজার মেসেজ বাবল: Gemini ভাইব্রেন্ট গ্র্যাডিয়েন্ট */
+.gemini-msg-user {
+  background: linear-gradient(135deg, #2563eb, #6366f1 50%, #8b5cf6) !important;
+  box-shadow: 
+    0 4px 16px rgba(99, 102, 241, 0.35),
+    0 0 10px rgba(139, 92, 246, 0.2) !important;
+}
