@@ -330,3 +330,45 @@ main .rounded-2xl:hover {
   background: rgba(99, 102, 241, 0.38);
   color: #ffffff;
 }
+/* === ১. হেডার ও নিচের মেনুবারে আসল ফ্রস্টেড গ্লাস ইফেক্ট === */
+header,
+nav {
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+}
+
+/* === ২. মোবাইলে ট্যাপ করার সময় বিরক্তিকর নীল ফ্ল্যাশ বন্ধ করা === */
+button,
+a,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* === ৩. ছবি ও আইকন টেনে ধরা (Drag) বন্ধ করে নেটিভ ফিল দেওয়া === */
+img,
+svg {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+/* === পুরো অ্যাপে ব্রাউজারের ডিফল্ট টেক্সট সিলেকশন মেনু (Translate/Copy/Search) বন্ধ করা === */
+html,
+body {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none; /* iOS-এ লং-প্রেস পপআপ বন্ধ করে */
+}
+
+/* === শুধু লেখার বক্সগুলোতে (Input/Textarea) যেন টাইপ ও পেস্ট করা যায় === */
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  -ms-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
