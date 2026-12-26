@@ -942,7 +942,6 @@ const handleConfirmDeleteGroup = async () => {
       setSendingBug(false);
     }
   };
-
   // Quiz, 1v1 Battle & Anti-Cheating Exam Mode
   const [examTopic, setExamTopic] = useState('');
   const [quizQuestions, setQuizQuestions] = useState([]);
