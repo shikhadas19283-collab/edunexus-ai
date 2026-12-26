@@ -211,3 +211,65 @@ button:active {
     0 4px 16px rgba(99, 102, 241, 0.35),
     0 0 10px rgba(139, 92, 246, 0.2) !important;
 }
+/* === প্রিমিয়াম থ্রিডি (3D) ও স্পষ্ট লেখার বাটন স্টাইল === */
+
+/* ১. মূল রঙিন অ্যাকশন বাটন ('তৈরি করুন', 'শুরু', 'Join', 'প্রকাশ করুন', 'প্রোফাইল সেভ করুন', 'তৈরি', '=', '+ যোগ', ইত্যাদি) */
+main button[class*="bg-indigo-600"]:not(:disabled),
+main button[class*="bg-blue-600"]:not(:disabled),
+main button[class*="bg-emerald-600"]:not(:disabled),
+main button[class*="bg-purple-600"]:not(:disabled),
+main button[class*="bg-violet-600"]:not(:disabled),
+main button[class*="bg-sky-600"]:not(:disabled),
+main button[type="submit"]:not(:disabled) {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  /* থ্রিডি ডেপথ ও নিচের হালকা বেভেল শ্যাডো */
+  box-shadow:
+    0 5px 0 rgba(0, 0, 0, 0.28),
+    0 8px 18px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.22) !important;
+  /* লেখা একদম স্পষ্ট ও শার্প রাখার জন্য */
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  -webkit-font-smoothing: antialiased;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, filter 0.15s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ক্লিক বা ট্যাপ করলে সত্যিকারের থ্রিডি বাটনের মতো ভেতরে ডেবে যাওয়া */
+main button[class*="bg-indigo-600"]:not(:disabled):active,
+main button[class*="bg-blue-600"]:not(:disabled):active,
+main button[class*="bg-emerald-600"]:not(:disabled):active,
+main button[class*="bg-purple-600"]:not(:disabled):active,
+main button[class*="bg-violet-600"]:not(:disabled):active,
+main button[class*="bg-sky-600"]:not(:disabled):active,
+main button[type="submit"]:not(:disabled):active {
+  transform: translateY(3px) scale(0.98) !important;
+  box-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.28),
+    0 3px 8px rgba(0, 0, 0, 0.35),
+    inset 0 1px 2px rgba(0, 0, 0, 0.25) !important;
+  filter: brightness(0.95);
+}
+
+/* ২. সেকেন্ডারি ও ডার্ক বাটন ('বোর্ড খুলুন', 'নতুন ছবি দিন', 'Pick', '1v1 Battle', 'Anti-Cheat', 'Logout', ইত্যাদি) */
+main button:not([class*="bg-indigo-600"]):not([class*="bg-blue-600"]):not([class*="bg-emerald-600"]):not([class*="bg-purple-600"]):not([class*="bg-violet-600"]):not([class*="bg-sky-600"]):not([type="submit"]):not(:disabled) {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.3),
+    0 6px 14px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+  -webkit-font-smoothing: antialiased;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, border-color 0.2s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+main button:not([class*="bg-indigo-600"]):not([class*="bg-blue-600"]):not([class*="bg-emerald-600"]):not([class*="bg-purple-600"]):not([class*="bg-violet-600"]):not([class*="bg-sky-600"]):not([type="submit"]):not(:disabled):active {
+  transform: translateY(2px) scale(0.98) !important;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.3),
+    0 2px 6px rgba(0, 0, 0, 0.22) !important;
+}
