@@ -292,3 +292,41 @@ main > div {
   transform-origin: center top;
   will-change: transform, opacity, filter;
 }
+/* === ১. iPhone-স্টাইল মাখনের মতো স্মুথ স্ক্রোলিং (Momentum Scroll) === */
+html,
+body,
+main,
+.overflow-y-auto {
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* === ২. লেখা ও রঙের প্রিমিয়াম রেন্ডারিং (Crisp Retina Look) === */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* === ৩. কার্ডগুলোর স্মুথ মাইক্রো-লিফট ও সফট বর্ডার === */
+main .rounded-xl,
+main .rounded-2xl {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.25s ease,
+              box-shadow 0.25s ease !important;
+}
+
+main .rounded-xl:hover,
+main .rounded-2xl:hover {
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+/* === ৪. লেখা সিলেক্ট করলে প্রিমিয়াম ইন্ডিগো-গ্লাস হাইলাইট === */
+::selection {
+  background: rgba(99, 102, 241, 0.38);
+  color: #ffffff;
+}
