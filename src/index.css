@@ -93,3 +93,67 @@ button:active {
   70% { box-shadow: 0 0 0 6px rgba(39, 209, 143, 0); }
   100% { box-shadow: 0 0 0 0 rgba(39, 209, 143, 0); }
 }
+
+/* === এক্সট্রাঅর্ডিনারি AI লোডিং অ্যানিমেশন (Neural Core) === */
+
+/* ১. ডুয়াল অরবিট রিং */
+@keyframes orbitCW {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes orbitCCW {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+.ai-orbit-outer {
+  animation: orbitCW 2.4s linear infinite;
+}
+.ai-orbit-inner {
+  animation: orbitCCW 1.4s linear infinite;
+}
+
+/* ২. অরোরা বর্ডার গ্লো */
+@keyframes auroraFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.ai-aurora-border {
+  background: linear-gradient(120deg, #27d18f, #3b82f6, #8b5cf6, #06b6d4, #27d18f);
+  background-size: 300% 300%;
+  animation: auroraFlow 3.5s ease infinite;
+}
+
+/* ৩. প্রাণবন্ত ওয়েভ ইকুয়ালাইজার বার */
+@keyframes waveBar {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.5; }
+  50% { transform: scaleY(1.1); opacity: 1; }
+}
+.ai-wave-1 { animation: waveBar 0.9s ease-in-out infinite 0.0s; }
+.ai-wave-2 { animation: waveBar 0.9s ease-in-out infinite 0.15s; }
+.ai-wave-3 { animation: waveBar 0.9s ease-in-out infinite 0.3s; }
+.ai-wave-4 { animation: waveBar 0.9s ease-in-out infinite 0.45s; }
+.ai-wave-5 { animation: waveBar 0.9s ease-in-out infinite 0.6s; }
+.ai-wave-6 { animation: waveBar 0.9s ease-in-out infinite 0.25s; }
+.ai-wave-7 { animation: waveBar 0.9s ease-in-out infinite 0.5s; }
+
+/* ৪. স্বয়ংক্রিয়ভাবে বদলাতে থাকা স্ট্যাটাস মেসেজ */
+@keyframes statusCycle {
+  0%, 28% { content: "প্রশ্নটি গভীরভাবে বিশ্লেষণ করছি..."; }
+  33%, 61% { content: "সঠিক তথ্য ও উদাহরণ সাজাচ্ছি..."; }
+  66%, 94% { content: "আপনার জন্য সেরা উত্তর লিখছি..."; }
+  100% { content: "প্রশ্নটি গভীরভাবে বিশ্লেষণ করছি..."; }
+}
+.ai-status-text::after {
+  content: "প্রশ্নটি গভীরভাবে বিশ্লেষণ করছি...";
+  animation: statusCycle 6s infinite;
+}
+
+/* ৫. নিচের লেজার স্ক্যান প্রগ্রেস বার */
+@keyframes laserScan {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+.ai-laser-bar {
+  animation: laserScan 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
