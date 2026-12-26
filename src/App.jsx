@@ -1984,8 +1984,8 @@ const handlePublishStudentResult = async (st, rank) => {
   const pinnedMessages = groupMsgs.filter(m => m.pinned);
   const formatTime = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
 
-    const bgMain = darkMode ? 'bg-[#0B0F19] text-slate-100' : 'bg-[#F8FAFC] text-slate-900';
-  const cardBg = darkMode ? 'bg-[#111827] border-slate-800/90 shadow-lg' : 'bg-white border-slate-200/90 shadow-sm';
+ const bgMain = darkMode ? 'bg-matte-dot text-slate-100' : 'bg-[#F8FAFC] text-slate-900';
+const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white border-slate-200/90 shadow-sm';
   const inputBg = darkMode ? 'bg-[#182032] border-slate-700/80 text-white placeholder-slate-400' : 'bg-slate-50 border-slate-300 text-slate-900';
 
   const roleBadge = () => {
