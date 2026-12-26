@@ -419,136 +419,59 @@ select {
   -webkit-backdrop-filter: blur(8px);
 }
 /* =========================================================
-   Language Classroom — Pure CSS Minimal Flagship Polish
-   (App.jsx-এ কোনো পরিবর্তন ছাড়াই শুধু index.css দিয়ে)
+   Language Classroom — Clean & Fast Minimal Polish
    ========================================================= */
 
-/* ১. চ্যাটের AI মেসেজ কার্ডে পাতলা কাচের ধার (Subtle Glass Bevel) */
+/* ১. চ্যাটের বাবল থেকে ভারী blur ও animation বন্ধ করে ক্লিন ও ফাস্ট লুক */
 .gemini-msg-ai {
-  background: linear-gradient(
-    145deg,
-    rgba(30, 41, 59, 0.58) 0%,
-    rgba(15, 23, 42, 0.80) 100%
-  ) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.10),
-    0 8px 24px -12px rgba(0, 0, 0, 0.45) !important;
-}
-
-/* ২. ইউজারের মেসেজ বাবলে পরিমিত ডেপথ ও নরম হাইলাইট */
-.gemini-msg-user {
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 8px 20px -10px rgba(0, 0, 0, 0.5) !important;
-}
-
-/* ৩. মেসেজগুলো স্ক্রিনে আসার সময় অতি-সূক্ষ্ম স্মুথ এন্ট্রি */
-@keyframes lc-soft-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.gemini-msg-ai,
-.gemini-msg-user {
-  animation: lc-soft-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-/* ৪. চ্যাট স্ক্রল করার সময় ওপর-নিচে নরম ফেড মাস্ক */
-main .overflow-y-auto {
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 3.5%,
-    black 96%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 3.5%,
-    black 96%,
-    transparent 100%
-  );
-}
-
-/* ৫. ইনপুট বক্সে ট্যাপ করলে শান্ত ও প্রিমিয়াম ফোকাস বর্ডার */
-input[type="text"]:focus,
-textarea:focus {
-  border-color: rgba(148, 163, 184, 0.40) !important;
-  box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.12) !important;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-/* ৬. অ্যাপের নিচের ন্যাভিগেশন ও ওপরের হেডারে ক্রিস্প গ্লাস ফিনিশ */
-header,
-nav {
-  backdrop-filter: blur(20px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
-}
-/* =========================================================
-   Language Classroom — Ultra-Smooth Flagship Polish (Zero Lag)
-   ========================================================= */
-
-/* ১. ভারী blur ও mask-image কমিয়ে GPU-ফ্রেন্ডলি স্মুথ মেসেজ বাবল */
-.gemini-msg-ai {
-  background: linear-gradient(
-    145deg,
-    rgba(24, 33, 49, 0.94) 0%,
-    rgba(13, 19, 34, 0.97) 100%
-  ) !important;
+  background: #141c2b !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 4px 12px -6px rgba(0, 0, 0, 0.45) !important;
-  will-change: auto;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+  animation: none !important;
+  transition: none !important;
 }
 
 .gemini-msg-user {
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.15),
-    0 4px 12px -6px rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+  animation: none !important;
+  transition: none !important;
 }
 
-/* ২. স্ক্রল ল্যাগের প্রধান কারণ (mask-image) বন্ধ করা */
+/* ২. স্ক্রল করার সময় কার্ডে hover/transition আটকে যাওয়া বন্ধ */
+main .rounded-xl,
+main .rounded-2xl,
+main .rounded-xl:hover,
+main .rounded-2xl:hover {
+  transition: none !important;
+  transform: none !important;
+}
+
+/* ৩. নেটিভ ও স্মুথ স্ক্রলিং (mask-image ও smooth-scroll ছাড়া) */
+html,
+body,
+main,
+.overflow-y-auto,
 main .overflow-y-auto {
+  scroll-behavior: auto !important;
   -webkit-mask-image: none !important;
   mask-image: none !important;
   -webkit-overflow-scrolling: touch;
 }
 
-/* ৩. মেসেজ কার্ডে ভারী অ্যানিমেশন হালকা করা */
-@keyframes lc-soft-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.gemini-msg-ai,
-.gemini-msg-user {
-  animation: lc-soft-in 0.16s ease-out forwards;
-}
-
-/* ৪. হেডার ও নিচের মেনুবারে হালকা গ্লাস (২0px-এর বদলে মাত্র ৮px ব্লার) */
-header,
-nav {
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
-}
-
-/* ৫. background-attachment: fixed মোবাইলে স্ক্রলিং স্লো করে—তাই সেটি সরানো হলো */
+/* ৪. মোবাইলে ল্যাগ কমানোর জন্য fixed ব্যাকগ্রাউন্ড বন্ধ */
 body,
-.bg-matte-dot {
+.bg-matte-dot,
+.gemini-chat-area {
   background-attachment: scroll !important;
 }
+
+/* ৫. হেডার ও নিচের মেনুবারে হালকা গ্লাস ফিনিশ */
+header,
+nav {
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
