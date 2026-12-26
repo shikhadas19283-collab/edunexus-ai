@@ -173,6 +173,10 @@ const compressImageToBase64 = (file, maxWidth = 650, quality = 0.65) => {
     reader.readAsDataURL(file);
   });
 };
+const cleanAIOutput = (text = '') => {
+  return String(text).trim();
+};
+
 const callGeminiFast = async (prompt, systemInstruction = "", base64Image = null, isJson = false, onChunk = null) => {
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
   if (!apiKey) {
