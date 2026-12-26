@@ -1375,20 +1375,37 @@ const handlePublishStudentResult = async (st, rank) => {
       'Step-by-Step Math': 'তুমি একজন গণিত ও বিজ্ঞান বিশেষজ্ঞ। প্রতিটি অঙ্ক ধাপে ধাপে সূত্রসহ সমাধান করো।'
     };
 
-    try {
-      const reply = await callGeminiFast(
-        `আগের কথোপকথন:\n${recentHistory}\n\nবর্তমান ইনপুট: ${userText}`,
-        systemPrompts[tutorMode] || systemPrompts['Friendly Tutor'],
-        imagesToSend,
-        false
-      );
-      setMessages((prev) => [...prev, { id: Date.now() + 1, sender: 'ai', text: reply, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]);
-      addXp(15);
-    } catch (err) {
-      setMessages((prev) => [...prev, { id: Date.now() + 1, sender: 'ai', text: `⚠️ ${err.message}`, time: now }]);
-    } finally {
-      setIsTyping(false);
+      try {
+    const aiMsgId = Date.now() + 1;
+    const aiTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    let started = false;
+
+    const reply = await callGeminiFast(
+      `আগের কথোপকথন:\n${recentHistory}\n\nবর্তমান ইনপুট: ${userText}`,
+      systemPrompts[tutorMode] || systemPrompts['Friendly Tutor'],
+      imagesToSend,
+      false,
+      (partialText) => {
+        if (!started) {
+          started = true;
+          setIsTyping(false);
+          setMessages((prev) => [...prev, { id: aiMsgId, sender: 'ai', text: partialText, time: aiTime }]);
+        } else {
+          setMessages((prev) => prev.map((m) => (m.id === aiMsgId ? { ...m, text: partialText } : m)));
+        }
+      }
+    );
+
+    if (!started) {
+      setMessages((prev) => [...prev, { id: aiMsgId, sender: 'ai', text: reply, time: aiTime }]);
     }
+    addXp(15);
+  } catch (err) {
+    setMessages((prev) => [...prev, { id: Date.now() + 1, sender: 'ai', text: `⚠️ ${err.message}`, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }]);
+  } finally {
+    setIsTyping(false);
+  }
+
   };
 
   const handleClearChat = () => {
