@@ -4046,7 +4046,6 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
         <span className="font-extrabold text-emerald-700">{lcUser.validDate || 'December 2027'}</span>
       </div>
     </div>
-
     {/* নিচের অফিসিয়াল ক্যাম্পাস ঠিকানা */}
     <div className="border-t-2 border-[#1D2088] pt-2 text-[9px] leading-snug text-slate-800 space-y-0.5">
       <p className="font-extrabold text-[#D32F2F] uppercase">Address:</p>
