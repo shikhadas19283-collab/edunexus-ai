@@ -4538,42 +4538,46 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
             </div>
           </div>
         )}
-      {/* বটম নেভিগেশন বার */}
-            <nav className="fixed bottom-3 inset-x-3 z-30 pointer-events-none">
-        <div className={`max-w-md mx-auto pointer-events-auto grid grid-cols-5 p-1.5 rounded-2xl border backdrop-blur-2xl shadow-2xl transition-all ${darkMode ? 'bg-[#0F172A]/85 border-slate-800/90 shadow-black/50' : 'bg-white/90 border-slate-200/90 shadow-slate-300/50'}`}>
-          {[
-            { id: 'tutor', label: 'AI Studio', icon: Brain },
-            { id: 'classroom', label: 'Classroom', icon: Users, badge: unreadNoticeCount },
-            { id: 'exam', label: 'Quiz & 1v1', icon: HelpCircle },
-            { id: 'flashcards', label: 'Tools', icon: Layers },
-            { id: 'profile', label: 'My ID', icon: Edit3 }
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => { setActiveTab(tab.id); if (tab.id === 'classroom') setUnreadNoticeCount(0); }}
-                className={`relative flex flex-col items-center justify-center py-2 rounded-xl text-[10px] font-semibold transition-all duration-200 ${
-                  isActive
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 scale-[1.02]'
-                    : darkMode
-                      ? 'text-slate-400 hover:text-slate-200'
-                      : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                <Icon className={`w-4 h-4 mb-0.5 ${isActive ? 'stroke-[2.5]' : ''}`} />
-                {tab.badge > 0 && (
-                  <span className="absolute top-1 right-3 bg-rose-500 text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center ring-2 ring-[#0F172A]">
-                    {tab.badge}
-                  </span>
-                )}
-                <span className="tracking-tight">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+      {/* বটম নেভিগেশন বার (ভাসমান পিল-শেপ) */}
+<nav className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md pointer-events-none">
+  <div className="pointer-events-auto grid grid-cols-5 p-1.5 rounded-full bg-[#0e1419]/85 backdrop-blur-xl border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
+    {[
+      { id: 'tutor', label: 'AI Studio', icon: Brain },
+      { id: 'classroom', label: 'Classroom', icon: Users, badge: unreadNoticeCount },
+      { id: 'exam', label: 'Quiz & 1v1', icon: HelpCircle },
+      { id: 'flashcards', label: 'Tools', icon: Layers },
+      { id: 'profile', label: 'My ID', icon: Edit3 }
+    ].map((tab) => {
+      const Icon = tab.icon;
+      const isActive = activeTab === tab.id;
+      return (
+        <button
+          key={tab.id}
+          onClick={() => { setActiveTab(tab.id); if (tab.id === 'classroom') setUnreadNoticeCount(0); }}
+          className={`relative flex flex-col items-center justify-center py-2 rounded-full text-[10px] font-semibold transition-all duration-300 ${
+            isActive
+              ? 'bg-[#27d18f]/15 text-[#27d18f] scale-[1.03]'
+              : darkMode
+              ? 'text-slate-400 hover:text-slate-200'
+              : 'text-slate-500 hover:text-slate-900'
+          }`}
+        >
+          <Icon className={`w-4 h-4 mb-0.5 ${isActive ? 'stroke-[2.5]' : ''}`} />
+          {tab.badge > 0 && (
+            <span className="absolute top-1 right-3 bg-rose-500 text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">
+              {tab.badge}
+            </span>
+          )}
+          <span className="tracking-tight whitespace-nowrap">{tab.label}</span>
+          {isActive && (
+            <span className="absolute -bottom-0.5 w-4 h-0.5 rounded-full bg-[#27d18f] shadow-[0_0_8px_#27d18f]" />
+          )}
+        </button>
+      );
+    })}
+  </div>
+</nav>
+
             {fullscreenImage && (
         <div
           onClick={() => setFullscreenImage(null)}
