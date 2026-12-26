@@ -2527,7 +2527,7 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-[#27d18f] via-cyan-300 to-violet-400 bg-clip-text text-transparent">
-            EduNexus AI Core
+            Language Classroom
           </span>
           <span className="inline-flex h-1.5 w-1.5 rounded-full bg-[#27d18f] animate-ping"></span>
         </div>
