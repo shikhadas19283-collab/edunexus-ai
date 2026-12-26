@@ -387,3 +387,34 @@ textarea {
 img {
   image-rendering: -webkit-optimize-contrast;
 }
+/* === ১. মূল অ্যাপের ব্যাকগ্রাউন্ডে খুব হালকা অরোরা গ্লো (Ambient Aura) === */
+body {
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(99, 102, 241, 0.10), transparent 38%),
+    radial-gradient(circle at 88% 92%, rgba(56, 189, 248, 0.08), transparent 35%);
+  background-attachment: fixed;
+}
+
+/* === ২. নিচের মেনুবারে সক্রিয় বাটনের (Active Tab) ওপর হালকা গ্লাস গ্লো === */
+nav button[aria-current="page"],
+nav a[aria-current="page"] {
+  position: relative;
+}
+
+nav button[aria-current="page"]::before,
+nav a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: 2px 10px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.22), transparent 72%);
+  filter: blur(6px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* === ৩. ড্রপডাউন ও ছোট ব্যাজগুলোর প্রিমিয়াম ক্রিস্প ফিনিশ === */
+select {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
