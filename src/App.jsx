@@ -512,7 +512,17 @@ export default function App() {
   const [timerRunning, setTimerRunning] = useState(false);
 
   // AI Tutor & Specialized AI Modes
-  const [tutorMode, setTutorMode] = useState('Friendly Tutor');
+const [isTutorModeOpen, setIsTutorModeOpen] = useState(false);
+
+const tutorModeOptions = [
+  { value: 'Friendly Tutor', label: 'Friendly Tutor', icon: '✨' },
+  { value: 'Answer Sheet Evaluator', label: 'Answer Sheet Evaluator', icon: '📝' },
+  { value: 'Book Page Summary & Translate', label: 'Book Page Summary & Translate', icon: '📖' },
+  { value: 'Spoken English Partner', label: 'Spoken English Partner', icon: '🗣️' },
+  { value: 'Teach the AI', label: 'Teach the AI (উল্টো টিউটর)', icon: '🧠' },
+  { value: 'AI Debate Arena', label: 'AI Debate Arena', icon: '⚔️' },
+  { value: 'Step-by-Step Math', label: 'Step-by-Step Math', icon: '📐' },
+];
   const defaultWelcomeMsg = [
     {
       id: 1,
@@ -2532,15 +2542,58 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                 <Brain className="w-3.5 h-3.5" /> AI Studio
               </span>
               <div className="flex items-center gap-1.5">
-                <select value={tutorMode} onChange={(e) => setTutorMode(e.target.value)} className={`text-xs font-medium px-2.5 py-1.5 rounded-lg border outline-none ${inputBg}`}>
-                  <option value="Friendly Tutor">Friendly Tutor</option>
-                  <option value="Answer Sheet Evaluator">Answer Sheet Evaluator</option>
-                  <option value="Book Page Summary & Translate">Book Page Summary &amp; Translate</option>
-                  <option value="Spoken English Partner">Spoken English Partner</option>
-                  <option value="Teach the AI">Teach the AI (উল্টো টিউটর)</option>
-                  <option value="AI Debate Arena">AI Debate Arena</option>
-                  <option value="Step-by-Step Math">Step-by-Step Math</option>
-                </select>
+                <div className="relative">
+  {/* কাস্টম গ্লাস ড্রপডাউন বাটন */}
+  <button
+    type="button"
+    onClick={() => setIsTutorModeOpen(!isTutorModeOpen)}
+    className="flex items-center justify-between gap-2 px-3 py-1.5 min-w-[165px] rounded-xl bg-slate-900/75 backdrop-blur-md border border-white/15 text-xs font-medium text-white shadow-inner active:scale-[0.98] transition-all"
+  >
+    <span className="truncate">
+      {tutorModeOptions.find((m) => m.value === tutorMode)?.icon}{' '}
+      {tutorModeOptions.find((m) => m.value === tutorMode)?.label || tutorMode}
+    </span>
+    <span className={`text-[10px] text-slate-400 transition-transform duration-200 ${isTutorModeOpen ? 'rotate-180' : ''}`}>
+      ▼
+    </span>
+  </button>
+
+  {/* কাস্টম ফ্রস্টেড-গ্লাস মেনু পপআপ */}
+  {isTutorModeOpen && (
+    <>
+      <div
+        className="fixed inset-0 z-40"
+        onClick={() => setIsTutorModeOpen(false)}
+      />
+      <div className="absolute right-0 mt-2 w-64 z-50 rounded-2xl bg-[#0f172a]/95 backdrop-blur-xl border border-white/15 shadow-2xl shadow-black/60 p-1.5 space-y-1 origin-top-right">
+        {tutorModeOptions.map((mode) => {
+          const isActive = tutorMode === mode.value;
+          return (
+            <button
+              key={mode.value}
+              type="button"
+              onClick={() => {
+                setTutorMode(mode.value);
+                setIsTutorModeOpen(false);
+              }}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-left text-xs transition-all ${
+                isActive
+                  ? 'bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 font-semibold'
+                  : 'text-slate-200 hover:bg-white/10 active:bg-white/15 border border-transparent'
+              }`}
+            >
+              <span className="flex items-center gap-2 truncate">
+                <span>{mode.icon}</span>
+                <span className="truncate">{mode.label}</span>
+              </span>
+              {isActive && <span className="text-indigo-400 font-bold">✓</span>}
+            </button>
+          );
+        })}
+      </div>
+    </>
+  )}
+</div>
                 <button onClick={handleClearChat} className={`p-1.5 rounded-lg border text-slate-400 hover:text-rose-500 transition ${cardBg}`} title="Clear Chat">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
