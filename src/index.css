@@ -67,3 +67,29 @@ button {
 button:active {
   transform: scale(0.97);
 }
+/* ৫. AI লোডিং শিমার ইফেক্ট */
+@keyframes shimmerSlide {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.ai-shimmer {
+  background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(39,209,143,0.12) 50%, rgba(255,255,255,0.03) 75%);
+  background-size: 200% 100%;
+  animation: shimmerSlide 1.8s infinite linear;
+}
+
+/* ৬. লাইভ অনলাইন / অ্যাক্টিভ পালস ডট */
+.live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: #27d18f;
+  box-shadow: 0 0 0 0 rgba(39, 209, 143, 0.7);
+  animation: livePulse 1.8s infinite;
+}
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(39, 209, 143, 0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(39, 209, 143, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(39, 209, 143, 0); }
+}
