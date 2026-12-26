@@ -2513,9 +2513,50 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                 </div>
               ))}
               {isTyping && (
-                <div className="flex items-center gap-2 text-xs text-blue-500 px-2 py-1 font-medium">
-                  <RefreshCw className="w-3.5 h-3.5 animate-spin" /><span>AI বিশ্লেষণ করে উত্তর লিখছে...</span>
-                </div>
+                <div className="relative w-full max-w-[300px] sm:max-w-sm rounded-2xl rounded-bl-sm p-[1.5px] ai-aurora-border shadow-[0_12px_40px_rgba(39,209,143,0.18)]">
+  <div className="rounded-[14.5px] rounded-bl-sm bg-[#090d14]/95 backdrop-blur-2xl p-4 space-y-3.5 overflow-hidden">
+    
+    {/* ওপরের অংশ: ডুয়াল-অরবিট নিউরাল কোর + অটো-চেঞ্জিং স্ট্যাটাস */}
+    <div className="flex items-center gap-3.5">
+      <div className="relative flex h-11 w-11 shrink-0 items-center justify-center">
+        <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#27d18f] border-r-cyan-400 ai-orbit-outer"></div>
+        <div className="absolute inset-1.5 rounded-full border-2 border-transparent border-b-violet-400 border-l-blue-400 ai-orbit-inner"></div>
+        <div className="h-3.5 w-3.5 rounded-full bg-gradient-to-tr from-[#27d18f] to-cyan-300 animate-pulse shadow-[0_0_16px_#27d18f]"></div>
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-[#27d18f] via-cyan-300 to-violet-400 bg-clip-text text-transparent">
+            EduNexus AI Core
+          </span>
+          <span className="inline-flex h-1.5 w-1.5 rounded-full bg-[#27d18f] animate-ping"></span>
+        </div>
+        <p className="text-[11px] font-medium text-slate-200 mt-0.5 ai-status-text"></p>
+      </div>
+    </div>
+
+    {/* মাঝখানের অংশ: ৭-বারের প্রিমিয়াম ইকুয়ালাইজার ওয়েভ */}
+    <div className="flex items-center justify-between rounded-xl bg-white/[0.03] border border-white/5 px-3 py-2">
+      <span className="text-[10px] font-semibold tracking-wide text-slate-400">থিংকিং ওয়েভ</span>
+      <div className="flex items-center gap-1 h-5">
+        <span className="w-1 h-full rounded-full bg-[#27d18f] ai-wave-1 origin-center"></span>
+        <span className="w-1 h-full rounded-full bg-emerald-400 ai-wave-2 origin-center"></span>
+        <span className="w-1 h-full rounded-full bg-cyan-400 ai-wave-3 origin-center"></span>
+        <span className="w-1 h-full rounded-full bg-blue-400 ai-wave-4 origin-center"></span>
+        <span className="w-1 h-full rounded-full bg-violet-400 ai-wave-5 origin-center"></span>
+        <span className="w-1 h-full rounded-full bg-cyan-400 ai-wave-6 origin-center"></span>
+        <span className="w-1 h-full rounded-full bg-[#27d18f] ai-wave-7 origin-center"></span>
+      </div>
+    </div>
+
+    {/* নিচের অংশ: লেজার স্ক্যান প্রগ্রেস বার */}
+    <div className="relative h-1 w-full rounded-full bg-white/10 overflow-hidden">
+      <div className="absolute inset-y-0 w-1/2 rounded-full bg-gradient-to-r from-transparent via-[#27d18f] to-cyan-300 ai-laser-bar shadow-[0_0_12px_#27d18f]"></div>
+    </div>
+
+  </div>
+</div>
+
               )}
               <div ref={chatEndRef} />
             </div>
