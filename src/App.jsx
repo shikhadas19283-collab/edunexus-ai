@@ -2879,7 +2879,23 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                         </div>
                         <div className="flex items-center gap-2 mt-0.5 px-1">
                           <span className="text-[10px] text-slate-400">{m.timeStr}</span>
-                          <button onClick={() => handleLikeMsg(m)} className="text-[11px] text-slate-400 hover:text-amber-400">🤝 Help {m.likes?.length || 0}</button>
+                          {(() => {
+  const myId = lcUser?.id || user?.uid;
+  const isLikedByMe = myId && (m.likes || []).includes(myId);
+  return (
+    <button
+      onClick={() => handleLikeMsg(m)}
+      className={`text-[11px] flex items-center gap-1 font-medium transition-colors ${
+        isLikedByMe
+          ? 'text-sky-400 font-bold'
+          : 'text-slate-400 hover:text-sky-300'
+      }`}
+    >
+      {isLikedByMe ? '👍' : '👍🏻'} Like {(m.likes || []).length}
+    </button>
+  );
+})()}
+
                           <button onClick={(e) => { e.stopPropagation(); setSeenListModal({ title: 'মেসেজ সিন করেছেন', list: m.seenBy || [] }); }} className="text-[10px] text-slate-400 hover:text-indigo-400 underline decoration-dotted flex items-center gap-0.5">
                             <Eye className="w-3 h-3" /> {(m.seenBy || []).length}
                           </button>
