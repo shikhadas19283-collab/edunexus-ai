@@ -372,3 +372,18 @@ textarea,
   user-select: text;
   -webkit-touch-callout: default;
 }
+/* === ডাবল-ট্যাপ জুম বন্ধ করা ও নিখুঁত মোবাইল টাচ রেসপন্স === */
+html,
+body,
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+/* === ছবি ও মিডিয়া সবসময় শার্প ও ফ্রেমের ভেতর রাখা === */
+img {
+  image-rendering: -webkit-optimize-contrast;
+}
