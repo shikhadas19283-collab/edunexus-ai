@@ -2856,7 +2856,7 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
 
                                 <div className={`rounded-2xl border p-3 overflow-y-auto space-y-3 min-h-[43vh] max-h-[46vh] ${cardBg}`}>
                   {groupMsgs.length === 0 ? <p className="text-center text-xs text-slate-400 py-14">Peer-to-Peer Help বা Anonymous Doubt পোস্ট করুন।</p> : groupMsgs.map((m) => {
-                    const isMe = user && m.uid === user.uid;
+                  const isMe = (lcUser && m.uid === lcUser.id) || (user && m.uid === user.uid);
                     return (
                       <div key={m.id} onClick={() => handleMarkMessageSeen(m)} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                         <div className="flex items-center gap-1.5 mb-0.5 px-1">
