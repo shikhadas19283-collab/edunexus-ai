@@ -255,24 +255,6 @@ main button[type="submit"]:not(:disabled):active {
   filter: brightness(0.95);
 }
 
-/* ২. সেকেন্ডারি ও ডার্ক বাটন ('বোর্ড খুলুন', 'নতুন ছবি দিন', 'Pick', '1v1 Battle', 'Anti-Cheat', 'Logout', ইত্যাদি) */
-main button:not([class*="bg-indigo-600"]):not([class*="bg-blue-600"]):not([class*="bg-emerald-600"]):not([class*="bg-purple-600"]):not([class*="bg-violet-600"]):not([class*="bg-sky-600"]):not([type="submit"]):not(:disabled) {
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow:
-    0 3px 0 rgba(0, 0, 0, 0.3),
-    0 6px 14px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
-  -webkit-font-smoothing: antialiased;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, border-color 0.2s ease !important;
-  -webkit-tap-highlight-color: transparent;
-}
-
-main button:not([class*="bg-indigo-600"]):not([class*="bg-blue-600"]):not([class*="bg-emerald-600"]):not([class*="bg-purple-600"]):not([class*="bg-violet-600"]):not([class*="bg-sky-600"]):not([type="submit"]):not(:disabled):active {
-  transform: translateY(2px) scale(0.98) !important;
-  box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.3),
-    0 2px 6px rgba(0, 0, 0, 0.22) !important;
-}
 /* === প্রিমিয়াম iOS-স্টাইল ট্যাব ট্রানজিশন (Blur + Micro-Scale + Spring Slide) === */
 @keyframes premiumTabReveal {
   0% {
@@ -475,3 +457,60 @@ nav {
   -webkit-backdrop-filter: blur(6px) !important;
 }
 
+/* =========================================================
+   Language Classroom — Premium Minimal Typography (Zero Lag)
+   ========================================================= */
+
+/* ১. বাংলা ও ইংরেজির জন্য ক্রিস্প, আধুনিক ফন্ট ও রেন্ডারিং */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hind Siliguri", "Noto Sans Bengali", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ২. হেডিংগুলো (Language Classroom, AI STUDIO) হবে একটু শার্প ও টাইট */
+h1, h2, h3, h4 {
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* ৩. চ্যাট মেসেজের লেখা হবে আরামদায়ক ও ঝকঝকে (পড়তে চোখের চাপ কম) */
+.gemini-msg-ai,
+.gemini-msg-user {
+  font-size: 14.5px !important;
+  line-height: 1.62 !important;
+  letter-spacing: 0.005em;
+}
+
+/* ৪. AI-এর উত্তরের রঙ গাঢ় স্লেট-ব্যাকে একদম পরিষ্কার সফট-হোয়াইট (চোখে লাগে না) */
+.gemini-msg-ai {
+  color: rgba(241, 245, 249, 0.94) !important;
+}
+
+/* ৫. বাটন ও ছোট ব্যাজের লেখা একটু স্পষ্ট ও ব্যালেন্সড */
+button {
+  letter-spacing: 0.01em;
+}
+
+/* ৬. 'শুনুন' ও 'Save Note'-এর মতো ছোট বাটনগুলো দেখতে ক্লিন টেক্সট-লিংকের মতো */
+.gemini-msg-ai button {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em;
+  opacity: 0.85;
+}
+.gemini-msg-ai button:active {
+  opacity: 1;
+}
+
+/* ৭. ইনপুট বক্সের লেখা ও প্লেসহোল্ডার মার্জিত রাখা */
+input, textarea {
+  font-size: 14px !important;
+  line-height: 1.5;
+}
+input::placeholder, textarea::placeholder {
+  color: rgba(148, 163, 184, 0.72) !important;
+  font-weight: 400;
+}
