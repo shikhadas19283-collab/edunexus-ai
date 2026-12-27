@@ -45,7 +45,6 @@ let messaging = null;
 try {
   messaging = getMessaging(firebaseApp);
 } catch {}
-
 const playNotificationTone = () => {
   try {
     // ১. মোবাইলে স্পষ্ট ডাবল ভাইব্রেশন
