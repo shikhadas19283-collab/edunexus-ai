@@ -3791,66 +3791,7 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
 
  
 
-    {classExams.map((ex) => (
-      <div key={ex.id} className={`p-4 rounded-2xl border space-y-2.5 ${cardBg}`}>
-        <div className="flex justify-between items-start gap-2">
-          <div>
-            <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/20 mb-1">
-              {ex.type || 'পরীক্ষা'}
-            </span>
-            <h4 className="font-bold text-sm text-white">{ex.title}</h4>
-            {ex.dateTime && (
-              <p className="text-[11px] text-amber-300 mt-0.5">🕒 {ex.dateTime}</p>
-            )}
-          </div>
-          {isTeacherOrHost && (
-            <button
-              onClick={() => handleUniversalDelete('group_exams', ex)}
-              className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 shrink-0"
-            >
-              <Trash2 className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-
-        {(ex.question || ex.resultsText) && (
-          <p className="text-xs text-slate-200 whitespace-pre-wrap leading-relaxed bg-white/5 p-2.5 rounded-xl border border-white/5">
-            {ex.question || ex.resultsText}
-          </p>
-        )}
-
-        {ex.options && ex.options.length > 0 && (
-          <div className="grid grid-cols-1 gap-1.5 pt-1">
-            {ex.options.map((opt, idx) => {
-              const labels = ['ক', 'খ', 'গ', 'ঘ'];
-              const isCorrect = String(ex.correctOption) === String(idx);
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    if (ex.correctOption === '' || ex.correctOption === undefined) {
-                      showToast(`আপনি (${labels[idx]}) বাছাই করেছেন`);
-                    } else if (isCorrect) {
-                      showToast(`✅ সঠিক উত্তর! (${labels[idx]}) ${opt}`);
-                    } else {
-                      showToast(`❌ ভুল উত্তর! সঠিক উত্তর: (${labels[ex.correctOption]})`);
-                    }
-                  }}
-                  className="w-full text-left px-3 py-2 rounded-xl bg-slate-900/70 hover:bg-indigo-600/30 border border-white/10 text-xs text-slate-200 transition-colors"
-                >
-                  <span className="font-bold text-indigo-300 mr-2">({labels[idx]})</span>
-                  {opt}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    ))}
-  </div>
-)}
-
+    
             {groupSubTab === 'classes' && (
               <div className="space-y-3">
                 {isTeacherOrHost && (
