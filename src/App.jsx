@@ -1857,6 +1857,8 @@ const handlePublishStudentResult = async (st, rank) => {
   const [hwImageMap, setHwImageMap] = useState({});
   const [hwGradeMap, setHwGradeMap] = useState({});
   const [hwFeedbackMap, setHwFeedbackMap] = useState({});
+  const [activeVideo, setActiveVideo] = useState(null);
+
 
   useEffect(() => {
     if (!user) return;
@@ -3521,21 +3523,9 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
   return (
     <div key={rc.id} className={`p-3 rounded-2xl border space-y-2.5 ${cardBg}`}>
       {embedUrl ? (
-        <div className="w-full aspect-video rounded-xl overflow-hidden bg-black border border-white/10">
-          <iframe
-            src={embedUrl}
-            title={rc.title || 'Class Video'}
-            className="w-full h-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-            allowFullScreen
-          />
-        </div>
-      ) : (
-        <a
-          href={rc.videoUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="block w-full aspect-video rounded-xl overflow-hidden bg-slate-900 border border-white/10"
+        <div
+          onClick={() => setActiveVideo({ title: rc.title, embedUrl })}
+          className="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900 border border-white/10 cursor-pointer"
         >
           {thumbUrl ? (
             <img
@@ -3550,6 +3540,16 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
               <span className="text-[11px] opacity-80">ভিডিও দেখতে ট্যাপ করুন</span>
             </div>
           )}
+        </div>
+      ) : (
+        <a
+          href={rc.videoUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="block w-full aspect-video rounded-xl overflow-hidden bg-slate-900 border border-white/10 flex flex-col items-center justify-center text-slate-300"
+        >
+          <span className="text-3xl mb-1">🎬</span>
+          <span className="text-[11px] opacity-80">ভিডিও দেখতে ট্যাপ করুন</span>
         </a>
       )}
       <div className="flex justify-between items-center gap-2 px-1">
@@ -3566,6 +3566,32 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
     </div>
   );
 })}
+
+{activeVideo && (
+  <div className="fixed inset-0 z-50 bg-black flex flex-col">
+    <div className="flex items-center justify-between px-4 py-3 bg-slate-950/90 border-b border-white/10 shrink-0">
+      <h3 className="text-sm font-bold text-white truncate pr-3">
+        {activeVideo.title}
+      </h3>
+      <button
+        onClick={() => setActiveVideo(null)}
+        className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold text-white shrink-0"
+      >
+        ✕ বন্ধ করুন
+      </button>
+    </div>
+    <div className="flex-1 w-full h-full flex items-center justify-center bg-black">
+      <iframe
+        src={activeVideo.embedUrl}
+        title={activeVideo.title || 'Class Video'}
+        className="w-full h-full border-0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        allowFullScreen
+      />
+    </div>
+  </div>
+)}
+
 
 
               </div>
