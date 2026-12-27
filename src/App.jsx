@@ -1948,18 +1948,37 @@ const handlePublishStudentResult = async (st, rank) => {
   };
 
   const handleSaveClassExam = async (e) => {
-    e.preventDefault();
-    if (!isTeacherOrHost || !examForm.title.trim()) return;
-    const payload = {
-      groupId: selectedGroupId, title: examForm.title.trim(), date: examForm.date,
-      syllabus: examForm.syllabus.trim(), resultsText: examForm.resultsText.trim(),
-      updatedBy: userProfile?.displayName || user.displayName, clientTime: Date.now()
-    };
-    if (editingExamId) { await updateDoc(doc(db, 'group_exams', editingExamId), payload); setEditingExamId(null); }
-    else { await addDoc(collection(db, 'group_exams'), payload); }
-    setExamForm({ title: '', date: '', syllabus: '', resultsText: '' });
-    showToast("পরীক্ষার তথ্য সেভ হয়েছে!");
+  e.preventDefault();
+  if (!isTeacherOrHost || !examForm.title.trim()) return;
+  const payload = {
+    groupId: selectedGroupId,
+    title: examForm.title.trim(),
+    type: examForm.type || 'MCQ',
+    dateTime: (examForm.dateTime || '').trim(),
+    syllabus: (examForm.syllabus || '').trim(),
+    question: (examForm.question || '').trim(),
+    options: (examForm.type || 'MCQ') === 'MCQ' ? [
+      (examForm.optA || '').trim(),
+      (examForm.optB || '').trim(),
+      (examForm.optC || '').trim(),
+      (examForm.optD || '').trim(),
+    ].filter(Boolean) : [],
+    correctOption: examForm.correctOption || '',
+    updatedBy: userProfile?.displayName || user.displayName,
+    clientTime: Date.now()
   };
+  if (editingExamId) {
+    await updateDoc(doc(db, 'group_exams', editingExamId), payload);
+    setEditingExamId(null);
+  } else {
+    await addDoc(collection(db, 'group_exams'), payload);
+  }
+  setExamForm({
+    title: '', type: 'MCQ', dateTime: '', syllabus: '',
+    question: '', optA: '', optB: '', optC: '', optD: '', correctOption: ''
+  });
+  showToast("পরীক্ষার প্রশ্ন সেভ হয়েছে!");
+};
 
   const handleAddRecordedClass = async (e) => {
     e.preventDefault();
@@ -3491,23 +3510,162 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
             )}
 
             {groupSubTab === 'exams' && (
-              <div className="space-y-3">
-                {isTeacherOrHost && (
-                  <form onSubmit={handleSaveClassExam} className={`p-4 rounded-2xl border space-y-2 ${cardBg}`}>
-                    <input type="text" value={examForm.title} onChange={(e) => setExamForm({ ...examForm, title: e.target.value })} placeholder="পরীক্ষার নাম" className={`w-full rounded-xl border px-3 py-2 text-xs ${inputBg}`} />
-                    <textarea rows="2" value={examForm.resultsText} onChange={(e) => setExamForm({ ...examForm, resultsText: e.target.value })} placeholder="ফলাফল..." className={`w-full rounded-xl border px-3 py-2 text-xs ${inputBg}`} />
-                    <button type="submit" className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-bold">প্রকাশ করুন</button>
-                  </form>
-                )}
-                {classExams.map(ex => (
-                  <div key={ex.id} className={`p-4 rounded-2xl border ${cardBg}`}>
-                    <h4 className="font-bold text-sm text-indigo-300">{ex.title}</h4>
-                      {isTeacherOrHost && <button onClick={() => handleUniversalDelete('group_exams', ex)} className="text-rose-400 hover:text-rose-300 float-right"><Trash2 className="w-3.5 h-3.5" /></button>}
-                    <p className="text-xs whitespace-pre-wrap mt-1">{ex.resultsText}</p>
-                  </div>
-                ))}
-              </div>
+  <div className="space-y-3">
+    {isTeacherOrHost && (
+      <form
+        onSubmit={handleSaveClassExam}
+        className={`p-4 rounded-2xl border space-y-2.5 ${cardBg}`}
+      >
+        <input
+          type="text"
+          value={examForm.title || ''}
+          onChange={(e) => setExamForm({ ...examForm, title: e.target.value })}
+          placeholder="পরীক্ষার নাম (যেমন: অধ্যায় ১২ কুইজ)"
+          className="w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-white/10 text-sm text-white"
+        />
+
+        <div className="grid grid-cols-2 gap-2">
+          <select
+            value={examForm.type || 'MCQ'}
+            onChange={(e) => setExamForm({ ...examForm, type: e.target.value })}
+            className="w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white"
+          >
+            <option value="MCQ">MCQ (অপশনসহ)</option>
+            <option value="সৃজনশীল">সৃজনশীল / লিখিত</option>
+          </select>
+
+          <input
+            type="text"
+            value={examForm.dateTime || ''}
+            onChange={(e) => setExamForm({ ...examForm, dateTime: e.target.value })}
+            placeholder="সময় (যেমন: রবিবার ১১টা)"
+            className="w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white"
+          />
+        </div>
+
+        <textarea
+          rows="2"
+          value={examForm.question || ''}
+          onChange={(e) => setExamForm({ ...examForm, question: e.target.value })}
+          placeholder="পরীক্ষার প্রশ্ন লিখুন..."
+          className="w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white"
+        />
+
+        {(examForm.type || 'MCQ') === 'MCQ' && (
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={examForm.optA || ''}
+                onChange={(e) => setExamForm({ ...examForm, optA: e.target.value })}
+                placeholder="অপশন (ক)"
+                className="w-full px-3 py-1.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white"
+              />
+              <input
+                type="text"
+                value={examForm.optB || ''}
+                onChange={(e) => setExamForm({ ...examForm, optB: e.target.value })}
+                placeholder="অপশন (খ)"
+                className="w-full px-3 py-1.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white"
+              />
+              <input
+                type="text"
+                value={examForm.optC || ''}
+                onChange={(e) => setExamForm({ ...examForm, optC: e.target.value })}
+                placeholder="অপশন (গ)"
+                className="w-full px-3 py-1.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white"
+              />
+              <input
+                type="text"
+                value={examForm.optD || ''}
+                onChange={(e) => setExamForm({ ...examForm, optD: e.target.value })}
+                placeholder="অপশন (ঘ)"
+                className="w-full px-3 py-1.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white"
+              />
+            </div>
+
+            <select
+              value={examForm.correctOption || ''}
+              onChange={(e) => setExamForm({ ...examForm, correctOption: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-emerald-300"
+            >
+              <option value="">সঠিক উত্তর বাছাই করুন (ঐচ্ছিক)</option>
+              <option value="0">অপশন (ক)</option>
+              <option value="1">অপশন (খ)</option>
+              <option value="2">অপশন (গ)</option>
+              <option value="3">অপশন (ঘ)</option>
+            </select>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          className="w-full bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold"
+        >
+          প্রশ্ন প্রকাশ করুন
+        </button>
+      </form>
+    )}
+
+    {classExams.map((ex) => (
+      <div key={ex.id} className={`p-4 rounded-2xl border space-y-2.5 ${cardBg}`}>
+        <div className="flex justify-between items-start gap-2">
+          <div>
+            <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/20 mb-1">
+              {ex.type || 'পরীক্ষা'}
+            </span>
+            <h4 className="font-bold text-sm text-white">{ex.title}</h4>
+            {ex.dateTime && (
+              <p className="text-[11px] text-amber-300 mt-0.5">🕒 {ex.dateTime}</p>
             )}
+          </div>
+          {isTeacherOrHost && (
+            <button
+              onClick={() => handleUniversalDelete('group_exams', ex)}
+              className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 shrink-0"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        {(ex.question || ex.resultsText) && (
+          <p className="text-xs text-slate-200 whitespace-pre-wrap leading-relaxed bg-white/5 p-2.5 rounded-xl border border-white/5">
+            {ex.question || ex.resultsText}
+          </p>
+        )}
+
+        {ex.options && ex.options.length > 0 && (
+          <div className="grid grid-cols-1 gap-1.5 pt-1">
+            {ex.options.map((opt, idx) => {
+              const labels = ['ক', 'খ', 'গ', 'ঘ'];
+              const isCorrect = String(ex.correctOption) === String(idx);
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    if (ex.correctOption === '' || ex.correctOption === undefined) {
+                      showToast(`আপনি (${labels[idx]}) বাছাই করেছেন`);
+                    } else if (isCorrect) {
+                      showToast(`✅ সঠিক উত্তর! (${labels[idx]}) ${opt}`);
+                    } else {
+                      showToast(`❌ ভুল উত্তর! সঠিক উত্তর: (${labels[ex.correctOption]})`);
+                    }
+                  }}
+                  className="w-full text-left px-3 py-2 rounded-xl bg-slate-900/70 hover:bg-indigo-600/30 border border-white/10 text-xs text-slate-200 transition-colors"
+                >
+                  <span className="font-bold text-indigo-300 mr-2">({labels[idx]})</span>
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    ))}
+  </div>
+)}
 
             {groupSubTab === 'classes' && (
               <div className="space-y-3">
