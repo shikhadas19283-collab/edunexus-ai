@@ -514,3 +514,9 @@ input::placeholder, textarea::placeholder {
   color: rgba(148, 163, 184, 0.72) !important;
   font-weight: 400;
 }
+html, body, #root {
+  background-color: #020617;
+  overflow-x: hidden;
+  min-height: 100dvh;
+  margin: 0;
+}
