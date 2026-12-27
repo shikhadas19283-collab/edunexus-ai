@@ -79,6 +79,15 @@ const playNotificationTone = () => {
     playBell(1567.98, now + 0.5, 0.7);  // নিশ্চিতকরণ ইকো
   } catch {}
 };
+const getVideoThumbnail = (url = '') => {
+  const ytMatch = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+  );
+  if (ytMatch && ytMatch[1]) {
+    return `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`;
+  }
+  return null;
+};
 
 const triggerDeviceNotification = async (title, body) => {
   playNotificationTone();
@@ -3491,13 +3500,45 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                     <button type="submit" className="bg-violet-600 text-white px-4 py-2 rounded-xl text-xs font-bold">যুক্ত করুন</button>
                   </form>
                 )}
-                {recordedClasses.map(rc => (
-                  <div key={rc.id} className={`p-4 rounded-2xl border flex justify-between items-center ${cardBg}`}>
-                    <h4 className="font-bold text-sm">{rc.title}</h4>
-                    <a href={rc.videoUrl} target="_blank" rel="noreferrer" className="bg-violet-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl">ভিডিও দেখুন</a>
-                      {isTeacherOrHost && <button onClick={() => handleUniversalDelete('recorded_classes', rc)} className="p-1.5 rounded-lg bg-rose-500/15 text-rose-400"><Trash2 className="w-3.5 h-3.5" /></button>}
-                  </div>
-                ))}
+                {recordedClasses.length === 0 ? <EmptyState /> : recordedClasses.map(rc => {
+  const thumb = getVideoThumbnail(rc.videoUrl);
+  return (
+    <div key={rc.id} className={`p-3 rounded-2xl border space-y-2.5 ${cardBg}`}>
+      <a
+        href={rc.videoUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="block w-full aspect-video rounded-xl overflow-hidden bg-slate-900 border border-white/10"
+      >
+        {thumb ? (
+          <img
+            src={thumb}
+            alt={rc.title || 'Video Thumbnail'}
+            className="w-full h-full object-cover"
+            loading="lazy"
+          />
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-indigo-950 to-slate-900 text-slate-300">
+            <span className="text-3xl mb-1">🎬</span>
+            <span className="text-[11px] opacity-80">ভিডিও দেখতে ট্যাপ করুন</span>
+          </div>
+        )}
+      </a>
+      <div className="flex justify-between items-center gap-2 px-1">
+        <h4 className="font-bold text-sm truncate">{rc.title}</h4>
+        {isTeacherOrHost && (
+          <button
+            onClick={() => handleUniversalDelete('recorded_classes', rc)}
+            className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 shrink-0"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+    </div>
+  );
+})}
+
               </div>
             )}
 
