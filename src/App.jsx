@@ -1952,7 +1952,7 @@ const handlePublishStudentResult = async (st, rank) => {
   if (!isTeacherOrHost || !examForm.title.trim()) return;
   const type = examForm.type || 'MCQ';
   const payload = {
-    groupId: selectedGroupId,
+    groupId: selectedGroupId || 'global',
     title: examForm.title.trim(),
     type,
     dateTime: (examForm.dateTime || '').trim(),
