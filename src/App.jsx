@@ -79,15 +79,31 @@ const playNotificationTone = () => {
     playBell(1567.98, now + 0.5, 0.7);  // নিশ্চিতকরণ ইকো
   } catch {}
 };
-const getVideoThumbnail = (url = '') => {
+const getVideoData = (url = '') => {
+  // YouTube (সাধারণ ভিডিও, Shorts, Live, youtu.be)
   const ytMatch = url.match(
-    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/
   );
   if (ytMatch && ytMatch[1]) {
-    return `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`;
+    return {
+      embedUrl: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0&modestbranding=1`,
+      thumbUrl: `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`,
+    };
   }
-  return null;
+
+  // Google Drive ভিডিও লিংক
+  const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (driveMatch && driveMatch[1]) {
+    return {
+      embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview`,
+      thumbUrl: null,
+    };
+  }
+
+  return { embedUrl: null, thumbUrl: null };
 };
+
+
 
 const triggerDeviceNotification = async (title, body) => {
   playNotificationTone();
@@ -3500,30 +3516,42 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                     <button type="submit" className="bg-violet-600 text-white px-4 py-2 rounded-xl text-xs font-bold">যুক্ত করুন</button>
                   </form>
                 )}
-                {recordedClasses.length === 0 ? <EmptyState /> : recordedClasses.map(rc => {
-  const thumb = getVideoThumbnail(rc.videoUrl);
+                {recordedClasses.map(rc => {
+  const { embedUrl, thumbUrl } = getVideoData(rc.videoUrl);
   return (
     <div key={rc.id} className={`p-3 rounded-2xl border space-y-2.5 ${cardBg}`}>
-      <a
-        href={rc.videoUrl}
-        target="_blank"
-        rel="noreferrer"
-        className="block w-full aspect-video rounded-xl overflow-hidden bg-slate-900 border border-white/10"
-      >
-        {thumb ? (
-          <img
-            src={thumb}
-            alt={rc.title || 'Video Thumbnail'}
-            className="w-full h-full object-cover"
-            loading="lazy"
+      {embedUrl ? (
+        <div className="w-full aspect-video rounded-xl overflow-hidden bg-black border border-white/10">
+          <iframe
+            src={embedUrl}
+            title={rc.title || 'Class Video'}
+            className="w-full h-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowFullScreen
           />
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-indigo-950 to-slate-900 text-slate-300">
-            <span className="text-3xl mb-1">🎬</span>
-            <span className="text-[11px] opacity-80">ভিডিও দেখতে ট্যাপ করুন</span>
-          </div>
-        )}
-      </a>
+        </div>
+      ) : (
+        <a
+          href={rc.videoUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="block w-full aspect-video rounded-xl overflow-hidden bg-slate-900 border border-white/10"
+        >
+          {thumbUrl ? (
+            <img
+              src={thumbUrl}
+              alt={rc.title || 'Video Thumbnail'}
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-indigo-950 to-slate-900 text-slate-300">
+              <span className="text-3xl mb-1">🎬</span>
+              <span className="text-[11px] opacity-80">ভিডিও দেখতে ট্যাপ করুন</span>
+            </div>
+          )}
+        </a>
+      )}
       <div className="flex justify-between items-center gap-2 px-1">
         <h4 className="font-bold text-sm truncate">{rc.title}</h4>
         {isTeacherOrHost && (
@@ -3538,6 +3566,7 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
     </div>
   );
 })}
+
 
               </div>
             )}
