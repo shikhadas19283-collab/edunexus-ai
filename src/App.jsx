@@ -1858,6 +1858,17 @@ const handlePublishStudentResult = async (st, rank) => {
   const [hwGradeMap, setHwGradeMap] = useState({});
   const [hwFeedbackMap, setHwFeedbackMap] = useState({});
   const [activeVideo, setActiveVideo] = useState(null);
+const [examAnswers, setExamAnswers] = useState({});
+const [examSubmitted, setExamSubmitted] = useState({});
+const [examSubmissions, setExamSubmissions] = useState([]);
+
+useEffect(() => {
+  if (!user) return;
+  const unsub = onSnapshot(collection(db, 'exam_submissions'), (snap) => {
+    setExamSubmissions(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+  });
+  return () => unsub();
+}, [user]);
 
 
   useEffect(() => {
@@ -1983,6 +1994,48 @@ const handlePublishStudentResult = async (st, rank) => {
   showToast(type === 'অফলাইন' ? "অফলাইন পরীক্ষার নোটিশ প্রকাশ হয়েছে!" : "সবগুলো প্রশ্নসহ পরীক্ষা প্রকাশ হয়েছে!");
 };
 
+const handleSubmitClassExam = async (ex, qList, userAns) => {
+  const gradableCount = qList.filter(
+    (q) => q.correctOption !== '' && q.correctOption !== undefined
+  ).length;
+  const correctCount = qList.reduce((acc, q, idx) => {
+    if (
+      q.correctOption !== '' &&
+      q.correctOption !== undefined &&
+      String(userAns[idx]) === String(q.correctOption)
+    ) {
+      return acc + 1;
+    }
+    return acc;
+  }, 0);
+  const scorePercent =
+    gradableCount > 0 ? Math.round((correctCount / gradableCount) * 100) : 0;
+
+  // ল্যাঙ্গুয়েজ ক্লাসরুমে যে নামে এপ্রুভ হয়েছে সেটি আগে নেওয়া হবে
+  const approvedName =
+    userProfile?.displayName ||
+    user?.displayName ||
+    'Student';
+
+  try {
+    await addDoc(collection(db, 'exam_submissions'), {
+      examId: ex.id,
+      groupId: selectedGroupId || 'global',
+      studentUid: user?.uid || '',
+      studentName: approvedName,
+      score: correctCount,
+      total: gradableCount,
+      percent: scorePercent,
+      submittedAt: new Date().toISOString(),
+      clientTime: Date.now()
+    });
+    setExamSubmitted((prev) => ({ ...prev, [ex.id]: true }));
+    showToast('🎉 পরীক্ষা সাবমিট হয়েছে! আপনার ফলাফল জমা পড়েছে।');
+  } catch (err) {
+    console.error(err);
+    showToast('❌ ফলাফল জমা দিতে সমস্যা হয়েছে।');
+  }
+};
 
   const handleAddRecordedClass = async (e) => {
     e.preventDefault();
@@ -3686,106 +3739,219 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
       </form>
     )}
 
-    {classExams.map((ex) => {
-      const isOffline = ex.type === 'অফলাইন';
-      const qList = !isOffline
-        ? (ex.questions && ex.questions.length > 0
-            ? ex.questions
-            : (ex.question || ex.resultsText)
-              ? [{
-                  question: ex.question || ex.resultsText,
-                  optA: ex.options?.[0] || '',
-                  optB: ex.options?.[1] || '',
-                  optC: ex.options?.[2] || '',
-                  optD: ex.options?.[3] || '',
-                  correctOption: ex.correctOption ?? ''
-                }]
-              : [])
-        : [];
+{classExams.map((ex) => {
+  const isOffline = ex.type === 'অফলাইন';
+  const qList = !isOffline
+    ? (ex.questions && ex.questions.length > 0
+        ? ex.questions
+        : (ex.question || ex.resultsText)
+          ? [{
+              question: ex.question || ex.resultsText,
+              optA: ex.options?.[0] || '',
+              optB: ex.options?.[1] || '',
+              optC: ex.options?.[2] || '',
+              optD: ex.options?.[3] || '',
+              correctOption: ex.correctOption ?? ''
+            }]
+          : [])
+    : [];
 
-      return (
-        <div key={ex.id} className={`p-4 rounded-2xl border space-y-3 ${cardBg}`}>
-          <div className="flex justify-between items-start gap-2">
-            <div>
-              <span
-                className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border mb-1 ${
-                  isOffline
-                    ? 'bg-amber-500/20 text-amber-300 border-amber-400/20'
-                    : 'bg-indigo-500/20 text-indigo-300 border-indigo-400/20'
-                }`}
-              >
-                {isOffline ? 'অফলাইন পরীক্ষা' : `${ex.type || 'পরীক্ষা'} • ${qList.length}টি প্রশ্ন`}
-              </span>
-              <h4 className="font-bold text-sm text-white">{ex.title}</h4>
-              {ex.dateTime && (
-                <p className="text-[11px] text-amber-300 mt-0.5">🕒 {ex.dateTime}</p>
-              )}
-            </div>
-            {isTeacherOrHost && (
-              <button
-                onClick={() => handleUniversalDelete('group_exams', ex)}
-                className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 shrink-0"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+  const isSubmitted = !!examSubmitted[ex.id];
+  const userAns = examAnswers[ex.id] || {};
+  const gradableCount = qList.filter(
+    (q) => q.correctOption !== '' && q.correctOption !== undefined
+  ).length;
+  const correctCount = qList.reduce((acc, q, idx) => {
+    if (
+      q.correctOption !== '' &&
+      q.correctOption !== undefined &&
+      String(userAns[idx]) === String(q.correctOption)
+    ) {
+      return acc + 1;
+    }
+    return acc;
+  }, 0);
+  const scorePercent =
+    gradableCount > 0 ? Math.round((correctCount / gradableCount) * 100) : 0;
+
+  // এই পরীক্ষার জন্য সব স্টুডেন্টের জমা দেওয়া ফলাফল
+  const thisExamResults = examSubmissions
+    .filter((sub) => sub.examId === ex.id)
+    .sort((a, b) => (b.clientTime || 0) - (a.clientTime || 0));
+
+  return (
+    <div key={ex.id} className={`p-4 rounded-2xl border space-y-3 ${cardBg}`}>
+      <div className="flex justify-between items-start gap-2">
+        <div>
+          <span
+            className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border mb-1 ${
+              isOffline
+                ? 'bg-amber-500/20 text-amber-300 border-amber-400/20'
+                : 'bg-indigo-500/20 text-indigo-300 border-indigo-400/20'
+            }`}
+          >
+            {isOffline ? 'অফলাইন পরীক্ষা' : `${ex.type || 'পরীক্ষা'} • ${qList.length}টি প্রশ্ন`}
+          </span>
+          <h4 className="font-bold text-sm text-white">{ex.title}</h4>
+          {ex.dateTime && (
+            <p className="text-[11px] text-amber-300 mt-0.5">🕒 {ex.dateTime}</p>
+          )}
+        </div>
+        {isTeacherOrHost && (
+          <button
+            onClick={() => handleUniversalDelete('group_exams', ex)}
+            className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 shrink-0"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+
+      {/* স্টুডেন্টের নিজের ফলাফল কার্ড (সাবমিট করার পর) */}
+      {!isOffline && isSubmitted && (
+        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-bold text-emerald-300">
+              {gradableCount > 0
+                ? `🎉 আপনার ফলাফল: ${correctCount} / ${gradableCount} (${scorePercent}%)`
+                : '✅ আপনার উত্তরগুলো জমা হয়েছে!'}
+            </p>
+            {gradableCount > 0 && (
+              <p className="text-[11px] text-slate-300 mt-0.5">
+                সঠিক: {correctCount} • ভুল: {gradableCount - correctCount}
+              </p>
             )}
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              setExamSubmitted((prev) => ({ ...prev, [ex.id]: false }));
+              setExamAnswers((prev) => ({ ...prev, [ex.id]: {} }));
+            }}
+            className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-white border border-white/10 shrink-0"
+          >
+            আবার চেষ্টা করুন
+          </button>
+        </div>
+      )}
 
-          {isOffline ? (
-            <div className="bg-amber-500/5 p-3 rounded-xl border border-amber-500/15 space-y-1.5 text-xs text-slate-200">
-              {ex.venue && <p>📍 <span className="font-bold text-amber-300">স্থান/রুম:</span> {ex.venue}</p>}
-              {ex.totalMarks && <p>📝 <span className="font-bold text-amber-300">পূর্ণমান:</span> {ex.totalMarks}</p>}
-              {ex.syllabus && (
-                <p className="whitespace-pre-wrap leading-relaxed pt-1 border-t border-white/10">
-                  {ex.syllabus}
+      {isOffline ? (
+        <div className="bg-amber-500/5 p-3 rounded-xl border border-amber-500/15 space-y-1.5 text-xs text-slate-200">
+          {ex.venue && <p>📍 <span className="font-bold text-amber-300">স্থান/রুম:</span> {ex.venue}</p>}
+          {ex.totalMarks && <p>📝 <span className="font-bold text-amber-300">পূর্ণমান:</span> {ex.totalMarks}</p>}
+          {ex.syllabus && (
+            <p className="whitespace-pre-wrap leading-relaxed pt-1 border-t border-white/10">
+              {ex.syllabus}
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {qList.map((qItem, qIdx) => {
+            const opts = [qItem.optA, qItem.optB, qItem.optC, qItem.optD].filter(Boolean);
+            const labels = ['ক', 'খ', 'গ', 'ঘ'];
+            const selectedIdx = userAns[qIdx];
+
+            return (
+              <div key={qIdx} className="bg-white/5 p-3 rounded-xl border border-white/5 space-y-2">
+                <p className="text-xs text-slate-200 whitespace-pre-wrap leading-relaxed">
+                  <span className="font-bold text-indigo-300 mr-1">{qIdx + 1}.</span>
+                  {qItem.question}
                 </p>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {qList.map((qItem, qIdx) => {
-                const opts = [qItem.optA, qItem.optB, qItem.optC, qItem.optD].filter(Boolean);
-                const labels = ['ক', 'খ', 'গ', 'ঘ'];
-                return (
-                  <div key={qIdx} className="bg-white/5 p-3 rounded-xl border border-white/5 space-y-2">
-                    <p className="text-xs text-slate-200 whitespace-pre-wrap leading-relaxed">
-                      <span className="font-bold text-indigo-300 mr-1">{qIdx + 1}.</span>
-                      {qItem.question}
-                    </p>
-                    {opts.length > 0 && (
-                      <div className="grid grid-cols-1 gap-1.5">
-                        {opts.map((opt, idx) => {
-                          const isCorrect = String(qItem.correctOption) === String(idx);
-                          return (
-                            <button
-                              key={idx}
-                              type="button"
-                              onClick={() => {
-                                if (qItem.correctOption === '' || qItem.correctOption === undefined) {
-                                  showToast(`আপনি (${labels[idx]}) বাছাই করেছেন`);
-                                } else if (isCorrect) {
-                                  showToast(`✅ সঠিক উত্তর! (${labels[idx]}) ${opt}`);
-                                } else {
-                                  showToast(`❌ ভুল উত্তর! সঠিক উত্তর: (${labels[qItem.correctOption]})`);
-                                }
-                              }}
-                              className="w-full text-left px-3 py-2 rounded-xl bg-slate-900/70 hover:bg-indigo-600/30 border border-white/10 text-xs text-slate-200 transition-colors"
-                            >
-                              <span className="font-bold text-indigo-300 mr-2">({labels[idx]})</span>
-                              {opt}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
+
+                {opts.length > 0 && (
+                  <div className="grid grid-cols-1 gap-1.5">
+                    {opts.map((opt, idx) => {
+                      const isSelected = selectedIdx === idx;
+                      const isCorrect =
+                        qItem.correctOption !== '' &&
+                        qItem.correctOption !== undefined &&
+                        String(qItem.correctOption) === String(idx);
+
+                      let btnStyle =
+                        'bg-slate-900/70 hover:bg-indigo-600/20 border-white/10 text-slate-200';
+                      if (!isSubmitted && isSelected) {
+                        btnStyle = 'bg-indigo-600/40 border-indigo-400 text-white font-bold';
+                      } else if (isSubmitted) {
+                        if (isCorrect) {
+                          btnStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-200 font-bold';
+                        } else if (isSelected && !isCorrect) {
+                          btnStyle = 'bg-rose-500/20 border-rose-400 text-rose-200';
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={isSubmitted}
+                          onClick={() => {
+                            setExamAnswers((prev) => ({
+                              ...prev,
+                              [ex.id]: { ...(prev[ex.id] || {}), [qIdx]: idx }
+                            }));
+                          }}
+                          className={`w-full text-left px-3 py-2 rounded-xl border text-xs transition-colors flex items-center justify-between gap-2 ${btnStyle}`}
+                        >
+                          <span>
+                            <span className="font-bold mr-2">({labels[idx]})</span>
+                            {opt}
+                          </span>
+                          {isSubmitted && isCorrect && <span>✅</span>}
+                          {isSubmitted && isSelected && !isCorrect && <span>❌</span>}
+                        </button>
+                      );
+                    })}
                   </div>
-                );
-              })}
+                )}
+              </div>
+            );
+          })}
+
+          {/* পরীক্ষা সাবমিট বাটন */}
+          {!isSubmitted && qList.some((q) => q.optA || q.optB || q.optC || q.optD) && (
+            <button
+              type="button"
+              onClick={() => handleSubmitClassExam(ex, qList, userAns)}
+              className="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-bold"
+            >
+              ✅ পরীক্ষা সাবমিট করুন
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* শিক্ষক / হোস্টের জন্য শিক্ষার্থীদের ফলাফলের তালিকা */}
+      {isTeacherOrHost && !isOffline && (
+        <div className="mt-2 p-3 rounded-xl bg-indigo-500/10 border border-indigo-400/20 space-y-2">
+          <p className="text-[11px] font-bold text-indigo-300">
+            📊 শিক্ষার্থীদের ফলাফল ({thisExamResults.length} জন জমা দিয়েছে)
+          </p>
+          {thisExamResults.length === 0 ? (
+            <p className="text-[11px] text-slate-400">এখনো কেউ পরীক্ষা সাবমিট করেনি।</p>
+          ) : (
+            <div className="space-y-1.5 max-h-48 overflow-y-auto">
+              {thisExamResults.map((res) => (
+                <div
+                  key={res.id}
+                  className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-white/5 text-xs"
+                >
+                  <span className="font-medium text-white truncate pr-2">
+                    👤 {res.studentName || 'Student'}
+                  </span>
+                  <span className="font-bold text-emerald-300 shrink-0">
+                    {res.total > 0 ? `${res.score}/${res.total} (${res.percent}%)` : 'জমা দিয়েছে'}
+                  </span>
+                </div>
+              ))}
             </div>
           )}
         </div>
-      );
-    })}
+      )}
+    </div>
+  );
+})}
+
   </div>
 )}
 
