@@ -1376,7 +1376,6 @@ const handlePublishStudentResult = async (st, rank) => {
     setTutorImages((prev) => [...prev, ...compressedList].slice(0, 4));
     e.target.value = '';
   };
-
   const handleSendMessage = async (e) => {
     e?.preventDefault();
     if ((!inputMsg.trim() && tutorImages.length === 0) || isTyping) return;
