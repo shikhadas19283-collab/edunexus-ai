@@ -5149,7 +5149,6 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                 </div>
               ))}
             </div>
-
             <div className={`p-4 rounded-2xl border space-y-2.5 ${cardBg}`}>
               <h3 className="text-sm font-bold text-amber-400 flex items-center gap-1.5"><Bookmark className="w-4 h-4" /> Saved Answers ({savedAnswers.length}টি)</h3>
               {savedAnswers.length === 0 ? <p className="text-xs text-slate-400">AI-এর যেকোনো গুরুত্বপূর্ণ উত্তরে Save চাপলে এখানে জমা থাকবে।</p> : savedAnswers.map(sa => (
