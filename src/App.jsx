@@ -1869,6 +1869,45 @@ useEffect(() => {
   });
   return () => unsub();
 }, [user]);
+// টাইমড ও ছবি-ভিত্তিক পরীক্ষার স্টেট
+const [timedExams, setTimedExams] = useState([]);
+const [timedExamForm, setTimedExamForm] = useState({
+  title: '',
+  durationMinutes: 10,
+  rules: '১. নির্ধারিত সময়ের মধ্যে পরীক্ষা শেষ করতে হবে।\n২. সময় শেষ হলে উত্তর স্বয়ংক্রিয়ভাবে জমা হয়ে যাবে।\n৩. পরীক্ষা চলাকালীন পেজ রিফ্রেশ করবেন না।',
+  image: '',
+  questions: []
+});
+const [selectedTimedExam, setSelectedTimedExam] = useState(null);
+const [activeTimedExam, setActiveTimedExam] = useState(null);
+const [timedSecondsLeft, setTimedSecondsLeft] = useState(0);
+const [timedAnswers, setTimedAnswers] = useState({});
+const [timedAnswerNote, setTimedAnswerNote] = useState('');
+const [timedAnswerImage, setTimedAnswerImage] = useState('');
+
+useEffect(() => {
+  if (!user) return;
+  const unsub = onSnapshot(collection(db, 'timed_exams'), (snap) => {
+    setTimedExams(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+  });
+  return () => unsub();
+}, [user]);
+
+// কাউন্টডাউন টাইমার (সময় শেষ হলে অটো সাবমিট)
+useEffect(() => {
+  if (!activeTimedExam || timedSecondsLeft <= 0) return;
+  const timer = setInterval(() => {
+    setTimedSecondsLeft((prev) => {
+      if (prev <= 1) {
+        clearInterval(timer);
+        handleSubmitTimedExam(activeTimedExam, true);
+        return 0;
+      }
+      return prev - 1;
+    });
+  }, 1000);
+  return () => clearInterval(timer);
+}, [activeTimedExam, timedSecondsLeft]);
 
 
   useEffect(() => {
@@ -2034,6 +2073,60 @@ const handleSubmitClassExam = async (ex, qList, userAns) => {
   } catch (err) {
     console.error(err);
     showToast('❌ ফলাফল জমা দিতে সমস্যা হয়েছে।');
+  }
+};
+const handleSaveTimedExam = async (e) => {
+  e.preventDefault();
+  if (!isTeacherOrHost || !timedExamForm.title.trim()) return;
+  try {
+    await addDoc(collection(db, 'timed_exams'), {
+      title: timedExamForm.title.trim(),
+      durationMinutes: Number(timedExamForm.durationMinutes) || 10,
+      rules: timedExamForm.rules.trim(),
+      image: timedExamForm.image || '',
+      questions: timedExamForm.questions || [],
+      createdBy: userProfile?.displayName || user?.displayName || 'Teacher',
+      clientTime: Date.now()
+    });
+    setTimedExamForm({
+      title: '',
+      durationMinutes: 10,
+      rules: '১. নির্ধারিত সময়ের মধ্যে পরীক্ষা শেষ করতে হবে।\n২. সময় শেষ হলে উত্তর স্বয়ংক্রিয়ভাবে জমা হয়ে যাবে।\n৩. পরীক্ষা চলাকালীন পেজ রিফ্রেশ করবেন না।',
+      image: '',
+      questions: []
+    });
+    showToast('✅ নতুন টাইমড পরীক্ষা প্রকাশ হয়েছে!');
+  } catch (err) {
+    console.error(err);
+    showToast('❌ পরীক্ষা সেভ করতে সমস্যা হয়েছে।');
+  }
+};
+
+const handleSubmitTimedExam = async (examObj, isAuto = false) => {
+  if (!examObj) return;
+  const approvedName = userProfile?.displayName || user?.displayName || 'Student';
+  try {
+    await addDoc(collection(db, 'exam_submissions'), {
+      examId: examObj.id,
+      examTitle: examObj.title,
+      type: 'timed',
+      studentUid: user?.uid || '',
+      studentName: approvedName,
+      answerNote: timedAnswerNote.trim(),
+      answerImage: timedAnswerImage || '',
+      mcqAnswers: timedAnswers,
+      autoSubmitted: isAuto,
+      submittedAt: new Date().toISOString(),
+      clientTime: Date.now()
+    });
+    setActiveTimedExam(null);
+    setTimedAnswerNote('');
+    setTimedAnswerImage('');
+    setTimedAnswers({});
+    showToast(isAuto ? '⏰ সময় শেষ! উত্তর স্বয়ংক্রিয়ভাবে জমা হয়েছে।' : '🎉 আপনার পরীক্ষা সফলভাবে জমা হয়েছে!');
+  } catch (err) {
+    console.error(err);
+    showToast('❌ জমা দিতে সমস্যা হয়েছে।');
   }
 };
 
