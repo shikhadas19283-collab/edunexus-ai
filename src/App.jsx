@@ -4457,31 +4457,85 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                 <p className="text-xs text-slate-400 text-center py-4">এখনো কোনো টাইমড পরীক্ষা দেওয়া হয়নি।</p>
               ) : (
                 timedExams.map((tex) => (
-                  <div
-                    key={tex.id}
-                    onClick={() => setSelectedTimedExam(tex)}
-                    className={`p-4 rounded-2xl border cursor-pointer hover:border-indigo-400/50 transition-all flex items-center justify-between gap-3 ${cardBg}`}
-                  >
-                    <div>
-                      <h4 className="font-bold text-sm text-white">{tex.title}</h4>
-                      <p className="text-[11px] text-amber-300 mt-0.5">⏱️ সময়: {tex.durationMinutes} মিনিট • শর্তাবলি দেখতে ট্যাপ করুন</p>
-                    </div>
-                    {isTeacherOrHost ? (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleUniversalDelete('timed_exams', tex);
-                        }}
-                        className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 shrink-0"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    ) : (
-                      <span className="text-xs font-bold text-indigo-300 shrink-0">শুরু করুন →</span>
-                    )}
-                  </div>
-                ))
+  <div key={tex.id} className="space-y-2">
+    {/* পরীক্ষার নামের কার্ড */}
+    <div
+      onClick={() => setSelectedTimedExam(tex)}
+      className={`p-4 rounded-2xl border cursor-pointer hover:border-indigo-400/50 transition-all flex items-center justify-between gap-3 ${cardBg}`}
+    >
+      <div>
+        <h4 className="font-bold text-sm text-white">{tex.title}</h4>
+        <p className="text-[11px] text-amber-300 mt-0.5">
+          ⏱️ সময়: {tex.durationMinutes} মিনিট • শর্তাবলি দেখতে ট্যাপ করুন
+        </p>
+      </div>
+      {isTeacherOrHost ? (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleUniversalDelete('timed_exams', tex);
+          }}
+          className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 shrink-0"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      ) : (
+        <span className="text-xs font-bold text-indigo-300 shrink-0">শুরু করুন →</span>
+      )}
+    </div>
+
+    {/* শিক্ষক / হোস্টের জন্য জমা হওয়া উত্তরপত্র */}
+    {isTeacherOrHost && (() => {
+      const subs = examSubmissions.filter((s) => s.examId === tex.id);
+      return (
+        <div className="mt-2 ml-2 pl-3 border-l-2 border-indigo-500/30 space-y-2">
+          <p className="text-[11px] font-bold text-indigo-300">
+            📥 জমা হওয়া উত্তরপত্র ({subs.length} জন)
+          </p>
+          {subs.length === 0 ? (
+            <p className="text-[11px] text-slate-400">এখনো কেউ উত্তর জমা দেয়নি।</p>
+          ) : (
+            subs.map((sub) => (
+              <div
+                key={sub.id}
+                className="p-3 rounded-xl bg-slate-900/80 border border-white/10 space-y-2 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-white">
+                    👤 {sub.studentName || 'Student'}
+                  </span>
+                  {sub.autoSubmitted && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/20">
+                      ⏰ অটো-সাবমিট
+                    </span>
+                  )}
+                </div>
+
+                {sub.answerNote && (
+                  <p className="text-[11px] text-slate-200 whitespace-pre-wrap bg-white/5 p-2 rounded-lg">
+                    {sub.answerNote}
+                  </p>
+                )}
+
+                {sub.answerImage && (
+                  <a href={sub.answerImage} target="_blank" rel="noreferrer">
+                    <img
+                      src={sub.answerImage}
+                      alt="Student Answer"
+                      className="w-full max-h-48 object-contain rounded-lg border border-white/10 bg-black/40"
+                    />
+                  </a>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      );
+    })()}
+  </div>
+))
+
               )}
             </div>
           </div>
