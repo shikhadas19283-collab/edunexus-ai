@@ -1234,7 +1234,6 @@ const handlePublishStudentResult = async (st, rank) => {
     });
     return () => unsubscribe();
   }, []);
-
   useEffect(() => {
     if (!user) return;
     return onSnapshot(collection(db, 'users'), (snap) => {
