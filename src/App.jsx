@@ -1404,7 +1404,6 @@ const handlePublishStudentResult = async (st, rank) => {
       'AI Debate Arena': 'তুমি AI ডিবেট অ্যারেনার বিপক্ষ দলের তার্কিক। ব্যবহারকারীর যুক্তির বিপরীতে শক্তিশালী ও যৌক্তিক পাল্টা যুক্তি দাও এবং শেষে ১০-এ যুক্তির স্কোর দাও।',
       'Step-by-Step Math': 'তুমি একজন গণিত ও বিজ্ঞান বিশেষজ্ঞ। প্রতিটি অঙ্ক ধাপে ধাপে সূত্রসহ সমাধান করো।'
     };
-
       try {
     const aiMsgId = Date.now() + 1;
     const aiTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
