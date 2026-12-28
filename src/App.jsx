@@ -2148,6 +2148,15 @@ const handleGradeTimedExam = async (subId) => {
     });
     setClassForm({ title: '', videoUrl: '', notes: '' });
     showToast("রেকর্ডেড ক্লাস যুক্ত হয়েছে!");
+        fetch('/api/send-push', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: "🔥 Don't Miss: New Class is Here",
+        body: classForm.title.trim() || 'A new video lecture has been uploaded to your classroom.'
+      })
+    }).catch(() => {});
+
   };
 
   const handleProfilePhotoChange = async (e) => {
