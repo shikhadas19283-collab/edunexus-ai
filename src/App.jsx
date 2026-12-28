@@ -1803,24 +1803,18 @@ const handlePublishStudentResult = async (st, rank) => {
     const [hwTeacherImage, setHwTeacherImage] = useState('');
 
   const handleTeacherHwImagePick = (file) => {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const maxW = 900;
-        const scale = Math.min(1, maxW / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        setHwTeacherImage(canvas.toDataURL('image/jpeg', 0.7));
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+  if (!file) return;
+  if (file.size > 900 * 1024) {
+    showToast('⚠️ ছবিটি অনেক বড় (৯০০ KB-এর বেশি)। অনুগ্রহ করে একটু ছোট ছবি বা স্ক্রিনশট দিন।');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    setHwTeacherImage(e.target.result);
   };
+  reader.readAsDataURL(file);
+};
+
 
   const handleAddHomework = async (e) => {
     e.preventDefault();
