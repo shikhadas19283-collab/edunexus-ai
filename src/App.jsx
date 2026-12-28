@@ -1916,24 +1916,21 @@ useEffect(() => {
   }, [user]);
 
   const handleHwImagePick = (hwId, file) => {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const maxW = 800;
-        const scale = Math.min(1, maxW / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        setHwImageMap((prev) => ({ ...prev, [hwId]: canvas.toDataURL('image/jpeg', 0.65) }));
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+  if (!file) return;
+  if (file.size > 900 * 1024) {
+    showToast('⚠️ ছবিটি অনেক বড় (৯০০ KB-এর বেশি)। অনুগ্রহ করে একটু ছোট ছবি বা স্ক্রিনশট দিন।');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    setHwImageMap((prev) => ({
+      ...prev,
+      [hwId]: e.target.result
+    }));
   };
+  reader.readAsDataURL(file);
+};
+
 
   const handleSubmitHomework = async (hwId) => {
     const note = (hwNoteMap[hwId] || '').trim();
@@ -4405,29 +4402,23 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      const reader = new FileReader();
-                      reader.onload = (ev) => {
-                        const img = new Image();
-                        img.onload = () => {
-                          const canvas = document.createElement('canvas');
-                          const maxW = 900;
-                          const scale = Math.min(1, maxW / img.width);
-                          canvas.width = img.width * scale;
-                          canvas.height = img.height * scale;
-                          const ctx = canvas.getContext('2d');
-                          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                          onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        if (file.size > 900 * 1024) {
+                          showToast('⚠️ ছবিটি অনেক বড় (৯০০ KB-এর বেশি)। অনুগ্রহ করে একটু ছোট ছবি বা স্ক্রিনশট দিন।');
+                          return;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
                           setTimedExamForm((prev) => ({
                             ...prev,
-                            image: canvas.toDataURL('image/jpeg', 0.7)
+                            image: ev.target.result
                           }));
                         };
-                        img.src = ev.target.result;
-                      };
-                      reader.readAsDataURL(file);
-                    }}
+                        reader.readAsDataURL(file);
+                      }}
+
                     className="text-[11px] text-slate-300 w-full"
                   />
                   {timedExamForm.image && (
@@ -4617,26 +4608,20 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      const reader = new FileReader();
-                      reader.onload = (ev) => {
-                        const img = new Image();
-                        img.onload = () => {
-                          const canvas = document.createElement('canvas');
-                          const maxW = 800;
-                          const scale = Math.min(1, maxW / img.width);
-                          canvas.width = img.width * scale;
-                          canvas.height = img.height * scale;
-                          const ctx = canvas.getContext('2d');
-                          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                          setTimedAnswerImage(canvas.toDataURL('image/jpeg', 0.65));
+                                          onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        if (file.size > 900 * 1024) {
+                          showToast('⚠️ ছবিটি অনেক বড় (৯০০ KB-এর বেশি)। অনুগ্রহ করে একটু ছোট ছবি বা স্ক্রিনশট দিন।');
+                          return;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                          setTimedAnswerImage(ev.target.result);
                         };
-                        img.src = ev.target.result;
-                      };
-                      reader.readAsDataURL(file);
-                    }}
+                        reader.readAsDataURL(file);
+                      }}
+
                     className="text-[11px] text-slate-300 w-full"
                   />
                   {timedAnswerImage && (
