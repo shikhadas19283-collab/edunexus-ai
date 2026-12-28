@@ -1874,6 +1874,8 @@ const [timedSecondsLeft, setTimedSecondsLeft] = useState(0);
 const [timedAnswers, setTimedAnswers] = useState({});
 const [timedAnswerNote, setTimedAnswerNote] = useState('');
 const [timedAnswerImage, setTimedAnswerImage] = useState('');
+const [timedGradeMap, setTimedGradeMap] = useState({});
+const [timedFeedbackMap, setTimedFeedbackMap] = useState({});
 
 useEffect(() => {
   if (!user) return;
@@ -2114,6 +2116,26 @@ const handleSubmitTimedExam = async (examObj, isAuto = false) => {
   } catch (err) {
     console.error(err);
     showToast('❌ জমা দিতে সমস্যা হয়েছে।');
+  }
+};
+const handleGradeTimedExam = async (subId) => {
+  const grade = (timedGradeMap[subId] || '').trim();
+  const feedback = (timedFeedbackMap[subId] || '').trim();
+  if (!grade && !feedback) {
+    showToast('নম্বর অথবা মন্তব্য লিখুন!');
+    return;
+  }
+  try {
+    await updateDoc(doc(db, 'exam_submissions', subId), {
+      grade,
+      feedback,
+      gradedBy: userProfile?.displayName || user?.displayName || 'Teacher',
+      gradedAt: new Date().toISOString()
+    });
+    showToast('✅ নম্বর ও মন্তব্য সেভ হয়েছে!');
+  } catch (err) {
+    console.error(err);
+    showToast('❌ সেভ করতে সমস্যা হয়েছে।');
   }
 };
 
@@ -4508,6 +4530,37 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                     />
                   </a>
                 )}
+                {/* শিক্ষক নম্বর ও মন্তব্য দেওয়ার বক্স */}
+<div className="pt-2 border-t border-white/10 flex flex-col gap-1.5">
+  <div className="flex gap-1.5">
+    <input
+      type="text"
+      placeholder="নম্বর (যেমন: 8/10)"
+      value={timedGradeMap[sub.id] ?? sub.grade ?? ''}
+      onChange={(e) =>
+        setTimedGradeMap((prev) => ({ ...prev, [sub.id]: e.target.value }))
+      }
+      className="w-28 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-white/10 text-[11px] text-white"
+    />
+    <input
+      type="text"
+      placeholder="মন্তব্য (Feedback)"
+      value={timedFeedbackMap[sub.id] ?? sub.feedback ?? ''}
+      onChange={(e) =>
+        setTimedFeedbackMap((prev) => ({ ...prev, [sub.id]: e.target.value }))
+      }
+      className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-white/10 text-[11px] text-white"
+    />
+  </div>
+  <button
+    type="button"
+    onClick={() => handleGradeTimedExam(sub.id)}
+    className="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold"
+  >
+    ✅ নম্বর ও মন্তব্য সেভ করুন
+  </button>
+</div>
+
               </div>
             ))
           )}
