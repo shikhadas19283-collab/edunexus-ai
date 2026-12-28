@@ -4362,6 +4362,254 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
               </div>
             )}
           </div>
+                {/* --- নতুন টাইমড ও ছবি-ভিত্তিক পরীক্ষা (Timed & Image Exam) --- */}
+          <div className="mt-6 space-y-4 border-t border-white/10 pt-5">
+            <h3 className="text-sm font-bold text-indigo-300 flex items-center gap-2">
+              ⏳ টাইমড ও ছবি-ভিত্তিক পরীক্ষা
+            </h3>
+
+            {/* শিক্ষক / হোস্টের জন্য নতুন পরীক্ষা তৈরির ফর্ম */}
+            {isTeacherOrHost && (
+              <form onSubmit={handleSaveTimedExam} className={`p-4 rounded-2xl border space-y-3 ${cardBg}`}>
+                <p className="text-xs font-bold text-amber-300">+ নতুন টাইমড পরীক্ষা তৈরি করুন</p>
+
+                <input
+                  type="text"
+                  placeholder="পরীক্ষার নাম (যেমন: Physics Chapter 2 Test)"
+                  value={timedExamForm.title}
+                  onChange={(e) => setTimedExamForm({ ...timedExamForm, title: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white"
+                  required
+                />
+
+                <div className="flex items-center gap-2">
+                  <label className="text-xs text-slate-300 shrink-0">সময় (মিনিট):</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="180"
+                    value={timedExamForm.durationMinutes}
+                    onChange={(e) => setTimedExamForm({ ...timedExamForm, durationMinutes: e.target.value })}
+                    className="w-24 px-3 py-1.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white"
+                  />
+                </div>
+
+                <textarea
+                  rows="3"
+                  placeholder="পরীক্ষার শর্তাবলি লিখুন..."
+                  value={timedExamForm.rules}
+                  onChange={(e) => setTimedExamForm({ ...timedExamForm, rules: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white"
+                />
+
+                {/* প্রশ্নের ছবি আপলোড (ঐচ্ছিক) */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] text-slate-300 block">প্রশ্নের ছবি যুক্ত করুন (ঐচ্ছিক):</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = (ev) => {
+                        const img = new Image();
+                        img.onload = () => {
+                          const canvas = document.createElement('canvas');
+                          const maxW = 900;
+                          const scale = Math.min(1, maxW / img.width);
+                          canvas.width = img.width * scale;
+                          canvas.height = img.height * scale;
+                          const ctx = canvas.getContext('2d');
+                          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                          setTimedExamForm((prev) => ({
+                            ...prev,
+                            image: canvas.toDataURL('image/jpeg', 0.7)
+                          }));
+                        };
+                        img.src = ev.target.result;
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                    className="text-[11px] text-slate-300 w-full"
+                  />
+                  {timedExamForm.image && (
+                    <img
+                      src={timedExamForm.image}
+                      alt="Question Preview"
+                      className="w-full max-h-40 object-contain rounded-xl border border-white/10 bg-black/40"
+                    />
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl text-xs font-bold"
+                >
+                  ✅ টাইমড পরীক্ষা প্রকাশ করুন
+                </button>
+              </form>
+            )}
+
+            {/* বাইরে কেবল পরীক্ষার নাম (কার্ড লিস্ট) */}
+            <div className="space-y-2.5">
+              {timedExams.length === 0 ? (
+                <p className="text-xs text-slate-400 text-center py-4">এখনো কোনো টাইমড পরীক্ষা দেওয়া হয়নি।</p>
+              ) : (
+                timedExams.map((tex) => (
+                  <div
+                    key={tex.id}
+                    onClick={() => setSelectedTimedExam(tex)}
+                    className={`p-4 rounded-2xl border cursor-pointer hover:border-indigo-400/50 transition-all flex items-center justify-between gap-3 ${cardBg}`}
+                  >
+                    <div>
+                      <h4 className="font-bold text-sm text-white">{tex.title}</h4>
+                      <p className="text-[11px] text-amber-300 mt-0.5">⏱️ সময়: {tex.durationMinutes} মিনিট • শর্তাবলি দেখতে ট্যাপ করুন</p>
+                    </div>
+                    {isTeacherOrHost ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleUniversalDelete('timed_exams', tex);
+                        }}
+                        className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      <span className="text-xs font-bold text-indigo-300 shrink-0">শুরু করুন →</span>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* --- শর্তাবলি পপ-আপ (Modal) --- */}
+          {selectedTimedExam && (
+            <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+              <div className="w-full max-w-md bg-slate-900 border border-white/15 rounded-2xl p-5 space-y-4">
+                <div>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/20">
+                    পরীক্ষার শর্তাবলি
+                  </span>
+                  <h3 className="text-base font-bold text-white mt-2">{selectedTimedExam.title}</h3>
+                  <p className="text-xs text-indigo-300 mt-0.5">⏱️ নির্ধারিত সময়: {selectedTimedExam.durationMinutes} মিনিট</p>
+                </div>
+
+                <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200 whitespace-pre-wrap leading-relaxed">
+                  {selectedTimedExam.rules}
+                </div>
+
+                <div className="flex gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTimedExam(null)}
+                    className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200"
+                  >
+                    বাতিল করুন
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTimedExam(selectedTimedExam);
+                      setTimedSecondsLeft((Number(selectedTimedExam.durationMinutes) || 10) * 60);
+                      setSelectedTimedExam(null);
+                      setTimedAnswerNote('');
+                      setTimedAnswerImage('');
+                      setTimedAnswers({});
+                    }}
+                    className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white"
+                  >
+                    ✅ আমি সম্মত, পরীক্ষা শুরু
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* --- চলমান টাইমড পরীক্ষা স্ক্রিন --- */}
+          {activeTimedExam && (
+            <div className="fixed inset-0 z-50 bg-[#020617] flex flex-col overflow-y-auto p-4 space-y-4">
+              <div className="sticky top-0 bg-slate-900/95 border border-white/10 rounded-2xl p-3 flex items-center justify-between gap-2 z-10">
+                <div className="truncate">
+                  <h3 className="text-sm font-bold text-white truncate">{activeTimedExam.title}</h3>
+                  <p className="text-[11px] text-slate-300">পরীক্ষা চলছে...</p>
+                </div>
+                <div className={`px-3 py-1.5 rounded-xl font-mono text-sm font-bold shrink-0 ${timedSecondsLeft <= 60 ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30' : 'bg-indigo-500/20 text-indigo-300 border border-indigo-400/30'}`}>
+                  ⏱️ {Math.floor(timedSecondsLeft / 60)}:{String(timedSecondsLeft % 60).padStart(2, '0')}
+                </div>
+              </div>
+
+              {/* প্রশ্নের ছবি */}
+              {activeTimedExam.image && (
+                <div className="rounded-2xl overflow-hidden border border-white/10 bg-black/50 p-2">
+                  <img src={activeTimedExam.image} alt="Exam Question" className="w-full h-auto rounded-xl object-contain" />
+                </div>
+              )}
+
+              {/* উত্তর লেখার বক্স */}
+              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-3">
+                <label className="text-xs font-bold text-indigo-300 block">আপনার উত্তর লিখুন:</label>
+                <textarea
+                  rows="4"
+                  placeholder="এখানে উত্তর লিখুন (যেমন: ১. ক, ২. গ...)"
+                  value={timedAnswerNote}
+                  onChange={(e) => setTimedAnswerNote(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white"
+                />
+
+                {/* উত্তরপত্রের ছবি আপলোড */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] text-slate-300 block">খাতার উত্তরপত্রের ছবি দিন (ঐচ্ছিক):</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = (ev) => {
+                        const img = new Image();
+                        img.onload = () => {
+                          const canvas = document.createElement('canvas');
+                          const maxW = 800;
+                          const scale = Math.min(1, maxW / img.width);
+                          canvas.width = img.width * scale;
+                          canvas.height = img.height * scale;
+                          const ctx = canvas.getContext('2d');
+                          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                          setTimedAnswerImage(canvas.toDataURL('image/jpeg', 0.65));
+                        };
+                        img.src = ev.target.result;
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                    className="text-[11px] text-slate-300 w-full"
+                  />
+                  {timedAnswerImage && (
+                    <img
+                      src={timedAnswerImage}
+                      alt="Answer Preview"
+                      className="w-full max-h-40 object-contain rounded-xl border border-white/10 bg-black/40"
+                    />
+                  )}
+                </div>
+              </div>
+
+              <div className="flex gap-2 pb-6">
+                <button
+                  type="button"
+                  onClick={() => handleSubmitTimedExam(activeTimedExam, false)}
+                  className="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl text-sm font-bold"
+                >
+                  ✅ উত্তর সাবমিট করুন
+                </button>
+              </div>
+            </div>
+          )}
+
         )}
 
         {/* ট্যাব ৪: TOOLS */}
