@@ -4361,7 +4361,7 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                 <button onClick={handleGenerateQuiz} className="bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold">আবার খেলুন</button>
               </div>
             )}
-          </div>
+        
                 {/* --- নতুন টাইমড ও ছবি-ভিত্তিক পরীক্ষা (Timed & Image Exam) --- */}
           <div className="mt-6 space-y-4 border-t border-white/10 pt-5">
             <h3 className="text-sm font-bold text-indigo-300 flex items-center gap-2">
@@ -4609,7 +4609,7 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
               </div>
             </div>
           )}
-
+</div>
         )}
 
         {/* ট্যাব ৪: TOOLS */}
