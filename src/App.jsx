@@ -1679,7 +1679,6 @@ const handlePublishStudentResult = async (st, rank) => {
       }, 150);
     }
   }, [activeTab, groupSubTab, groupMsgs.length]);
-
   const handleTogglePinMsg = async (msg) => { if (isTeacherOrHost) await updateDoc(doc(db, 'group_messages', msg.id), { pinned: !msg.pinned }); };
   const handleLikeMsg = async (msg) => {
     if (!user) return;
