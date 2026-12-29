@@ -22,7 +22,8 @@ export default async function handler(req, res) {
         included_segments: ['Total Users'],
         headings: { en: title || 'Language Classroom নোটিশ' },
         contents: { en: body || 'নতুন আপডেট এসেছে!' },
-        url: 'https://edunexus-ai-khup.vercel.app'
+        url: 'https://edunexus-ai-khup.vercel.app',
+        priority: 10
       })
     });
 
