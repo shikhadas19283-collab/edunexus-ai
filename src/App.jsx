@@ -21,6 +21,7 @@ import {
   doc, query, onSnapshot, serverTimestamp, where, getDocs, getDoc, orderBy, arrayUnion
 } from 'firebase/firestore';
 import { getMessaging, getToken, onMessage } from 'firebase/messaging';
+import { AiStudioIcon, ClassroomIcon, QuizIcon, ToolsIcon, MyIdIcon } from './NavIcons';
 
 const HOST_EMAILS = [
   'shifasarker825@gmail.com',
