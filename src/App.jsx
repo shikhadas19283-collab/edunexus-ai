@@ -1838,6 +1838,68 @@ const handlePublishStudentResult = async (st, rank) => {
   const [hwGradeMap, setHwGradeMap] = useState({});
   const [hwFeedbackMap, setHwFeedbackMap] = useState({});
   const [activeVideo, setActiveVideo] = useState(null);
+  const [videoComments, setVideoComments] = useState([]);
+const [videoCommentInput, setVideoCommentInput] = useState('');
+const [videoLikes, setVideoLikes] = useState([]);
+
+// সক্রিয় ভিডিওর লাইক ও কমেন্ট রিয়েল-টাইমে লোড করা
+useEffect(() => {
+  if (!activeVideo?.id) return;
+
+  const unsubComments = onSnapshot(
+    query(collection(db, 'video_comments'), where('videoId', '==', activeVideo.id)),
+    (snap) => {
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      list.sort((a, b) => (a.clientTime || 0) - (b.clientTime || 0));
+      setVideoComments(list);
+    }
+  );
+
+  const unsubLikes = onSnapshot(doc(db, 'recorded_classes', activeVideo.id), (snap) => {
+    if (snap.exists()) {
+      setVideoLikes(snap.data().likes || []);
+    }
+  });
+
+  return () => {
+    unsubComments();
+    unsubLikes();
+  };
+}, [activeVideo?.id]);
+
+// লাইক টগল করার ফাংশন
+const handleToggleVideoLike = async () => {
+  if (!activeVideo?.id) return;
+  const myId = lcUser?.id || user?.uid;
+  if (!myId) {
+    showToast('লাইক দিতে অনুগ্রহ করে সাইন-ইন করুন।');
+    return;
+  }
+  const ref = doc(db, 'recorded_classes', activeVideo.id);
+  const updated = videoLikes.includes(myId)
+    ? videoLikes.filter((id) => id !== myId)
+    : [...videoLikes, myId];
+  await updateDoc(ref, { likes: updated });
+};
+
+// কমেন্ট পাঠানোর ফাংশন
+const handleSendVideoComment = async (e) => {
+  e.preventDefault();
+  if (!videoCommentInput.trim() || !activeVideo?.id) return;
+  const myName = lcUser?.name || userProfile?.displayName || user?.displayName || 'Student';
+  await addDoc(collection(db, 'video_comments'), {
+    videoId: activeVideo.id,
+    text: videoCommentInput.trim(),
+    senderName: myName,
+    senderRole: currentRole,
+    uid: lcUser?.id || user?.uid || 'guest',
+    clientTime: Date.now(),
+    timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  });
+  setVideoCommentInput('');
+  addXp(5);
+};
+
 const [examAnswers, setExamAnswers] = useState({});
 const [examSubmitted, setExamSubmitted] = useState({});
 const [examSubmissions, setExamSubmissions] = useState([]);
