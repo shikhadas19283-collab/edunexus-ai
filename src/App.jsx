@@ -1866,6 +1866,7 @@ const [timedAnswerNote, setTimedAnswerNote] = useState('');
 const [timedAnswerImage, setTimedAnswerImage] = useState('');
 const [timedGradeMap, setTimedGradeMap] = useState({});
 const [timedFeedbackMap, setTimedFeedbackMap] = useState({});
+const [viewingTimedResult, setViewingTimedResult] = useState(null);
 
 useEffect(() => {
   if (!user) return;
@@ -4458,34 +4459,61 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
               {timedExams.length === 0 ? (
                 <p className="text-xs text-slate-400 text-center py-4">এখনো কোনো টাইমড পরীক্ষা দেওয়া হয়নি।</p>
               ) : (
-                timedExams.map((tex) => (
-  <div key={tex.id} className="space-y-2">
-    {/* পরীক্ষার নামের কার্ড */}
-    <div
-      onClick={() => setSelectedTimedExam(tex)}
-      className={`p-4 rounded-2xl border cursor-pointer hover:border-indigo-400/50 transition-all flex items-center justify-between gap-3 ${cardBg}`}
-    >
-      <div>
-        <h4 className="font-bold text-sm text-white">{tex.title}</h4>
-        <p className="text-[11px] text-amber-300 mt-0.5">
-          ⏱️ সময়: {tex.durationMinutes} মিনিট • শর্তাবলি দেখতে ট্যাপ করুন
-        </p>
+                timedExams.map((tex) => {
+  const mySubmission = examSubmissions.find(
+    (s) => s.examId === tex.id && s.studentUid === user?.uid
+  );
+  const isCompleted = Boolean(mySubmission);
+
+  return (
+    <div key={tex.id} className="space-y-2">
+      <div
+        onClick={() => {
+          if (isTeacherOrHost) return;
+          if (isCompleted) {
+            setViewingTimedResult({ title: tex.title, ...mySubmission });
+          } else {
+            setSelectedTimedExam(tex);
+          }
+        }}
+        className={`p-4 rounded-2xl border transition-all flex items-center justify-between gap-3 ${
+          isCompleted && !isTeacherOrHost
+            ? 'bg-emerald-950/30 border-emerald-500/40 cursor-pointer'
+            : `${cardBg} cursor-pointer hover:border-indigo-400/50`
+        }`}
+      >
+        <div>
+          <h4 className="font-bold text-sm text-white">{tex.title}</h4>
+          <p className="text-[11px] text-amber-300 mt-0.5">
+            {isCompleted && !isTeacherOrHost
+              ? mySubmission.grade
+                ? `✅ সম্পন্ন • প্রাপ্ত নম্বর: ${mySubmission.grade}`
+                : '✅ জমা সম্পন্ন • মূল্যায়নের অপেক্ষায়'
+              : `⏱️ সময়: ${tex.durationMinutes} মিনিট • শর্তাবলি দেখতে ট্যাপ করুন`}
+          </p>
+        </div>
+        {isTeacherOrHost ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleUniversalDelete('timed_exams', tex);
+            }}
+            className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 shrink-0"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        ) : (
+          <span
+            className={`text-xs font-bold shrink-0 ${
+              isCompleted ? 'text-emerald-400' : 'text-indigo-300'
+            }`}
+          >
+            {isCompleted ? 'ফলাফল দেখুন →' : 'শুরু করুন →'}
+          </span>
+        )}
       </div>
-      {isTeacherOrHost ? (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            handleUniversalDelete('timed_exams', tex);
-          }}
-          className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 shrink-0"
-        >
-          <Trash2 className="w-4 h-4" />
-        </button>
-      ) : (
-        <span className="text-xs font-bold text-indigo-300 shrink-0">শুরু করুন →</span>
-      )}
-    </div>
+
 
     {/* শিক্ষক / হোস্টের জন্য জমা হওয়া উত্তরপত্র */}
     {isTeacherOrHost && (() => {
@@ -4567,11 +4595,55 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
       );
     })()}
   </div>
-))
+  );
+})
 
               )}
             </div>
           </div>
+{viewingTimedResult && (
+  <div
+    onClick={() => setViewingTimedResult(null)}
+    className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+  >
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className="w-full max-w-sm rounded-3xl bg-[#0f172a] border border-white/15 p-6 text-center shadow-2xl space-y-4"
+    >
+      <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-2xl">
+        🏆
+      </div>
+      <div>
+        <h3 className="text-base font-bold text-white">{viewingTimedResult.title}</h3>
+        <p className="text-xs text-emerald-400 mt-1 font-medium">
+          আপনি এই পরীক্ষাটি একবার সম্পন্ন করেছেন
+        </p>
+      </div>
+
+      <div className="p-4 rounded-2xl bg-slate-900/90 border border-white/10 space-y-2">
+        <div>
+          <p className="text-[11px] text-slate-400">প্রাপ্ত নম্বর</p>
+          <p className="text-2xl font-extrabold text-emerald-400 mt-0.5">
+            {viewingTimedResult.grade || 'মূল্যায়ন বাকি'}
+          </p>
+        </div>
+        {viewingTimedResult.feedback && (
+          <p className="text-xs text-indigo-300 bg-indigo-950/50 border border-indigo-800/40 rounded-xl px-3 py-2 mt-2">
+            💬 মন্তব্য: {viewingTimedResult.feedback}
+          </p>
+        )}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setViewingTimedResult(null)}
+        className="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-xs active:scale-95 transition"
+      >
+        বন্ধ করুন
+      </button>
+    </div>
+  </div>
+)}
 
           {/* --- শর্তাবলি পপ-আপ (Modal) --- */}
           {selectedTimedExam && (
