@@ -1853,7 +1853,6 @@ useEffect(() => {
       setVideoComments(list);
     }
   );
-
   const unsubLikes = onSnapshot(doc(db, 'recorded_classes', activeVideo.id), (snap) => {
     if (snap.exists()) {
       setVideoLikes(snap.data().likes || []);
