@@ -1898,6 +1898,158 @@ const handleSendVideoComment = async (e) => {
   setVideoCommentInput('');
   addXp(5);
 };
+// কাস্টম ইউটিউব প্লেয়ার কন্ট্রোল স্টেট ও রেফ
+const ytPlayerRef = useRef(null);
+const playerContainerRef = useRef(null);
+const lastTapRef = useRef({ time: 0, side: '' });
+const [ytPlaying, setYtPlaying] = useState(false);
+const [ytCurrentTime, setYtCurrentTime] = useState(0);
+const [ytDuration, setYtDuration] = useState(0);
+const [ytSpeed, setYtSpeed] = useState(1);
+const [ytIsFullscreen, setYtIsFullscreen] = useState(false);
+const [showControls, setShowControls] = useState(true);
+const [seekFeedback, setSeekFeedback] = useState(null); // '-10s' বা '+10s'
+
+// YouTube Video ID বের করার হেল্পার
+const extractYtId = (url = '') => {
+  const m = url.match(/(?:embed\/|v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+};
+
+// সময় ফরম্যাট করার হেল্পার (mm:ss)
+const formatYtTime = (sec = 0) => {
+  const s = Math.floor(sec || 0);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, '0')}`;
+};
+
+// YouTube IFrame API লোড ও প্লেয়ার চালু করা
+useEffect(() => {
+  if (!activeVideo?.embedUrl) return;
+  const videoId = extractYtId(activeVideo.embedUrl);
+  if (!videoId) return;
+
+  let interval;
+  const initPlayer = () => {
+    if (!window.YT || !window.YT.Player) return;
+    if (ytPlayerRef.current?.destroy) {
+      ytPlayerRef.current.destroy();
+    }
+    ytPlayerRef.current = new window.YT.Player('custom-yt-player', {
+      videoId,
+      playerVars: {
+        controls: 0,          // ইউটিউবের সব বাটন বন্ধ
+        disablekb: 1,
+        modestbranding: 1,
+        rel: 0,
+        iv_load_policy: 3,
+        fs: 0,                // ইউটিউবের ফুলস্ক্রিন বন্ধ
+        playsinline: 1
+      },
+      events: {
+        onReady: (e) => {
+          setYtDuration(e.target.getDuration() || 0);
+          setYtSpeed(1);
+          setShowControls(true);
+        },
+        onStateChange: (e) => {
+          setYtPlaying(e.data === window.YT.PlayerState.PLAYING);
+          if (e.data === window.YT.PlayerState.PLAYING) {
+            setYtDuration(e.target.getDuration() || 0);
+          }
+        }
+      }
+    });
+
+    interval = setInterval(() => {
+      if (ytPlayerRef.current?.getCurrentTime) {
+        setYtCurrentTime(ytPlayerRef.current.getCurrentTime() || 0);
+      }
+    }, 500);
+  };
+
+  if (window.YT && window.YT.Player) {
+    initPlayer();
+  } else {
+    if (!document.getElementById('yt-iframe-api')) {
+      const tag = document.createElement('script');
+      tag.id = 'yt-iframe-api';
+      tag.src = 'https://www.youtube.com/iframe_api';
+      document.body.appendChild(tag);
+    }
+    window.onYouTubeIframeAPIReady = initPlayer;
+  }
+
+  return () => {
+    clearInterval(interval);
+    if (ytPlayerRef.current?.destroy) {
+      ytPlayerRef.current.destroy();
+      ytPlayerRef.current = null;
+    }
+    setYtPlaying(false);
+    setYtCurrentTime(0);
+    setYtDuration(0);
+  };
+}, [activeVideo?.embedUrl]);
+
+// Play / Pause টগল
+const toggleYtPlay = () => {
+  const p = ytPlayerRef.current;
+  if (!p) return;
+  if (ytPlaying) {
+    p.pauseVideo();
+  } else {
+    p.playVideo();
+  }
+};
+
+// ১০ সেকেন্ড আগানো / পেছানো
+const seekYtBy = (seconds) => {
+  const p = ytPlayerRef.current;
+  if (!p?.getCurrentTime) return;
+  const next = Math.max(0, Math.min(ytDuration, p.getCurrentTime() + seconds));
+  p.seekTo(next, true);
+  setYtCurrentTime(next);
+  setSeekFeedback(seconds > 0 ? '+10 সেকেন্ড ⏩' : '⏪ -10 সেকেন্ড');
+  setTimeout(() => setSeekFeedback(null), 700);
+};
+
+// স্লাইডার থেকে আগানো-পেছানো
+const handleYtSeekBar = (e) => {
+  const val = Number(e.target.value);
+  setYtCurrentTime(val);
+  ytPlayerRef.current?.seekTo(val, true);
+};
+
+// স্পিড পরিবর্তন
+const handleYtSpeedChange = (spd) => {
+  setYtSpeed(spd);
+  ytPlayerRef.current?.setPlaybackRate(spd);
+};
+
+// ডাবল ট্যাপ হ্যান্ডলার (বাম: -10s, ডান: +10s, সিঙ্গেল ট্যাপ: কন্ট্রোল দেখান/লুকান)
+const handlePlayerTap = (side) => {
+  const now = Date.now();
+  if (now - lastTapRef.current.time < 300 && lastTapRef.current.side === side) {
+    seekYtBy(side === 'right' ? 10 : -10);
+    lastTapRef.current = { time: 0, side: '' };
+  } else {
+    lastTapRef.current = { time: now, side };
+    setShowControls((prev) => !prev);
+  }
+};
+
+// কাস্টম ফুলস্ক্রিন (কোনো www.youtube.com মেসেজ আসবে না)
+const toggleCustomFullscreen = () => {
+  const el = playerContainerRef.current;
+  if (!el) return;
+  if (!document.fullscreenElement) {
+    el.requestFullscreen?.().then(() => setYtIsFullscreen(true)).catch(() => setYtIsFullscreen(true));
+  } else {
+    document.exitFullscreen?.().then(() => setYtIsFullscreen(false)).catch(() => setYtIsFullscreen(false));
+  }
+};
 
 const [examAnswers, setExamAnswers] = useState({});
 const [examSubmitted, setExamSubmitted] = useState({});
