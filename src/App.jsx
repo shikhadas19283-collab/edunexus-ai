@@ -2799,8 +2799,7 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
               </div>
             </div>
 
-         <div className={`relative flex-1 rounded-2xl p-3.5 overflow-y-auto space-y-3.5 min-h-[58vh] max-h-[64vh] ${darkMode ? 'gemini-chat-area' : 'bg-slate-50 border border-slate-200'}`}>
-  {darkMode && <div className={`ai-aurora-bg ${isTyping ? 'ai-aurora-active' : 'ai-aurora-idle'}`} />}
+         <div className={`relative flex-1 rounded-2xl p-3.5 overflow-y-auto space-y-3.5 min-h-[58vh] max-h-[64vh] ${darkMode ? `gemini-chat-area ${isTyping ? 'aurora-typing' : ''}` : 'bg-slate-50 border border-slate-200'}`}>
   {messages.map((msg) => (
     <div key={msg.id} className={`relative z-10 flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
                   <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
