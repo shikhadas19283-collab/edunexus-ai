@@ -4345,20 +4345,149 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
       </button>
     </div>
 
-    {/* ভিডিও প্লেয়ার (কন্ট্রোল চালু থাকবে, শুধু YouTube লিংক ব্লক থাকবে) */}
-    <div className="relative w-full aspect-video bg-black shrink-0 overflow-hidden">
-      <iframe
-        src={`${activeVideo.embedUrl}${activeVideo.embedUrl.includes('?') ? '&' : '?'}rel=0&modestbranding=1&iv_load_policy=3`}
-        title={activeVideo.title || 'Class Video'}
-        className="w-full h-full border-0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-        allowFullScreen
-      />
-      {/* ওপরের টাইটেল / চ্যানেল লিংক ব্লক করার স্বচ্ছ স্তর */}
-      <div className="absolute top-0 left-0 right-0 h-14 z-10 bg-transparent" />
-      {/* নিচের ছোট ব্লকার: শুধু '▶ YouTube' লেখাটি ব্লক করবে, Fullscreen ও Settings খোলা থাকবে */}
-      <div className="absolute bottom-0 right-12 w-16 h-9 z-10 bg-transparent" />
+    {/* প্রিমিয়াম কাস্টম ভিডিও প্লেয়ার */}
+<div
+  ref={playerContainerRef}
+  className={`relative w-full bg-black shrink-0 overflow-hidden select-none group ${
+    ytIsFullscreen ? 'fixed inset-0 z-[100] h-screen' : 'aspect-video'
+  }`}
+>
+  {/* ইউটিউব প্লেয়ার (pointer-events-none থাকায় সরাসরি ইউটিউবে ক্লিক করা যাবে না) */}
+  <div id="custom-yt-player" className="w-full h-full pointer-events-none" />
+
+  {/* ডাবল ট্যাপ লেয়ার (বাম পাশে -10s, ডান পাশে +10s) */}
+  <div className="absolute inset-0 z-10 flex">
+    <div onClick={() => handlePlayerTap('left')} className="w-1/2 h-full" />
+    <div onClick={() => handlePlayerTap('right')} className="w-1/2 h-full" />
+  </div>
+
+  {/* ডাবল ট্যাপ অ্যানিমেটেড ফিডব্যাক */}
+  {seekFeedback && (
+    <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
+      <div className="px-5 py-2.5 rounded-full bg-slate-950/80 backdrop-blur-md border border-indigo-400/40 text-white text-xs font-bold shadow-[0_0_25px_rgba(99,102,241,0.45)] flex items-center gap-2 animate-pulse">
+        {seekFeedback}
+      </div>
     </div>
+  )}
+
+  {/* প্রিমিয়াম কাস্টম কন্ট্রোল বার */}
+  {showControls && (
+    <div className="absolute inset-0 z-20 flex flex-col justify-between bg-gradient-to-t from-[#020617]/95 via-[#020617]/20 to-[#020617]/70 p-3.5 pointer-events-none transition-opacity duration-300">
+      {/* ওপরে ভিডিওর নাম ও লাইভ ব্যাজ */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-bold text-white/95 truncate px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 shadow-sm">
+          {activeVideo.title}
+        </span>
+      </div>
+
+      {/* মাঝখানে প্রিমিয়াম গ্লাস বাটন: -10s | Play/Pause | +10s */}
+      <div className="flex items-center justify-center gap-7 pointer-events-auto">
+        <button
+          type="button"
+          onClick={() => seekYtBy(-10)}
+          className="w-11 h-11 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/20 text-white flex flex-col items-center justify-center shadow-lg hover:bg-white/15 active:scale-90 transition-all"
+          title="১০ সেকেন্ড পেছান"
+        >
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5" />
+          </svg>
+          <span className="text-[8px] font-extrabold leading-none -mt-0.5">10s</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleYtPlay}
+          className="w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 border border-white/30 text-white flex items-center justify-center shadow-[0_0_25px_rgba(99,102,241,0.55)] hover:brightness-110 active:scale-90 transition-all"
+          title={ytPlaying ? 'বিরতি দিন' : 'চালান'}
+        >
+          {ytPlaying ? (
+            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="5" width="4" height="14" rx="1.5" />
+              <rect x="14" y="5" width="4" height="14" rx="1.5" />
+            </svg>
+          ) : (
+            <svg className="w-6 h-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86a1 1 0 0 0-1.5.86z" />
+            </svg>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => seekYtBy(10)}
+          className="w-11 h-11 rounded-full bg-slate-950/60 backdrop-blur-md border border-white/20 text-white flex flex-col items-center justify-center shadow-lg hover:bg-white/15 active:scale-90 transition-all"
+          title="১০ সেকেন্ড আগান"
+        >
+          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M13 17l5-5-5-5M6 17l5-5-5-5" />
+          </svg>
+          <span className="text-[8px] font-extrabold leading-none -mt-0.5">10s</span>
+        </button>
+      </div>
+
+      {/* নিচে কাস্টম স্লাইডার, সময়, স্পিড এবং ফুলস্ক্রিন */}
+      <div className="space-y-2 pointer-events-auto">
+        {/* স্মুথ প্রোগ্রেস বার */}
+        <input
+          type="range"
+          min={0}
+          max={ytDuration || 100}
+          value={ytCurrentTime}
+          onChange={handleYtSeekBar}
+          className="w-full h-1.5 rounded-full bg-white/20 accent-indigo-400 cursor-pointer hover:h-2 transition-all"
+        />
+
+        <div className="flex items-center justify-between gap-2">
+          {/* সময় ব্যাজ */}
+          <div className="px-2.5 py-1 rounded-lg bg-slate-950/60 backdrop-blur-md border border-white/10 text-[10px] font-bold text-slate-100 tabular-nums tracking-wide">
+            <span>{formatYtTime(ytCurrentTime)}</span>
+            <span className="text-slate-400 mx-1">/</span>
+            <span className="text-slate-300">{formatYtTime(ytDuration)}</span>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {/* স্পিড পিল বাটন */}
+            <div className="flex items-center bg-slate-950/60 backdrop-blur-md border border-white/15 rounded-lg p-0.5 gap-0.5">
+              {[0.75, 1, 1.25, 1.5, 2].map((spd) => (
+                <button
+                  key={spd}
+                  type="button"
+                  onClick={() => handleYtSpeedChange(spd)}
+                  className={`px-1.5 py-0.5 rounded-md text-[9px] font-extrabold transition-all ${
+                    ytSpeed === spd
+                      ? 'bg-gradient-to-r from-indigo-500 to-violet-500 text-white shadow-sm'
+                      : 'text-slate-300 hover:bg-white/10'
+                  }`}
+                >
+                  {spd}x
+                </button>
+              ))}
+            </div>
+
+            {/* কাস্টম ফুলস্ক্রিন আইকন বাটন */}
+            <button
+              type="button"
+              onClick={toggleCustomFullscreen}
+              className="p-1.5 rounded-lg bg-slate-950/60 backdrop-blur-md border border-white/20 text-white hover:bg-white/15 active:scale-90 transition-all"
+              title={ytIsFullscreen ? 'ছোট স্ক্রিন' : 'বড় স্ক্রিন'}
+            >
+              {ytIsFullscreen ? (
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
+                </svg>
+              ) : (
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                </svg>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+</div>
+
 
     {/* লাইক ও কমেন্ট কাউন্ট বার */}
     <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900/90 border-b border-white/10 shrink-0">
