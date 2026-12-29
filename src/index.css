@@ -518,4 +518,49 @@ html, body, #root {
   background-color: #020617;
 }
 
+html, body, #root {
+  background-color: #020617;
+}
+
+/* === AI চ্যাট বক্সের জন্য অরোরা / রং বদলের অ্যানিমেশন === */
+@keyframes aiAuroraShift {
+  0% {
+    background: radial-gradient(circle at 30% 25%, rgba(29, 78, 216, 0.45), transparent 60%),
+                radial-gradient(circle at 75% 40%, rgba(14, 165, 233, 0.35), transparent 65%);
+    opacity: 0.9;
+  }
+  33% {
+    background: radial-gradient(circle at 50% 30%, rgba(16, 185, 129, 0.45), transparent 60%),
+                radial-gradient(circle at 25% 50%, rgba(5, 150, 105, 0.35), transparent 65%);
+    opacity: 1;
+  }
+  66% {
+    background: radial-gradient(circle at 70% 30%, rgba(234, 179, 8, 0.40), transparent 60%),
+                radial-gradient(circle at 35% 45%, rgba(132, 204, 22, 0.30), transparent 65%);
+    opacity: 0.95;
+  }
+  100% {
+    background: radial-gradient(circle at 30% 25%, rgba(29, 78, 216, 0.45), transparent 60%),
+                radial-gradient(circle at 75% 40%, rgba(14, 165, 233, 0.35), transparent 65%);
+    opacity: 0.9;
+  }
+}
+
+.ai-aurora-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(60px);
+  animation: aiAuroraShift 4s ease-in-out infinite;
+  transition: opacity 0.8s ease-out;
+}
+
+.ai-aurora-idle {
+  opacity: 0.28;
+}
+
+.ai-aurora-active {
+  opacity: 1;
+}
 
