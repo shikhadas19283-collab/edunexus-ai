@@ -5675,11 +5675,12 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
 <nav className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-md pointer-events-none">
   <div className="pointer-events-auto grid grid-cols-5 p-1.5 rounded-full bg-[#0e1419]/85 backdrop-blur-xl border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.65)]">
     {[
-      { id: 'tutor', label: 'AI Studio', icon: Brain },
-      { id: 'classroom', label: 'Classroom', icon: Users, badge: unreadNoticeCount },
-      { id: 'exam', label: 'Quiz & 1v1', icon: HelpCircle },
-      { id: 'flashcards', label: 'Tools', icon: Layers },
-      { id: 'profile', label: 'My ID', icon: Edit3 }
+      { id: 'tutor', label: 'AI Studio', icon: AiStudioIcon },
+{ id: 'classroom', label: 'Classroom', icon: ClassroomIcon, badge: unreadNoticeCount },
+{ id: 'exam', label: 'Quiz & 1v1', icon: QuizIcon },
+{ id: 'flashcards', label: 'Tools', icon: ToolsIcon },
+{ id: 'profile', label: 'My ID', icon: MyIdIcon },
+
     ].map((tab) => {
       const Icon = tab.icon;
       const isActive = activeTab === tab.id;
@@ -5695,7 +5696,8 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
               : 'text-slate-500 hover:text-slate-900'
           }`}
         >
-          <Icon className={`w-4 h-4 mb-0.5 ${isActive ? 'stroke-[2.5]' : ''}`} />
+        <Icon className={`w-6 h-6 mb-0.5 transition-transform duration-200 ${isActive ? 'scale-105' : 'opacity-90'}`} />
+
           {tab.badge > 0 && (
             <span className="absolute top-1 right-3 bg-rose-500 text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center">
               {tab.badge}
