@@ -521,46 +521,47 @@ html, body, #root {
 html, body, #root {
   background-color: #020617;
 }
-
-/* === AI চ্যাট বক্সের জন্য অরোরা / রং বদলের অ্যানিমেশন === */
-@keyframes aiAuroraShift {
+/* === প্রিমিয়াম ডার্ক + ঢেউ খেলানো অরোরা ইফেক্ট === */
+@keyframes auroraWave {
   0% {
-    background: radial-gradient(circle at 30% 25%, rgba(29, 78, 216, 0.45), transparent 60%),
-                radial-gradient(circle at 75% 40%, rgba(14, 165, 233, 0.35), transparent 65%);
-    opacity: 0.9;
+    background-position: 0% 50%;
   }
-  33% {
-    background: radial-gradient(circle at 50% 30%, rgba(16, 185, 129, 0.45), transparent 60%),
-                radial-gradient(circle at 25% 50%, rgba(5, 150, 105, 0.35), transparent 65%);
-    opacity: 1;
-  }
-  66% {
-    background: radial-gradient(circle at 70% 30%, rgba(234, 179, 8, 0.40), transparent 60%),
-                radial-gradient(circle at 35% 45%, rgba(132, 204, 22, 0.30), transparent 65%);
-    opacity: 0.95;
+  50% {
+    background-position: 100% 50%;
   }
   100% {
-    background: radial-gradient(circle at 30% 25%, rgba(29, 78, 216, 0.45), transparent 60%),
-                radial-gradient(circle at 75% 40%, rgba(14, 165, 233, 0.35), transparent 65%);
-    opacity: 0.9;
+    background-position: 0% 50%;
   }
 }
 
+.gemini-chat-area {
+  background-color: #020617 !important; /* একদম গভীর কালো ব্যাকগ্রাউন্ড */
+  background-image: linear-gradient(
+    -45deg,
+    #020617 0%,
+    #0f172a 22%,
+    rgba(30, 58, 138, 0.55) 40%,  /* ডিপ রয়্যাল ব্লু */
+    rgba(88, 28, 135, 0.45) 55%,  /* প্রিমিয়াম ডিপ পার্পল */
+    rgba(13, 148, 136, 0.35) 72%, /* সফট টিল / সায়ান */
+    #020617 100%
+  ) !important;
+  background-size: 350% 350% !important;
+  animation: auroraWave 12s ease-in-out infinite !important;
+  border: 1px solid rgba(99, 102, 241, 0.25) !important;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* AI যখন উত্তর লিখবে তখন ঢেউয়ের গতি দ্রুত ও উজ্জ্বল হবে */
+.gemini-chat-area.aurora-typing {
+  animation: auroraWave 3.5s ease-in-out infinite !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+}
+
+/* আগের অতিরিক্ত বর্ডার ও ঘোলাটে ডট-গ্রিড বন্ধ করা */
+.gemini-chat-area::before {
+  display: none !important;
+}
 .ai-aurora-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  filter: blur(60px);
-  animation: aiAuroraShift 4s ease-in-out infinite;
-  transition: opacity 0.8s ease-out;
-}
-
-.ai-aurora-idle {
-  opacity: 0.28;
-}
-
-.ai-aurora-active {
-  opacity: 1;
+  display: none !important;
 }
 
