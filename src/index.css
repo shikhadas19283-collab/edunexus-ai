@@ -592,7 +592,6 @@ html, body, #root {
 /* ১. ওপরের Header বার — স্পষ্ট ডার্ক গ্লাস + শার্প বর্ডার */
 header,
 .app-header {
-  position: relative !important;
   overflow: hidden !important;
   background: rgba(5, 10, 24, 0.90) !important;
   backdrop-filter: blur(24px) saturate(180%) !important;
@@ -639,7 +638,6 @@ header button:active {
 /* ২. নিচের ভাসমান নেভিগেশন বার — Crystal Clear Obsidian Glass Pill */
 nav,
 .bottom-nav {
-  position: relative !important;
   overflow: visible !important;
   padding: 6px 8px !important;
   border-radius: 9999px !important;
