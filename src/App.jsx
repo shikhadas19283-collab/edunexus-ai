@@ -4137,7 +4137,7 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
     <div key={rc.id} className={`p-3 rounded-2xl border space-y-2.5 ${cardBg}`}>
       {embedUrl ? (
         <div
-          onClick={() => setActiveVideo({ title: rc.title, embedUrl })}
+        onClick={() => setActiveVideo({ id: rc.id, title: rc.title, embedUrl })}
           className="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900 border border-white/10 cursor-pointer"
         >
           {thumbUrl ? (
@@ -4181,8 +4181,9 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
 })}
 
 {activeVideo && (
-  <div className="fixed inset-0 z-50 bg-black flex flex-col">
-    <div className="flex items-center justify-between px-4 py-3 bg-slate-950/90 border-b border-white/10 shrink-0">
+  <div className="fixed inset-0 z-50 bg-[#020617] flex flex-col">
+    {/* হেডার */}
+    <div className="flex items-center justify-between px-4 py-3 bg-slate-950/95 border-b border-white/10 shrink-0">
       <h3 className="text-sm font-bold text-white truncate pr-3">
         {activeVideo.title}
       </h3>
@@ -4193,17 +4194,94 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
         ✕ বন্ধ করুন
       </button>
     </div>
-    <div className="flex-1 w-full h-full flex items-center justify-center bg-black">
+
+    {/* ভিডিও প্লেয়ার (কন্ট্রোল চালু থাকবে, শুধু YouTube লিংক ব্লক থাকবে) */}
+    <div className="relative w-full aspect-video bg-black shrink-0 overflow-hidden">
       <iframe
-        src={activeVideo.embedUrl}
+        src={`${activeVideo.embedUrl}${activeVideo.embedUrl.includes('?') ? '&' : '?'}rel=0&modestbranding=1&iv_load_policy=3`}
         title={activeVideo.title || 'Class Video'}
         className="w-full h-full border-0"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         allowFullScreen
       />
+      {/* ওপরের টাইটেল / চ্যানেল লিংক ব্লক করার স্বচ্ছ স্তর */}
+      <div className="absolute top-0 left-0 right-0 h-14 z-10 bg-transparent" />
+      {/* নিচের ছোট ব্লকার: শুধু '▶ YouTube' লেখাটি ব্লক করবে, Fullscreen ও Settings খোলা থাকবে */}
+      <div className="absolute bottom-0 right-12 w-16 h-9 z-10 bg-transparent" />
     </div>
+
+    {/* লাইক ও কমেন্ট কাউন্ট বার */}
+    <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900/90 border-b border-white/10 shrink-0">
+      <button
+        type="button"
+        onClick={handleToggleVideoLike}
+        className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
+          videoLikes.includes(lcUser?.id || user?.uid)
+            ? 'bg-blue-600/20 border-blue-500/50 text-blue-400'
+            : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
+        }`}
+      >
+        <span>{videoLikes.includes(lcUser?.id || user?.uid) ? '👍' : '👍🏻'}</span>
+        <span>লাইক ({videoLikes.length})</span>
+      </button>
+      <span className="text-xs text-slate-400 font-semibold">
+        💬 কমেন্ট ({videoComments.length})
+      </span>
+    </div>
+
+    {/* কমেন্ট তালিকা */}
+    <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-[#020617]">
+      {videoComments.length === 0 ? (
+        <p className="text-center text-xs text-slate-500 py-8">
+          এখনো কোনো কমেন্ট নেই। প্রথম কমেন্টটি আপনি করুন!
+        </p>
+      ) : (
+        videoComments.map((c) => (
+          <div
+            key={c.id}
+            className="p-3 rounded-2xl bg-slate-900/80 border border-white/10 space-y-1"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-bold text-indigo-300">{c.senderName}</span>
+                {c.senderRole === 'host' && (
+                  <span className="text-[9px] bg-amber-400 text-black px-1.5 rounded font-bold">HOST</span>
+                )}
+                {c.senderRole === 'teacher' && (
+                  <span className="text-[9px] bg-emerald-400 text-black px-1.5 rounded font-bold">TEACHER</span>
+                )}
+              </div>
+              <span className="text-[10px] text-slate-500">{c.timeStr}</span>
+            </div>
+            <p className="text-xs text-slate-200 whitespace-pre-wrap leading-relaxed">{c.text}</p>
+          </div>
+        ))
+      )}
+    </div>
+
+    {/* কমেন্ট লেখার ইনপুট বার */}
+    <form
+      onSubmit={handleSendVideoComment}
+      className="p-3 bg-slate-950 border-t border-white/10 flex items-center gap-2 shrink-0"
+    >
+      <input
+        type="text"
+        value={videoCommentInput}
+        onChange={(e) => setVideoCommentInput(e.target.value)}
+        placeholder="ভিডিওটি নিয়ে প্রশ্ন বা কমেন্ট লিখুন..."
+        className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white placeholder-slate-400 outline-none focus:border-indigo-500"
+      />
+      <button
+        type="submit"
+        disabled={!videoCommentInput.trim()}
+        className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-xs font-bold text-white shrink-0"
+      >
+        পাঠান
+      </button>
+    </form>
   </div>
 )}
+
 
 
 
