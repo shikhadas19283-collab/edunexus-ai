@@ -2090,7 +2090,6 @@ const handleSubmitClassExam = async (ex, qList, userAns) => {
   }, 0);
   const scorePercent =
     gradableCount > 0 ? Math.round((correctCount / gradableCount) * 100) : 0;
-
   // ল্যাঙ্গুয়েজ ক্লাসরুমে যে নামে এপ্রুভ হয়েছে সেটি আগে নেওয়া হবে
   const approvedName =
     userProfile?.displayName ||
