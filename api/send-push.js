@@ -19,7 +19,7 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         app_id: '57d6a691-ebf9-479a-a99d-870c6086dd7d',
-        included_segments: ['Total Subscriptions'],
+        included_segments: ['Total Users'],
         headings: { en: title || 'Language Classroom নোটিশ' },
         contents: { en: body || 'নতুন আপডেট এসেছে!' },
         url: 'https://edunexus-ai-khup.vercel.app'
