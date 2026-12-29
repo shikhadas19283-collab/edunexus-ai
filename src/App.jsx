@@ -50,7 +50,6 @@ const playNotificationTone = () => {
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       navigator.vibrate([350, 120, 450]);
     }
-
     // ২. উচ্চ-ভলিউম ও স্পষ্ট "টিং-টং" ডাবল-চাইম বেল সাউন্ড
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
