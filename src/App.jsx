@@ -1411,7 +1411,7 @@ const handlePublishStudentResult = async (st, rank) => {
 
   }, [messages, isTyping]);
 
-  useEffect(() => { commEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [groupMsgs]);
+useEffect(() => { commEndRef.current?.scrollIntoView({ behavior: 'instant' }); }, [groupMsgs]);
   useEffect(() => { localStorage.setItem('edunexus_flashcards', JSON.stringify(flashcards)); }, [flashcards]);
   useEffect(() => { localStorage.setItem('edunexus_mistakes', JSON.stringify(mistakes)); }, [mistakes]);
   useEffect(() => { localStorage.setItem('edunexus_todos', JSON.stringify(todos)); }, [todos]);
@@ -1757,9 +1757,7 @@ const handlePublishStudentResult = async (st, rank) => {
   }, [activeTab, groupSubTab, groupMsgs.length, notices.length, user, lcUser]);
     useEffect(() => {
     if (activeTab === 'classroom' && groupSubTab === 'chat' && groupMsgs.length > 0) {
-      setTimeout(() => {
-        commEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-      }, 150);
+            commEndRef.current?.scrollIntoView({ behavior: 'instant', block: 'end' });
     }
   }, [activeTab, groupSubTab, groupMsgs.length]);
   const handleTogglePinMsg = async (msg) => { if (isTeacherOrHost) await updateDoc(doc(db, 'group_messages', msg.id), { pinned: !msg.pinned }); };
