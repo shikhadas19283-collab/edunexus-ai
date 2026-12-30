@@ -201,7 +201,9 @@ const cleanAIOutput = (text = '') => {
 };
 const callGeminiFast = async (prompt, systemInstruction = "", base64Image = null, isJson = false, onChunk = null) => {
     // ০-টোকেন কিওয়ার্ড ও স্মার্ট রিপ্লাই (API কল করার আগেই চেক করবে)
-  if (!base64Image && !isJson && typeof prompt === 'string') {
+  const hasImage = Array.isArray(base64Image) ? base64Image.length > 0 : Boolean(base64Image);
+  if (!hasImage && !isJson && typeof prompt === 'string') {
+
       const lines = prompt.trim().split('\n').filter(Boolean);
     const lastLine = (lines[lines.length - 1] || prompt).toLowerCase();
       const text = lastLine.replace(/^(user|student|প্রশ্ন|শিক্ষার্থীর প্রশ্ন|বর্তমান ইনপুট)\s*[:\-]\s*/i, '').trim();
