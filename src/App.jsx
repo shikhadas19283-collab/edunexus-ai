@@ -200,58 +200,97 @@ const cleanAIOutput = (text = '') => {
   return String(text).trim();
 };
 const callGeminiFast = async (prompt, systemInstruction = "", base64Image = null, isJson = false, onChunk = null) => {
-    // ০-টোকেন কিওয়ার্ড ও স্মার্ট রিপ্লাই (API কল করার আগেই চেক করবে)
+    // ০-টোকেন কিওয়ার্ড ও স্মার্ট ফাজি রিপ্লাই (API কল করার আগেই চেক করবে)
   const hasImage = Array.isArray(base64Image) ? base64Image.length > 0 : Boolean(base64Image);
   if (!hasImage && !isJson && typeof prompt === 'string') {
-
-      const lines = prompt.trim().split('\n').filter(Boolean);
+    const lines = prompt.trim().split('\n').filter(Boolean);
     const lastLine = (lines[lines.length - 1] || prompt).toLowerCase();
-      const text = lastLine.replace(/^(user|student|প্রশ্ন|শিক্ষার্থীর প্রশ্ন|বর্তমান ইনপুট)\s*[:\-]\s*/i, '').trim();
+    // 'বর্তমান ইনপুট:' ও যতিচিহ্ন বাদ দিয়ে পরিষ্কার টেক্সট বের করা
+    const cleanText = lastLine
+      .replace(/^(user|student|প্রশ্ন|শিক্ষার্থীর প্রশ্ন|বর্তমান ইনপুট)\s*[:\-]\s*/i, '')
+      .replace(/[?!.,;:'"()।\-_]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const wordCount = cleanText ? cleanText.split(' ').length : 0;
+
     const rules = [
       {
-        // শুভেচ্ছা (Hi / Hello)
-        keywords: ['hi', 'hii', 'hello', 'hey', 'hlw', 'হাই', 'হ্যালো', 'কেমন আছেন', 'kemon acho', 'kemon achen'],
-        exactOrShort: true,
+        // শুভেচ্ছা (Hi / Hello / নিরপেক্ষ ভাষা)
+        maxWords: 5,
+        patterns: [
+          /\b(hi+|hello+|hey+|hlw+|hlo|yo|good\s*(morning|afternoon|evening|night)|gm|gn)\b/,
+          /(হাই|হ্যালো|হেলো|কেমন\s*(আছো|আছেন|আছ)|kemon\s*(acho|achen|aso|asen)|ki\s*khobor|কি\s*খবর)/
+        ],
         reply: "হ্যালো! আমি Language Classroom (EduNexus AI)। আজকে কোন বিষয় বা অধ্যায় নিয়ে তোমাকে সাহায্য করতে পারি?"
       },
       {
-        // নাম জানতে চাইলে (What is your name / নাম কি)
-        keywords: ['what is your name', 'your name', 'who are you', 'nam ki', 'tomar nam ki', 'apnar nam ki', 'নাম কি', 'নাম কী', 'তোমার নাম', 'আপনার নাম', 'তুমি কে'],
-        exactOrShort: true,
+        // নাম বা পরিচয় জানতে চাইলে (আপনি কে / Who are you / নাম কি)
+        maxWords: 8,
+        patterns: [
+          /\b(your|ur)\s*(name|nam|identity|porichoy)\b/,
+          /\bwho\s*(are|r)\s*(you|u)\b/,
+          /\b(tell\s*me\s*about|introduce)\s*(yourself|urself|you)\b/,
+          /\bwhat\s*(are|r)\s*(you|u)\b/,
+          /\b(tumi|apni|tui|tomar|apnar|tor)\s*(ke|k|nam|name|porichoy)\b/,
+          /\b(nam|name|porichoy)\s*ki\b/,
+          /(তোমার|আপনার|তোর)\s*(নাম|পরিচয়)/,
+          /(নাম|পরিচয়)\s*(কি|কী)/,
+          /(তুমি|আপনি|তুই)\s*কে/
+        ],
         reply: "আমার নাম Language Classroom AI (EduNexus AI)। আমি তোমার পড়াশোনা ও পরীক্ষার প্রস্তুতির স্মার্ট সহকারী।"
       },
       {
-        // কে বানিয়েছে (Builder / Creator)
-        keywords: ['who made you', 'who created you', 'who created the app', 'who made this app', 'who built this', 'builder', 'creator', 'developer', 'কে বানিয়েছে', 'কে তৈরি করেছে', 'তৈরি করেছে কে', 'ডেভেলপার কে'],
+        // কে বানিয়েছে (Builder / Creator / Developer)
+        maxWords: 10,
+        patterns: [
+          /\bwho\s*(made|created?|built|build|developed?|designed?|owns?|is\s*the\s*(owner|founder|builder|creator|dev|developer))\b/,
+          /\b(tomake|tmake|app\s*ta|aita|eta|ei\s*app)\s*(ke|k)\s*(banai|baniy|toiri|create|make|build|develop)/,
+          /\b(builder|creator|developer|founder|owner|maker)\b/,
+          /(কে|কারা)\s*(বানিয়েছে|বানাইছে|বানালো|তৈরি\s*করেছে|বানাচ্ছে|তৈরি\s*করল)/,
+          /(বানিয়েছে|তৈরি\s*করেছে|ডেভেলপার|মালিক|প্রতিষ্ঠাতা|বিল্ডার|ক্রিয়েটর)\s*(কে|কারা)/
+        ],
         reply: "এই অ্যাপটি (Language Classroom / EduNexus AI) তৈরি করেছেন Tonmoy Sarker Udoy। শিক্ষার্থীদের পড়াশোনা, পরীক্ষা ও AI টিউটরিং আরও সহজ ও আধুনিক করার জন্য এটি তৈরি করা হয়েছে।"
       },
       {
         // অ্যাপ সম্পর্কে জানতে চাইলে
-        keywords: ['what is this app', 'about this app', 'ei app ki', 'এই অ্যাপ কী', 'অ্যাপের কাজ কী'],
+        maxWords: 9,
+        patterns: [
+          /\b(what|about)\s*(is|this|ei)\s*app\b/,
+          /\b(ei|this)\s*app\s*(er\s*kaj|ki|ta\s*ki)\b/,
+          /(এই\s*অ্যাপ|অ্যাপটি)\s*(কি|কী|সম্পর্কে|এর\s*কাজ)/
+        ],
         reply: "এটি একটি স্মার্ট এডুকেশনাল প্ল্যাটফর্ম—এখানে লাইভ/রেকর্ডেড ক্লাস, অনলাইন পরীক্ষা, হোমওয়ার্ক সাবমিশন, লিডারবোর্ড এবং AI টিউটরের সাহায্য পাবে!"
       },
       {
         // ধন্যবাদ
-        keywords: ['thanks', 'thank you', 'tnx', 'thnx', 'ধন্যবাদ', 'থ্যাংক ইউ'],
-        exactOrShort: true,
+        maxWords: 5,
+        patterns: [
+          /\b(thanks?|thank\s*(you|u)|tnx|thnx|ty|appreciate)\b/,
+          /(ধন্যবাদ|থ্যাংক\s*ইউ|থ্যাংকস|অনেক\s*ধন্যবাদ)/
+        ],
         reply: "স্বাগতম! পড়াশোনা নিয়ে আর কোনো প্রশ্ন থাকলে নির্দ্বিধায় জিজ্ঞেস করো।"
       },
       {
         // বিদায়
-        keywords: ['bye', 'good bye', 'tata', 'বাই', 'আসি', 'বিদায়'],
-        exactOrShort: true,
+        maxWords: 5,
+        patterns: [
+          /\b(bye+|good\s*bye|tata|see\s*(you|u)|cya)\b/,
+          /(বাই|আসি|বিদায়|পরে\s*কথা\s*হবে)/
+        ],
         reply: "বিদায়! মন দিয়ে পড়াশোনা করো, আবার দেখা হবে।"
       }
     ];
 
     for (const rule of rules) {
-      if (rule.exactOrShort && text.split(/\s+/).length > 4) continue;
-      if (rule.keywords.some((kw) => text.includes(kw))) {
+      if (wordCount > rule.maxWords) continue;
+      if (rule.patterns.some((regex) => regex.test(cleanText))) {
         if (onChunk) onChunk(rule.reply);
         return rule.reply;
       }
     }
   }
+
 
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
   if (!apiKey) {
