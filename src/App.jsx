@@ -200,6 +200,55 @@ const cleanAIOutput = (text = '') => {
   return String(text).trim();
 };
 const callGeminiFast = async (prompt, systemInstruction = "", base64Image = null, isJson = false, onChunk = null) => {
+    // ০-টোকেন কিওয়ার্ড ও স্মার্ট রিপ্লাই (API কল করার আগেই চেক করবে)
+  if (!base64Image && !isJson && typeof prompt === 'string') {
+    const text = prompt.trim().toLowerCase();
+    const rules = [
+      {
+        // শুভেচ্ছা (Hi / Hello)
+        keywords: ['hi', 'hii', 'hello', 'hey', 'hlw', 'হাই', 'হ্যালো', 'কেমন আছেন', 'kemon acho', 'kemon achen'],
+        exactOrShort: true,
+        reply: "হ্যালো! আমি Language Classroom (EduNexus AI)। আজকে কোন বিষয় বা অধ্যায় নিয়ে তোমাকে সাহায্য করতে পারি?"
+      },
+      {
+        // নাম জানতে চাইলে (What is your name / নাম কি)
+        keywords: ['what is your name', 'your name', 'who are you', 'nam ki', 'tomar nam ki', 'apnar nam ki', 'নাম কি', 'নাম কী', 'তোমার নাম', 'আপনার নাম', 'তুমি কে'],
+        exactOrShort: true,
+        reply: "আমার নাম Language Classroom AI (EduNexus AI)। আমি তোমার পড়াশোনা ও পরীক্ষার প্রস্তুতির স্মার্ট সহকারী।"
+      },
+      {
+        // কে বানিয়েছে (Builder / Creator)
+        keywords: ['who made you', 'who created you', 'who created the app', 'who made this app', 'who built this', 'builder', 'creator', 'developer', 'কে বানিয়েছে', 'কে তৈরি করেছে', 'তৈরি করেছে কে', 'ডেভেলপার কে'],
+        reply: "এই অ্যাপটি (Language Classroom / EduNexus AI) তৈরি করেছেন Tonmoy Sarker Udoy। শিক্ষার্থীদের পড়াশোনা, পরীক্ষা ও AI টিউটরিং আরও সহজ ও আধুনিক করার জন্য এটি তৈরি করা হয়েছে।"
+      },
+      {
+        // অ্যাপ সম্পর্কে জানতে চাইলে
+        keywords: ['what is this app', 'about this app', 'ei app ki', 'এই অ্যাপ কী', 'অ্যাপের কাজ কী'],
+        reply: "এটি একটি স্মার্ট এডুকেশনাল প্ল্যাটফর্ম—এখানে লাইভ/রেকর্ডেড ক্লাস, অনলাইন পরীক্ষা, হোমওয়ার্ক সাবমিশন, লিডারবোর্ড এবং AI টিউটরের সাহায্য পাবে!"
+      },
+      {
+        // ধন্যবাদ
+        keywords: ['thanks', 'thank you', 'tnx', 'thnx', 'ধন্যবাদ', 'থ্যাংক ইউ'],
+        exactOrShort: true,
+        reply: "স্বাগতম! পড়াশোনা নিয়ে আর কোনো প্রশ্ন থাকলে নির্দ্বিধায় জিজ্ঞেস করো।"
+      },
+      {
+        // বিদায়
+        keywords: ['bye', 'good bye', 'tata', 'বাই', 'আসি', 'বিদায়'],
+        exactOrShort: true,
+        reply: "বিদায়! মন দিয়ে পড়াশোনা করো, আবার দেখা হবে।"
+      }
+    ];
+
+    for (const rule of rules) {
+      if (rule.exactOrShort && text.split(/\s+/).length > 4) continue;
+      if (rule.keywords.some((kw) => text.includes(kw))) {
+        if (onChunk) onChunk(rule.reply);
+        return rule.reply;
+      }
+    }
+  }
+
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
   if (!apiKey) {
     throw new Error("API Key পাওয়া যায়নি। Vercel Environment Variables চেক করুন।");
