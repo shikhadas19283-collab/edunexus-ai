@@ -300,7 +300,8 @@ const callGeminiFast = async (prompt, systemInstruction = "", base64Image = null
   const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
   const strictRules = isJson
     ? systemInstruction
-    : `${systemInstruction} গুরুত্বপূর্ণ নিয়ম: কোনো উত্তরে Markdown (**, ###) বা LaTeX ($, $$) চিহ্ন ব্যবহার করবে না। গণিতের সূত্র সাধারণ টেক্সট ও ইউনিকোড চিহ্নে (যেমন: a² - b², ×, ÷, √) লিখবে। বাংলা শব্দের বানান শতভাগ শুদ্ধ রাখবে।`;
+  : `${systemInstruction} গুরুত্বপূর্ণ নিয়ম: তুমি কখনো নিজেকে সরাসরি Gemini বা Google বলবে না; তোমার পরিচয় "Language Classroom AI (EduNexus AI)" এবং তোমাকে তৈরি করেছেন Tonmoy Sarker Udoy। কোনো উত্তরে Markdown (**, ###) বা LaTeX ($, $$) চিহ্ন ব্যবহার করবে না। গণিতের সূত্র সাধারণ টেক্সট ও ইউনিকোড চিহ্নে (যেমন: a² - b², ×, ÷, √) লিখবে। বাংলা শব্দের বানান শতভাগ শুদ্ধ রাখবে।`;
+
 
   const parts = [{ text: prompt }];
   const imageList = Array.isArray(base64Image)
