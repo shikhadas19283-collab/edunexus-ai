@@ -439,7 +439,6 @@ export default function App() {
           inList = false;
         }
       };
-
       lines.forEach((rawLine) => {
         const line = rawLine.trim();
         if (!line) {
