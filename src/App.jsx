@@ -3104,35 +3104,8 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
               </div>
             </div>
 
-         <div className={`relative flex-1 rounded-2xl p-3.5 overflow-y-auto space-y-3.5 min-h-[58vh] max-h-[64vh] ${darkMode ? `gemini-chat-area ${isTyping ? 'aurora-typing' : ''}` : 'bg-slate-50 border border-slate-200'}`}>
-  {messages.map((msg) => (
-    <div key={msg.id} className={`relative z-10 flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
-                  <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
-  msg.sender === 'user'
-    ? 'gemini-msg-user text-white rounded-br-sm'
-    : darkMode
-      ? 'gemini-msg-ai text-slate-100 rounded-bl-sm'
-      : 'bg-slate-100 border border-slate-200 text-slate-800 rounded-bl-sm'
-}`}>
-                    {(msg.images?.length > 0 ? msg.images : msg.image ? [msg.image] : []).map((src, i) => (
-                      <img key={i} src={src} alt="Uploaded" onClick={() => setPreviewImage(src)} className="max-h-48 rounded-xl mb-2 cursor-pointer border border-white/10" />
-                    ))}
-                    {msg.text}
-                    {msg.sender === 'ai' && (
-                      <div className={`mt-2.5 flex items-center gap-3 pt-2 border-t ${darkMode ? 'border-slate-700/60' : 'border-slate-200'}`}>
-                        <button onClick={() => handleSpeakText(msg.text)} className="flex items-center gap-1 text-[11px] font-medium text-blue-500 hover:text-blue-400 transition">
-                          <Volume2 className="w-3.5 h-3.5" /> শুনুন
-                        </button>
-                        <button onClick={() => handleSaveAnswer(tutorMode, msg.text)} className="flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-amber-500 transition">
-                          <Bookmark className="w-3.5 h-3.5" /> Save Note
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                  <span className="text-[10px] text-slate-400 mt-1 px-1">{msg.time}</span>
-                </div>
-              ))}
-              {isTyping && (
+         <div className={`relative flex-1 rounded-2xl p-3.5 overflow-y-auto flex flex-col-reverse gap-3.5 min-h-[58vh] max-h-[64vh] ${darkMode ? `gemini-chat-area ${isTyping ? 'aurora-typing' : ''}` : 'bg-slate-50 border border-slate-200'}`}>
+           {isTyping && (
                 <div className="relative w-full max-w-[300px] sm:max-w-sm rounded-2xl rounded-bl-sm p-[1.5px] ai-aurora-border shadow-[0_12px_40px_rgba(39,209,143,0.18)]">
   <div className="rounded-[14.5px] rounded-bl-sm bg-[#090d14]/95 backdrop-blur-2xl p-4 space-y-3.5 overflow-hidden">
     
@@ -3178,6 +3151,35 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
 </div>
 
               )}
+  {messages.slice().reverse().map((msg) => (
+
+    <div key={msg.id} className={`relative z-10 flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}>
+                  <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
+  msg.sender === 'user'
+    ? 'gemini-msg-user text-white rounded-br-sm'
+    : darkMode
+      ? 'gemini-msg-ai text-slate-100 rounded-bl-sm'
+      : 'bg-slate-100 border border-slate-200 text-slate-800 rounded-bl-sm'
+}`}>
+                    {(msg.images?.length > 0 ? msg.images : msg.image ? [msg.image] : []).map((src, i) => (
+                      <img key={i} src={src} alt="Uploaded" onClick={() => setPreviewImage(src)} className="max-h-48 rounded-xl mb-2 cursor-pointer border border-white/10" />
+                    ))}
+                    {msg.text}
+                    {msg.sender === 'ai' && (
+                      <div className={`mt-2.5 flex items-center gap-3 pt-2 border-t ${darkMode ? 'border-slate-700/60' : 'border-slate-200'}`}>
+                        <button onClick={() => handleSpeakText(msg.text)} className="flex items-center gap-1 text-[11px] font-medium text-blue-500 hover:text-blue-400 transition">
+                          <Volume2 className="w-3.5 h-3.5" /> শুনুন
+                        </button>
+                        <button onClick={() => handleSaveAnswer(tutorMode, msg.text)} className="flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-amber-500 transition">
+                          <Bookmark className="w-3.5 h-3.5" /> Save Note
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-[10px] text-slate-400 mt-1 px-1">{msg.time}</span>
+                </div>
+              ))}
+              
               <div ref={chatEndRef} />
             </div>
 
