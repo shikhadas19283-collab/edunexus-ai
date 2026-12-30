@@ -204,7 +204,7 @@ const callGeminiFast = async (prompt, systemInstruction = "", base64Image = null
   if (!base64Image && !isJson && typeof prompt === 'string') {
       const lines = prompt.trim().split('\n').filter(Boolean);
     const lastLine = (lines[lines.length - 1] || prompt).toLowerCase();
-    const text = lastLine.replace(/^(user|student|প্রশ্ন|শিক্ষার্থীর প্রশ্ন)\s*[:\-]\s*/i, '').trim();
+      const text = lastLine.replace(/^(user|student|প্রশ্ন|শিক্ষার্থীর প্রশ্ন|বর্তমান ইনপুট)\s*[:\-]\s*/i, '').trim();
     const rules = [
       {
         // শুভেচ্ছা (Hi / Hello)
