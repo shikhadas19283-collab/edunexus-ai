@@ -1408,7 +1408,7 @@ const handlePublishStudentResult = async (st, rank) => {
 
   useEffect(() => {
     localStorage.setItem('edunexus_chat_history', JSON.stringify(messages));
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+
   }, [messages, isTyping]);
 
   useEffect(() => { commEndRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [groupMsgs]);
@@ -3180,7 +3180,6 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                 </div>
               ))}
               
-              <div ref={chatEndRef} />
             </div>
 
             {tutorImages.length > 0 && (
