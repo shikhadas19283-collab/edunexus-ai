@@ -11,7 +11,26 @@ export default function UserProfileModal({
   const [followers, setFollowers] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  const targetName = (profileUser?.name || 'Student').trim();
+  const matchedMsg = (Array.isArray(groupMsgs) ? groupMsgs : []).find(
+    (m) =>
+      profileUser?.uid &&
+      m.uid &&
+      String(m.uid) === String(profileUser.uid) &&
+      (m.userName || m.senderName || m.authorName || m.name)
+  );
+
+  const targetName = (
+    (profileUser?.name && profileUser.name !== 'Student' ? profileUser.name : '') ||
+    matchedMsg?.userName ||
+    matchedMsg?.senderName ||
+    matchedMsg?.authorName ||
+    matchedMsg?.name ||
+    (profileUser?.uid && currentUser?.uid && String(profileUser.uid) === String(currentUser.uid)
+      ? currentUser.name || currentUser.displayName
+      : '') ||
+    'Student'
+  ).trim();
+
   const targetDocId = profileUser
     ? targetName.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, '_')
     : '';
