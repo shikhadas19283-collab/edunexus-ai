@@ -987,6 +987,8 @@ const handleConfirmDeleteGroup = async () => {
   const [joinCodeInput, setJoinCodeInput] = useState('');
 
   const [groupMsgs, setGroupMsgs] = useState([]);
+  const [selectedProfile, setSelectedProfile] = useState(null);
+
   const [commInput, setCommInput] = useState('');
   const [commImages, setCommImages] = useState([]);
   const [replyToMsg, setReplyToMsg] = useState(null);
@@ -3309,7 +3311,7 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                 </form>
               )}
 
-              <div className="flex flex-wrap gap-1.5 pt-1">
+            <div className="grid grid-rows-2 grid-flow-col auto-cols-max overflow-x-auto gap-1.5 pt-1 pb-1">
                 {[
                   { id: 'chat', label: 'Peer Help ও ডাউট', icon: MessageSquare },
                   { id: 'notices', label: `নোটিশ ও Poll (${notices.length + polls.length})`, icon: Bell },
@@ -3365,8 +3367,27 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                     return (
                       <div key={m.id} onClick={() => handleMarkMessageSeen(m)} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                         <div className="flex items-center gap-1.5 mb-0.5 px-1">
-                          {m.userPhoto && <img src={m.userPhoto} alt="" className="w-4 h-4 rounded-full object-cover" />}
-                          <span className="text-[11px] font-semibold text-indigo-400">{m.userName}</span>
+                          {m.userPhoto && (
+  <img
+    src={m.userPhoto}
+    alt=""
+    onClick={(e) => {
+      e.stopPropagation();
+      setSelectedProfile({ name: m.userName || 'Student', photoURL: m.userPhoto || '' });
+    }}
+    className="w-4 h-4 rounded-full object-cover cursor-pointer"
+  />
+)}
+<span
+  onClick={(e) => {
+    e.stopPropagation();
+    setSelectedProfile({ name: m.userName || 'Student', photoURL: m.userPhoto || '' });
+  }}
+  className="text-[11px] font-semibold text-indigo-400 cursor-pointer hover:underline"
+>
+  {m.userName}
+</span>
+
                           {m.senderRole === 'host' && <span className="text-[9px] bg-amber-400 text-black px-1.5 rounded font-bold">HOST</span>}
                           {m.senderRole === 'teacher' && <span className="text-[9px] bg-emerald-400 text-black px-1.5 rounded font-bold">TEACHER</span>}
                           <button onClick={() => setReplyToMsg(m)} className="text-slate-400 hover:text-indigo-400 ml-1"><Reply className="w-3 h-3" /></button>
@@ -7100,6 +7121,14 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
     </div>
   </div>
 )}
+            <UserProfileModal
+        db={db}
+        profileUser={selectedProfile}
+        currentUser={lcUser || user}
+        groupMsgs={groupMsgs}
+        onClose={() => setSelectedProfile(null)}
+      />
+
     </div>
   );
 }
