@@ -22,6 +22,7 @@ import {
 } from 'firebase/firestore';
 import { getMessaging, getToken, onMessage } from 'firebase/messaging';
 import { AiStudioIcon, ClassroomIcon, QuizIcon, ToolsIcon, MyIdIcon } from './NavIcons';
+import UserProfileModal from './UserProfileModal';
 
 const HOST_EMAILS = [
   'shifasarker825@gmail.com',
