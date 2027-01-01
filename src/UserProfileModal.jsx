@@ -3,30 +3,25 @@ import { doc, onSnapshot, setDoc, arrayUnion, arrayRemove } from 'firebase/fires
 
 export default function UserProfileModal({
   db,
-  profileUser,     // যে ইউজারের নামের ওপর ক্লিক করা হয়েছে (যেমন: { name, photoURL, role })
-  currentUser,     // যিনি বর্তমানে লগইন আছেন
-  groupMsgs = [],  // গ্রুপ চ্যাটের সব মেসেজ
+  profileUser,
+  currentUser,
+  groupMsgs = [],
   onClose,
 }) {
   const [followers, setFollowers] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  if (!profileUser) return null;
+  const targetName = (profileUser?.name || 'Student').trim();
+  const targetDocId = profileUser
+    ? targetName.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, '_')
+    : '';
 
-  const targetName = (profileUser.name || 'Student').trim();
-  const targetDocId = targetName.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, '_');
-  const myId = currentUser?.uid || currentUser?.id || currentUser?.name || '';
-  const isFollowing = myId ? followers.includes(myId) : false;
-
-  // ওই ইউজারের পাঠানো সব মেসেজ ফিল্টার করা
-  const userMessages = groupMsgs.filter((m) => {
-    const sender = (m.senderName || m.authorName || m.name || '').trim();
-    return sender.toLowerCase() === targetName.toLowerCase();
-  });
-
-  // লাইভ ফলোয়ার লিস্ট শোনা
+  // লাইভ ফলোয়ার লিস্ট শোনা (সবসময় early return-এর আগে থাকতে হবে)
   useEffect(() => {
-    if (!db || !targetDocId) return;
+    if (!db || !profileUser || !targetDocId) {
+      setFollowers([]);
+      return;
+    }
     const ref = doc(db, 'lc_user_profiles', targetDocId);
     const unsub = onSnapshot(ref, (snap) => {
       if (snap.exists()) {
@@ -36,7 +31,18 @@ export default function UserProfileModal({
       }
     });
     return () => unsub();
-  }, [db, targetDocId]);
+  }, [db, profileUser, targetDocId]);
+
+  if (!profileUser) return null;
+
+  const myId = currentUser?.uid || currentUser?.id || currentUser?.name || '';
+  const isFollowing = myId ? followers.includes(myId) : false;
+
+  // ওই ইউজারের পাঠানো সব মেসেজ ফিল্টার করা
+  const userMessages = (Array.isArray(groupMsgs) ? groupMsgs : []).filter((m) => {
+    const sender = (m.userName || m.senderName || m.authorName || m.name || '').trim();
+    return sender.toLowerCase() === targetName.toLowerCase();
+  });
 
   // Follow / Unfollow বাটন ক্লিক
   const handleToggleFollow = async () => {
@@ -141,7 +147,7 @@ export default function UserProfileModal({
                   className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs"
                 >
                   <p className="text-slate-100 whitespace-pre-wrap break-words">
-                    {m.text || m.message || (m.image ? '📷 একটি ছবি পাঠিয়েছেন' : '')}
+                    {m.text || m.message || (m.image || m.imageUrl ? '📷 একটি ছবি পাঠিয়েছেন' : '')}
                   </p>
                   {m.timeStr && (
                     <span className="block text-[10px] text-slate-400 mt-1 text-right">
