@@ -7122,13 +7122,15 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
     </div>
   </div>
 )}
-            <UserProfileModal
+                  <UserProfileModal
         db={db}
+        appId={appId}
         profileUser={selectedProfile}
         currentUser={lcUser || user}
         groupMsgs={groupMsgs}
         onClose={() => setSelectedProfile(null)}
       />
+
 
     </div>
   );
