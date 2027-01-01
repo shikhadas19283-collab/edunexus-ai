@@ -11,6 +11,10 @@ export default function UserProfileModal({
   const [followers, setFollowers] = useState([]);
   const [followerNames, setFollowerNames] = useState({});
   const [showFollowers, setShowFollowers] = useState(false);
+  const [bio, setBio] = useState('');
+  const [isEditingBio, setIsEditingBio] = useState(false);
+  const [bioInput, setBioInput] = useState('');
+  const [activeTab, setActiveTab] = useState('all'); // 'all' | 'media'
   const [loading, setLoading] = useState(false);
 
   const matchedMsg = (Array.isArray(groupMsgs) ? groupMsgs : []).find(
@@ -38,12 +42,15 @@ export default function UserProfileModal({
     ? targetName.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, '_')
     : '';
 
-  // লাইভ ফলোয়ার লিস্ট ও তাদের নাম শোনা
+  // লাইভ ফলোয়ার লিস্ট, নাম ও বায়ো শোনা
   useEffect(() => {
     if (!db || !profileUser || !targetDocId) {
       setFollowers([]);
       setFollowerNames({});
       setShowFollowers(false);
+      setBio('');
+      setIsEditingBio(false);
+      setActiveTab('all');
       return;
     }
     const ref = doc(db, 'lc_user_profiles', targetDocId);
@@ -51,10 +58,17 @@ export default function UserProfileModal({
       if (snap.exists()) {
         const data = snap.data();
         setFollowers(Array.isArray(data.followers) ? data.followers : []);
-        setFollowerNames(data.followerNames && typeof data.followerNames === 'object' ? data.followerNames : {});
+        setFollowerNames(
+          data.followerNames && typeof data.followerNames === 'object' ? data.followerNames : {}
+        );
+        const savedBio = typeof data.bio === 'string' ? data.bio : '';
+        setBio(savedBio);
+        setBioInput(savedBio);
       } else {
         setFollowers([]);
         setFollowerNames({});
+        setBio('');
+        setBioInput('');
       }
     });
     return () => unsub();
@@ -64,6 +78,9 @@ export default function UserProfileModal({
 
   const myId = currentUser?.uid || currentUser?.id || currentUser?.name || '';
   const myName = (currentUser?.name || currentUser?.displayName || 'Student').trim();
+  const isMe =
+    (profileUser.uid && myId && String(profileUser.uid) === String(myId)) ||
+    myName.toLowerCase() === targetName.toLowerCase();
   const isFollowing = myId ? followers.includes(myId) : false;
 
   // ওই ইউজারের পাঠানো সব মেসেজ ফিল্টার করা
@@ -76,7 +93,23 @@ export default function UserProfileModal({
     return sameUid || sameName;
   });
 
-  // ফলোয়ার আইডি থেকে নাম বের করা (পুরোনো ও নতুন সব ফলোয়ারের জন্য)
+  // শুধু ছবি / নোটস থাকা মেসেজ
+  const mediaMessages = userMessages.filter(
+    (m) => (Array.isArray(m.images) && m.images.length > 0) || m.image || m.imageUrl
+  );
+
+  // মোট লাইক সংখ্যা হিসাব করা
+  const totalLikes = userMessages.reduce(
+    (sum, m) => sum + (Array.isArray(m.likes) ? m.likes.length : 0),
+    0
+  );
+
+  // রোল ব্যাজ বের করা
+  const detectedRole =
+    userMessages.find((m) => m.senderRole)?.senderRole?.toLowerCase() ||
+    (isMe && currentUser?.role ? currentUser.role.toLowerCase() : 'student');
+
+  // ফলোয়ার আইডি থেকে নাম বের করা
   const getFollowerDisplayName = (fid) => {
     if (followerNames[fid]) return followerNames[fid];
     if (fid === myId && myName) return myName;
@@ -115,6 +148,29 @@ export default function UserProfileModal({
     setLoading(false);
   };
 
+  // বায়ো সেভ করা
+  const handleSaveBio = async () => {
+    if (!db || !isMe || loading) return;
+    setLoading(true);
+    try {
+      const ref = doc(db, 'lc_user_profiles', targetDocId);
+      await setDoc(
+        ref,
+        {
+          name: targetName,
+          bio: bioInput.trim(),
+        },
+        { merge: true }
+      );
+      setIsEditingBio(false);
+    } catch (err) {
+      console.error('Bio save error:', err);
+    }
+    setLoading(false);
+  };
+
+  const displayedMessages = (activeTab === 'media' ? mediaMessages : userMessages).slice().reverse();
+
   return (
     <div
       className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-3"
@@ -125,7 +181,7 @@ export default function UserProfileModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* কভার ফটো */}
-        <div className="h-24 bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-600 relative">
+        <div className="h-24 bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-600 relative shrink-0">
           <button
             type="button"
             onClick={onClose}
@@ -135,8 +191,8 @@ export default function UserProfileModal({
           </button>
         </div>
 
-        {/* প্রোফাইল ছবি, নাম ও ফলো বাটন */}
-        <div className="px-4 pb-3 border-b border-slate-800 relative">
+        {/* প্রোফাইল ছবি, নাম, ব্যাজ ও ফলো বাটন */}
+        <div className="px-4 pb-3 border-b border-slate-800 relative shrink-0">
           <div className="flex items-end justify-between -mt-10 mb-2">
             {profileUser.photoURL ? (
               <img
@@ -150,7 +206,7 @@ export default function UserProfileModal({
               </div>
             )}
 
-            {myId && currentUser?.name !== targetName && (
+            {myId && !isMe && (
               <button
                 type="button"
                 onClick={handleToggleFollow}
@@ -164,10 +220,73 @@ export default function UserProfileModal({
                 {isFollowing ? 'Following ✓' : '+ Follow'}
               </button>
             )}
+
+            {isMe && !isEditingBio && (
+              <button
+                type="button"
+                onClick={() => setIsEditingBio(true)}
+                className="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600"
+              >
+                ✏️ Edit Bio
+              </button>
+            )}
           </div>
 
-          <h2 className="text-lg font-bold text-white leading-tight">{targetName}</h2>
-          <div className="flex items-center gap-3 mt-1 text-xs text-slate-400">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h2 className="text-lg font-bold text-white leading-tight">{targetName}</h2>
+            {detectedRole === 'host' && (
+              <span className="text-[10px] bg-amber-400 text-black px-2 py-0.5 rounded-full font-bold">
+                HOST
+              </span>
+            )}
+            {detectedRole === 'teacher' && (
+              <span className="text-[10px] bg-emerald-400 text-black px-2 py-0.5 rounded-full font-bold">
+                TEACHER
+              </span>
+            )}
+            {detectedRole !== 'host' && detectedRole !== 'teacher' && (
+              <span className="text-[10px] bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 px-2 py-0.5 rounded-full font-semibold">
+                Student
+              </span>
+            )}
+          </div>
+
+          {/* বায়ো / স্ট্যাটাস */}
+          {isEditingBio ? (
+            <div className="mt-2 flex gap-1.5">
+              <input
+                type="text"
+                value={bioInput}
+                onChange={(e) => setBioInput(e.target.value)}
+                maxLength={80}
+                placeholder="যেমন: Class 10 • Math lover"
+                className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-xs text-white focus:outline-none focus:border-indigo-500"
+              />
+              <button
+                type="button"
+                onClick={handleSaveBio}
+                disabled={loading}
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white"
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsEditingBio(false);
+                  setBioInput(bio);
+                }}
+                className="px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300"
+              >
+                ✕
+              </button>
+            </div>
+          ) : (
+            bio && <p className="text-xs text-slate-300 mt-1">{bio}</p>
+          )}
+
+          {/* ফলোয়ার, মেসেজ ও লাইক কাউন্ট */}
+          <div className="flex items-center gap-3 mt-2 text-xs text-slate-400 flex-wrap">
             <button
               type="button"
               onClick={() => setShowFollowers((prev) => !prev)}
@@ -179,11 +298,15 @@ export default function UserProfileModal({
             <span>
               <strong className="text-white">{userMessages.length}</strong> টি মেসেজ
             </span>
+            <span>•</span>
+            <span>
+              <strong className="text-sky-400">{totalLikes}</strong> লাইক
+            </span>
           </div>
 
           {/* কে কে ফলো করেছে তার তালিকা */}
           {showFollowers && (
-            <div className="mt-2.5 p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/80 max-h-36 overflow-y-auto">
+            <div className="mt-2.5 p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/80 max-h-32 overflow-y-auto">
               <p className="text-[11px] font-semibold text-blue-400 mb-1.5">
                 ফলোয়ার তালিকা ({followers.length})
               </p>
@@ -211,35 +334,79 @@ export default function UserProfileModal({
           )}
         </div>
 
-        {/* তার পাঠানো মেসেজগুলোর তালিকা */}
-        <div className="p-4 overflow-y-auto space-y-2.5 flex-1">
-          <h3 className="text-xs font-semibold text-emerald-400 uppercase tracking-wide mb-1">
-            পাঠানো মেসেজসমূহ
-          </h3>
+        {/* ট্যাব: সব মেসেজ | ছবি ও নোটস */}
+        <div className="flex border-b border-slate-800 text-xs font-semibold shrink-0">
+          <button
+            type="button"
+            onClick={() => setActiveTab('all')}
+            className={`flex-1 py-2 transition ${
+              activeTab === 'all'
+                ? 'text-emerald-400 border-b-2 border-emerald-400 bg-slate-800/40'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            সব মেসেজ ({userMessages.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('media')}
+            className={`flex-1 py-2 transition ${
+              activeTab === 'media'
+                ? 'text-emerald-400 border-b-2 border-emerald-400 bg-slate-800/40'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            ছবি ও নোটস ({mediaMessages.length})
+          </button>
+        </div>
 
-          {userMessages.length === 0 ? (
+        {/* তার পাঠানো মেসেজ / ছবির তালিকা */}
+        <div className="p-4 overflow-y-auto space-y-2.5 flex-1">
+          {displayedMessages.length === 0 ? (
             <p className="text-xs text-slate-400 text-center py-6">
-              এই গ্রুপে এখনো কোনো মেসেজ নেই।
+              {activeTab === 'media'
+                ? 'এই গ্রুপে এখনো কোনো ছবি বা নোটস পাঠাননি।'
+                : 'এই গ্রুপে এখনো কোনো মেসেজ নেই।'}
             </p>
           ) : (
-            userMessages
-              .slice()
-              .reverse()
-              .map((m, idx) => (
+            displayedMessages.map((m, idx) => {
+              const imgs = Array.isArray(m.images) && m.images.length > 0
+                ? m.images
+                : m.image || m.imageUrl
+                ? [m.image || m.imageUrl]
+                : [];
+
+              return (
                 <div
                   key={m.id || idx}
-                  className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs"
+                  className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs space-y-1.5"
                 >
-                  <p className="text-slate-100 whitespace-pre-wrap break-words">
-                    {m.text || m.message || (m.image || m.imageUrl ? '📷 একটি ছবি পাঠিয়েছেন' : '')}
-                  </p>
-                  {m.timeStr && (
-                    <span className="block text-[10px] text-slate-400 mt-1 text-right">
-                      {m.timeStr}
-                    </span>
+                  {imgs.length > 0 && (
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {imgs.map((src, i) => (
+                        <img
+                          key={i}
+                          src={src}
+                          alt="attachment"
+                          className="w-full max-h-36 object-cover rounded-lg border border-slate-700"
+                        />
+                      ))}
+                    </div>
                   )}
+                  {(m.text || m.message) && (
+                    <p className="text-slate-100 whitespace-pre-wrap break-words">
+                      {m.text || m.message}
+                    </p>
+                  )}
+                  <div className="flex items-center justify-between text-[10px] text-slate-400">
+                    <span>
+                      {Array.isArray(m.likes) && m.likes.length > 0 ? `👍 ${m.likes.length}` : ''}
+                    </span>
+                    {m.timeStr && <span>{m.timeStr}</span>}
+                  </div>
                 </div>
-              ))
+              );
+            })
           )}
         </div>
       </div>
