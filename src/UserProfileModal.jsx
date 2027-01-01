@@ -104,10 +104,18 @@ export default function UserProfileModal({
     0
   );
 
-  // রোল ব্যাজ বের করা
+  // রোল ব্যাজ বের করা (সর্বশেষ মেসেজ ও host/teacher অগ্রাধিকার)
+  const rolesFromMsgs = userMessages
+    .map((m) => (m.senderRole || '').toLowerCase())
+    .filter(Boolean);
+
   const detectedRole =
-    userMessages.find((m) => m.senderRole)?.senderRole?.toLowerCase() ||
-    (isMe && currentUser?.role ? currentUser.role.toLowerCase() : 'student');
+    (profileUser?.role ? profileUser.role.toLowerCase() : '') ||
+    (isMe && currentUser?.role ? currentUser.role.toLowerCase() : '') ||
+    (rolesFromMsgs.includes('host') ? 'host' : '') ||
+    (rolesFromMsgs.includes('teacher') ? 'teacher' : '') ||
+    rolesFromMsgs[rolesFromMsgs.length - 1] ||
+    'student';
 
   // ফলোয়ার আইডি থেকে নাম বের করা
   const getFollowerDisplayName = (fid) => {
