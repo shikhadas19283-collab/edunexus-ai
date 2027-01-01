@@ -38,10 +38,12 @@ export default function UserProfileModal({
   const myId = currentUser?.uid || currentUser?.id || currentUser?.name || '';
   const isFollowing = myId ? followers.includes(myId) : false;
 
-  // ওই ইউজারের পাঠানো সব মেসেজ ফিল্টার করা
+  // ওই ইউজারের পাঠানো সব মেসেজ ফিল্টার করা (uid এবং নাম দুটি দিয়েই)
   const userMessages = (Array.isArray(groupMsgs) ? groupMsgs : []).filter((m) => {
-    const sender = (m.userName || m.senderName || m.authorName || m.name || '').trim();
-    return sender.toLowerCase() === targetName.toLowerCase();
+    const sameUid = profileUser.uid && m.uid && String(m.uid) === String(profileUser.uid);
+    const sender = (m.userName || m.senderName || m.authorName || m.name || '').trim().toLowerCase();
+    const sameName = sender && sender === targetName.toLowerCase();
+    return sameUid || sameName;
   });
 
   // Follow / Unfollow বাটন ক্লিক
