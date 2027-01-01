@@ -3373,7 +3373,7 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
     alt=""
     onClick={(e) => {
       e.stopPropagation();
-      setSelectedProfile({ name: m.userName || 'Student', photoURL: m.userPhoto || '' });
+    setSelectedProfile({ uid: m.uid || '', name: m.userName || 'Student', photoURL: m.userPhoto || '' });
     }}
     className="w-4 h-4 rounded-full object-cover cursor-pointer"
   />
@@ -3381,7 +3381,7 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
 <span
   onClick={(e) => {
     e.stopPropagation();
-    setSelectedProfile({ name: m.userName || 'Student', photoURL: m.userPhoto || '' });
+  setSelectedProfile({ uid: m.uid || '', name: m.userName || 'Student', photoURL: m.userPhoto || '' });
   }}
   className="text-[11px] font-semibold text-indigo-400 cursor-pointer hover:underline"
 >
