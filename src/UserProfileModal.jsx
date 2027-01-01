@@ -1,8 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { doc, onSnapshot, setDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
+import {
+  doc,
+  onSnapshot,
+  setDoc,
+  arrayUnion,
+  arrayRemove,
+  collection,
+  getDocs,
+} from 'firebase/firestore';
 
 export default function UserProfileModal({
   db,
+  appId,
   profileUser,
   currentUser,
   groupMsgs = [],
@@ -15,6 +24,7 @@ export default function UserProfileModal({
   const [isEditingBio, setIsEditingBio] = useState(false);
   const [bioInput, setBioInput] = useState('');
   const [activeTab, setActiveTab] = useState('all'); // 'all' | 'media'
+  const [liveRole, setLiveRole] = useState('');
   const [loading, setLoading] = useState(false);
 
   const matchedMsg = (Array.isArray(groupMsgs) ? groupMsgs : []).find(
@@ -42,7 +52,7 @@ export default function UserProfileModal({
     ? targetName.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, '_')
     : '';
 
-  // লাইভ ফলোয়ার লিস্ট, নাম ও বায়ো শোনা
+  // ১. লাইভ ফলোয়ার লিস্ট, নাম ও বায়ো শোনা
   useEffect(() => {
     if (!db || !profileUser || !targetDocId) {
       setFollowers([]);
@@ -74,6 +84,44 @@ export default function UserProfileModal({
     return () => unsub();
   }, [db, profileUser, targetDocId]);
 
+  // ২. লাইভ পোর্টাল রোল চেক করা (অ্যাপ্রুভড টিচার/হোস্ট শনাক্ত করতে)
+  useEffect(() => {
+    if (!db || !profileUser || !targetName) {
+      setLiveRole('');
+      return;
+    }
+    let active = true;
+    const fetchPortalRole = async () => {
+      const colRef = appId
+        ? collection(db, 'artifacts', appId, 'public', 'data', 'lc_portal_users')
+        : collection(db, 'lc_portal_users');
+
+      try {
+        const snap = await getDocs(colRef);
+        if (!active) return;
+        let found = '';
+        snap.forEach((d) => {
+          const data = d.data();
+          const dId = d.id;
+          const dName = (data.name || '').trim().toLowerCase();
+          if (
+            (profileUser.uid && String(dId) === String(profileUser.uid)) ||
+            (dName && dName === targetName.toLowerCase())
+          ) {
+            found = (data.role || '').toLowerCase();
+          }
+        });
+        if (found) setLiveRole(found);
+      } catch (err) {
+        // কালেকশন পাথ ভিন্ন হলে মেসেজের রোল ব্যবহার হবে
+      }
+    };
+    fetchPortalRole();
+    return () => {
+      active = false;
+    };
+  }, [db, appId, profileUser, targetName]);
+
   if (!profileUser) return null;
 
   const myId = currentUser?.uid || currentUser?.id || currentUser?.name || '';
@@ -104,13 +152,16 @@ export default function UserProfileModal({
     0
   );
 
-  // রোল ব্যাজ বের করা (সর্বশেষ মেসেজ ও host/teacher অগ্রাধিকার)
+  // রোল ব্যাজ বের করা (liveRole > profileUser.role > currentUser.role > host > teacher)
   const rolesFromMsgs = userMessages
     .map((m) => (m.senderRole || '').toLowerCase())
     .filter(Boolean);
 
   const detectedRole =
-    (profileUser?.role ? profileUser.role.toLowerCase() : '') ||
+    liveRole ||
+    (profileUser?.role && profileUser.role.toLowerCase() !== 'student'
+      ? profileUser.role.toLowerCase()
+      : '') ||
     (isMe && currentUser?.role ? currentUser.role.toLowerCase() : '') ||
     (rolesFromMsgs.includes('host') ? 'host' : '') ||
     (rolesFromMsgs.includes('teacher') ? 'teacher' : '') ||
@@ -378,11 +429,12 @@ export default function UserProfileModal({
             </p>
           ) : (
             displayedMessages.map((m, idx) => {
-              const imgs = Array.isArray(m.images) && m.images.length > 0
-                ? m.images
-                : m.image || m.imageUrl
-                ? [m.image || m.imageUrl]
-                : [];
+              const imgs =
+                Array.isArray(m.images) && m.images.length > 0
+                  ? m.images
+                  : m.image || m.imageUrl
+                  ? [m.image || m.imageUrl]
+                  : [];
 
               return (
                 <div
