@@ -24,6 +24,14 @@ const COVER_FONTS = {
   elegant: { label: 'Soft', className: 'font-serif tracking-[0.2em] font-light' },
 };
 
+const STATUS_OPTIONS = [
+  { key: 'reading', label: '📚 Reading' },
+  { key: 'busy', label: '🔥 Busy' },
+  { key: 'helping', label: '💡 Ready to Help' },
+  { key: 'break', label: '😴 Break' },
+  { key: '', label: 'None' },
+];
+
 export default function UserProfileModal({
   db,
   appId,
@@ -44,6 +52,10 @@ export default function UserProfileModal({
   const [coverTextInput, setCoverTextInput] = useState('');
   const [coverFont, setCoverFont] = useState('serif');
   const [isEditingCover, setIsEditingCover] = useState(false);
+  const [statusTag, setStatusTag] = useState('');
+  const [showStatusPicker, setShowStatusPicker] = useState(false);
+  const [hideMessages, setHideMessages] = useState(false);
+  const [idCopied, setIdCopied] = useState(false);
   const [activeTab, setActiveTab] = useState('all'); // 'all' | 'media'
   const [liveRole, setLiveRole] = useState('');
   const [lightboxImg, setLightboxImg] = useState(null);
@@ -56,6 +68,7 @@ export default function UserProfileModal({
     setActiveTab('all');
     setIsEditingBio(false);
     setIsEditingCover(false);
+    setShowStatusPicker(false);
     setLightboxImg(null);
   }, [profileUser]);
 
@@ -86,7 +99,7 @@ export default function UserProfileModal({
     ? targetName.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, '_')
     : '';
 
-  // ১. লাইভ ফলোয়ার লিস্ট, নাম, বায়ো, কভার থিম ও কভার টেক্সট শোনা
+  // ১. লাইভ ফলোয়ার লিস্ট, নাম, বায়ো, কভার থিম, কভার টেক্সট, স্ট্যাটাস ও প্রাইভেসি শোনা
   useEffect(() => {
     if (!db || !activeProfile || !targetDocId) {
       setFollowers([]);
@@ -97,8 +110,11 @@ export default function UserProfileModal({
       setCoverText('');
       setCoverTextInput('');
       setCoverFont('serif');
+      setStatusTag('');
+      setHideMessages(false);
       setIsEditingBio(false);
       setIsEditingCover(false);
+      setShowStatusPicker(false);
       return;
     }
     const ref = doc(db, 'lc_user_profiles', targetDocId);
@@ -119,6 +135,8 @@ export default function UserProfileModal({
         setCoverText(savedCoverText);
         setCoverTextInput(savedCoverText);
         setCoverFont(data.coverFont && COVER_FONTS[data.coverFont] ? data.coverFont : 'serif');
+        setStatusTag(typeof data.statusTag === 'string' ? data.statusTag : '');
+        setHideMessages(Boolean(data.hideMessages));
       } else {
         setFollowers([]);
         setFollowerNames({});
@@ -128,6 +146,8 @@ export default function UserProfileModal({
         setCoverText('');
         setCoverTextInput('');
         setCoverFont('serif');
+        setStatusTag('');
+        setHideMessages(false);
       }
     });
     return () => unsub();
@@ -220,6 +240,8 @@ export default function UserProfileModal({
     rolesFromMsgs[rolesFromMsgs.length - 1] ||
     'student';
 
+  const currentStatusObj = STATUS_OPTIONS.find((s) => s.key === statusTag && s.key !== '');
+
   const getFollowerInfo = (fid) => {
     const msgByFollower = (Array.isArray(groupMsgs) ? groupMsgs : []).find(
       (m) => m.uid && String(m.uid) === String(fid) && (m.userName || m.username)
@@ -299,6 +321,41 @@ export default function UserProfileModal({
       console.error('Cover text save error:', err);
     }
     setLoading(false);
+  };
+
+  const handleSelectStatus = async (statusKey) => {
+    if (!db || !isMe || loading) return;
+    setStatusTag(statusKey);
+    setShowStatusPicker(false);
+    try {
+      const ref = doc(db, 'lc_user_profiles', targetDocId);
+      await setDoc(ref, { name: targetName, statusTag: statusKey }, { merge: true });
+    } catch (err) {
+      console.error('Status save error:', err);
+    }
+  };
+
+  const handleTogglePrivacy = async () => {
+    if (!db || !isMe || loading) return;
+    const nextVal = !hideMessages;
+    setHideMessages(nextVal);
+    try {
+      const ref = doc(db, 'lc_user_profiles', targetDocId);
+      await setDoc(ref, { name: targetName, hideMessages: nextVal }, { merge: true });
+    } catch (err) {
+      console.error('Privacy toggle error:', err);
+    }
+  };
+
+  const handleCopyProfileId = async () => {
+    const shareText = `${targetName} (ID: ${activeProfile.uid || targetDocId})`;
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setIdCopied(true);
+      setTimeout(() => setIdCopied(false), 1600);
+    } catch (err) {
+      console.error('Copy ID failed:', err);
+    }
   };
 
   const handleCopyText = async (text, id) => {
@@ -383,7 +440,7 @@ export default function UserProfileModal({
               </div>
             )}
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 flex-wrap justify-end">
               {isMe && !isEditingBio && (
                 <>
                   <div className="flex items-center gap-1 bg-slate-800/80 px-2 py-1 rounded-full border border-slate-700">
@@ -393,7 +450,7 @@ export default function UserProfileModal({
                         type="button"
                         onClick={() => handleSelectTheme(key)}
                         title={key}
-                        className={`w-4 h-4 rounded-full bg-gradient-to-r ${gradient} transition-transform ${
+                        className={`w-3.5 h-3.5 rounded-full bg-gradient-to-r ${gradient} transition-transform ${
                           coverTheme === key ? 'scale-125 ring-2 ring-white' : 'opacity-70 hover:opacity-100'
                         }`}
                       />
@@ -402,19 +459,27 @@ export default function UserProfileModal({
                   <button
                     type="button"
                     onClick={() => setIsEditingBio(true)}
-                    className="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600"
+                    className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600"
                   >
                     ✏️ Bio
                   </button>
                 </>
               )}
 
+              <button
+                type="button"
+                onClick={handleCopyProfileId}
+                className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600"
+              >
+                {idCopied ? 'Copied ✓' : '🔗 ID'}
+              </button>
+
               {myId && !isMe && (
                 <button
                   type="button"
                   onClick={handleToggleFollow}
                   disabled={loading}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-transform active:scale-95 ${
+                  className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-transform active:scale-95 ${
                     isFollowing
                       ? 'bg-slate-800 text-slate-200 border border-slate-600'
                       : 'bg-blue-600 hover:bg-blue-500 text-white'
@@ -426,6 +491,7 @@ export default function UserProfileModal({
             </div>
           </div>
 
+          {/* নাম, রোল ব্যাজ ও স্ট্যাটাস পিল */}
           <div className="flex items-center gap-2 flex-wrap">
             <h2 className="text-lg font-bold text-white leading-tight">{targetName}</h2>
             {detectedRole === 'host' && (
@@ -443,7 +509,43 @@ export default function UserProfileModal({
                 Student
               </span>
             )}
+
+            {currentStatusObj && (
+              <span className="text-[10px] bg-slate-800 text-slate-200 border border-slate-600 px-2 py-0.5 rounded-full font-medium">
+                {currentStatusObj.label}
+              </span>
+            )}
+
+            {isMe && (
+              <button
+                type="button"
+                onClick={() => setShowStatusPicker((prev) => !prev)}
+                className="text-[10px] text-indigo-300 hover:text-indigo-200 underline"
+              >
+                {currentStatusObj ? 'বদলান' : '+ মুড'}
+              </button>
+            )}
           </div>
+
+          {/* নিজের স্ট্যাটাস / মুড পিকার */}
+          {showStatusPicker && isMe && (
+            <div className="mt-2 flex items-center gap-1.5 flex-wrap p-2 rounded-xl bg-slate-800/90 border border-slate-700">
+              {STATUS_OPTIONS.map((opt) => (
+                <button
+                  key={opt.key || 'none'}
+                  type="button"
+                  onClick={() => handleSelectStatus(opt.key)}
+                  className={`px-2.5 py-1 rounded-full text-[10px] border transition ${
+                    statusTag === opt.key
+                      ? 'bg-emerald-600 border-emerald-400 text-white font-semibold'
+                      : 'bg-slate-900 border-slate-600 text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           {badges.length > 0 && (
             <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
@@ -530,22 +632,39 @@ export default function UserProfileModal({
             bio && <p className="text-xs text-slate-300 mt-1.5">{bio}</p>
           )}
 
-          <div className="flex items-center gap-3 mt-2 text-xs text-slate-400 flex-wrap">
-            <button
-              type="button"
-              onClick={() => setShowFollowers((prev) => !prev)}
-              className="hover:underline text-slate-300 flex items-center gap-1"
-            >
-              <strong className="text-white">{followers.length}</strong> ফলোয়ার
-            </button>
-            <span>•</span>
-            <span>
-              <strong className="text-white">{userMessages.length}</strong> টি মেসেজ
-            </span>
-            <span>•</span>
-            <span>
-              <strong className="text-sky-400">{totalLikes}</strong> লাইক
-            </span>
+          <div className="flex items-center justify-between gap-2 mt-2 text-xs text-slate-400 flex-wrap">
+            <div className="flex items-center gap-3 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setShowFollowers((prev) => !prev)}
+                className="hover:underline text-slate-300 flex items-center gap-1"
+              >
+                <strong className="text-white">{followers.length}</strong> ফলোয়ার
+              </button>
+              <span>•</span>
+              <span>
+                <strong className="text-white">{userMessages.length}</strong> টি মেসেজ
+              </span>
+              <span>•</span>
+              <span>
+                <strong className="text-sky-400">{totalLikes}</strong> লাইক
+              </span>
+            </div>
+
+            {/* প্রাইভেসি টগল (শুধু নিজের প্রোফাইলে) */}
+            {isMe && (
+              <button
+                type="button"
+                onClick={handleTogglePrivacy}
+                className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold border transition ${
+                  hideMessages
+                    ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                    : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                }`}
+              >
+                {hideMessages ? '🔒 মেসেজ লুকানো' : '👁️ মেসেজ দৃশ্যমান'}
+              </button>
+            )}
           </div>
 
           {showFollowers && (
@@ -617,7 +736,15 @@ export default function UserProfileModal({
         </div>
 
         <div className="p-4 overflow-y-auto space-y-2.5 flex-1">
-          {displayedMessages.length === 0 ? (
+          {hideMessages && !isMe ? (
+            <div className="text-center py-8 space-y-1">
+              <p className="text-2xl">🔒</p>
+              <p className="text-xs font-semibold text-slate-200">মেসেজগুলো প্রাইভেট রাখা হয়েছে</p>
+              <p className="text-[11px] text-slate-400">
+                এই ব্যবহারকারী তার পুরোনো মেসেজগুলো অন্যদের থেকে লুকিয়ে রেখেছেন।
+              </p>
+            </div>
+          ) : displayedMessages.length === 0 ? (
             <p className="text-xs text-slate-400 text-center py-6">
               {activeTab === 'media'
                 ? 'এই গ্রুপে এখনো কোনো ছবি বা নোটস পাঠাননি।'
