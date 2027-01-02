@@ -988,6 +988,73 @@ const handleConfirmDeleteGroup = async () => {
 
   const [groupMsgs, setGroupMsgs] = useState([]);
   const [selectedProfile, setSelectedProfile] = useState(null);
+  const [typingUsers, setTypingUsers] = useState([]);
+  const [activeUsers, setActiveUsers] = useState([]);
+  const [showActiveList, setShowActiveList] = useState(false);
+
+  // ১. লাইভ "Typing..." ও Active ইউজারদের তালিকা শোনা
+  useEffect(() => {
+    if (!db || !selectedGroupId) return;
+    const roomKey = String(selectedGroupId);
+    const ref = doc(db, 'lc_live_status', roomKey);
+
+    const unsub = onSnapshot(ref, (snap) => {
+      if (!snap.exists()) {
+        setTypingUsers([]);
+        setActiveUsers([]);
+        return;
+      }
+      const data = snap.data();
+      const now = Date.now();
+      const myName = (lcUser?.name || user?.displayName || '').trim().toLowerCase();
+
+      // যারা গত ৬ সেকেন্ডের মধ্যে টাইপ করেছে
+      const typingMap = data.typing || {};
+      const tList = Object.values(typingMap).filter(
+        (u) => u && u.name && now - u.ts < 6000 && u.name.trim().toLowerCase() !== myName
+      );
+      setTypingUsers(tList);
+
+      // যারা গত ২ মিনিটের মধ্যে অ্যাক্টিভ ছিল
+      const activeMap = data.active || {};
+      const aList = Object.values(activeMap).filter((u) => u && u.name && now - u.ts < 120000);
+      setActiveUsers(aList);
+    });
+
+    return () => unsub();
+  }, [db, selectedGroupId, lcUser, user]);
+
+  // ২. চ্যাটবক্সে থাকলে প্রতি ৩০ সেকেন্ডে Active সিগন্যাল পাঠানো
+  useEffect(() => {
+    if (!db || !selectedGroupId) return;
+    const myId = lcUser?.uid || user?.uid;
+    const myName = (lcUser?.name || user?.displayName || '').trim();
+    if (!myId || !myName) return;
+
+    const pingActive = () => {
+      const ref = doc(db, 'lc_live_status', String(selectedGroupId));
+      setDoc(ref, { active: { [myId]: { name: myName, ts: Date.now() } } }, { merge: true }).catch(
+        () => {}
+      );
+    };
+
+    pingActive();
+    const timer = setInterval(pingActive, 30000);
+    return () => clearInterval(timer);
+  }, [db, selectedGroupId, lcUser, user]);
+
+  // ৩. টাইপ করার সময় কল করার ফাংশন
+  const handlePingTyping = () => {
+    if (!db || !selectedGroupId) return;
+    const myId = lcUser?.uid || user?.uid;
+    const myName = (lcUser?.name || user?.displayName || '').trim();
+    if (!myId || !myName) return;
+
+    const ref = doc(db, 'lc_live_status', String(selectedGroupId));
+    setDoc(ref, { typing: { [myId]: { name: myName, ts: Date.now() } } }, { merge: true }).catch(
+      () => {}
+    );
+  };
 
   const [commInput, setCommInput] = useState('');
   const [commImages, setCommImages] = useState([]);
@@ -3268,17 +3335,46 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                   <option value="global">🌐 কমন স্টুডেন্ট কমিউনিটি (সবার জন্য)</option>
                   {myAccessibleGroups.map(g => <option key={g.id} value={g.id}>📚 {g.name} ({g.teacherName}) — কোড: {g.inviteCode}</option>)}
                 </select>
-                <button
-                  onClick={() => {
-                    const pool = groupMembers.length > 0 ? groupMembers.map(m => m.displayName) : ['আরিফ', 'সুমাইয়া', 'তানভীর', 'নুসরাত'];
-                    const chosen = pool[Math.floor(Math.random() * pool.length)];
-                    setPickedStudent(chosen);
-                    showToast(`🎲 Random Student Picker: ${chosen}`);
-                  }}
-                  className="bg-violet-600/25 text-violet-300 border border-violet-500/40 px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center gap-1 shrink-0"
-                >
-                  <Shuffle className="w-3.5 h-3.5" /> Pick
-                </button>
+                                <div className="relative shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setShowActiveList((prev) => !prev)}
+                    className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition whitespace-nowrap"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    {activeUsers.length} Active
+                  </button>
+
+                  {showActiveList && (
+                    <div className="absolute top-10 right-0 z-50 w-44 p-2 rounded-xl bg-slate-900 border border-slate-700 shadow-2xl space-y-1">
+                      <div className="flex items-center justify-between border-b border-slate-800 pb-1 mb-1">
+                        <span className="text-[10px] font-bold text-emerald-400">
+                          এখন অনলাইনে ({activeUsers.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowActiveList(false)}
+                          className="text-[10px] text-slate-400 hover:text-white"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                      {activeUsers.length === 0 ? (
+                        <p className="text-[10px] text-slate-400">এখন কেউ অনলাইনে নেই</p>
+                      ) : (
+                        <div className="max-h-32 overflow-y-auto space-y-1">
+                          {activeUsers.map((u, i) => (
+                            <div key={i} className="flex items-center gap-1.5 text-[11px] text-slate-200">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                              <span className="truncate">{u.name}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
               </div>
 {isTeacherOrHost && selectedGroupId && selectedGroupId !== 'global' && (() => {
   const activeGroupObj = myAccessibleGroups.find((g) => g.id === selectedGroupId);
@@ -3296,11 +3392,7 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
     </button>
   );
 })()}
-              {pickedStudent && (
-                <div className="p-2 rounded-xl bg-violet-500/15 border border-violet-500/30 text-xs flex justify-between items-center">
-                  <span>🎲 নির্বাচিত শিক্ষার্থী: <strong className="text-violet-300">{pickedStudent}</strong></span>
-                  <button onClick={() => setPickedStudent(null)} className="text-slate-400"><X className="w-3.5 h-3.5" /></button>
-                </div>
+              
               )}
 
               {user && (
@@ -3446,17 +3538,31 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                     </button>
                   )}
                 </div>
+{typingUsers.length > 0 && (
+  <div className="flex items-center gap-1.5 px-3 py-1 text-[11px] text-emerald-300 bg-slate-900/60 rounded-lg mb-1">
+    <span className="flex gap-0.5 items-center">
+      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" />
+      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:0.15s]" />
+      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:0.3s]" />
+    </span>
+    <span className="truncate">
+      {typingUsers.map((u) => u.name).join(', ')} লিখছেন...
+    </span>
+  </div>
+)}
 
                 <form onSubmit={handleSendGroupMsg} className="mt-2 flex gap-2 items-center">
                   <label className={`p-3 rounded-xl border cursor-pointer ${cardBg}`}><ImageIcon className="w-5 h-5 text-emerald-400" /><input type="file" accept="image/*" multiple onChange={handleCommImageSelect} className="hidden" /></label>
                                 <textarea
                 rows={1}
                 value={commInput}
-                onChange={(e) => {
+                                onChange={(e) => {
                   setCommInput(e.target.value);
+                  handlePingTyping();
                   e.target.style.height = 'auto';
                   e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px';
                 }}
+
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey && window.innerWidth >= 768) {
                     e.preventDefault();
