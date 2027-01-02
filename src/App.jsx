@@ -994,6 +994,7 @@ const handleConfirmDeleteGroup = async () => {
   const [reactionPickerMsgId, setReactionPickerMsgId] = useState(null);
   const REACTION_EMOJIS = ['👍', '❤️', '😂', '💡', '✅'];
   const longPressTimerRef = useRef(null);
+  const isLongPressRef = useRef(false);
 
   // মেসেজে ইমোজি রিঅ্যাকশন দেওয়া/সরানো
   const handleToggleReaction = async (msg, emoji) => {
@@ -3538,21 +3539,32 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
     return (
       <button
         type="button"
-        onClick={() => handleLikeMsg(m)}
+                onClick={() => {
+          if (isLongPressRef.current) {
+            isLongPressRef.current = false;
+            return;
+          }
+          handleLikeMsg(m);
+        }}
         onTouchStart={() => {
+          isLongPressRef.current = false;
           longPressTimerRef.current = setTimeout(() => {
+            isLongPressRef.current = true;
             setReactionPickerMsgId(m.id);
           }, 450);
         }}
         onTouchEnd={() => clearTimeout(longPressTimerRef.current)}
         onTouchMove={() => clearTimeout(longPressTimerRef.current)}
         onMouseDown={() => {
+          isLongPressRef.current = false;
           longPressTimerRef.current = setTimeout(() => {
+            isLongPressRef.current = true;
             setReactionPickerMsgId(m.id);
           }, 450);
         }}
         onMouseUp={() => clearTimeout(longPressTimerRef.current)}
         onMouseLeave={() => clearTimeout(longPressTimerRef.current)}
+
         onContextMenu={(e) => {
           e.preventDefault();
           setReactionPickerMsgId(m.id);
