@@ -17,6 +17,13 @@ const COVER_THEMES = {
   midnight: 'from-slate-700 via-slate-900 to-indigo-950',
 };
 
+const COVER_FONTS = {
+  serif: { label: 'Classic', className: 'font-serif italic tracking-wide' },
+  mono: { label: 'Mono', className: 'font-mono tracking-widest uppercase text-sm' },
+  sans: { label: 'Bold', className: 'font-sans font-extrabold tracking-tight' },
+  elegant: { label: 'Soft', className: 'font-serif tracking-[0.2em] font-light' },
+};
+
 export default function UserProfileModal({
   db,
   appId,
@@ -25,7 +32,6 @@ export default function UserProfileModal({
   groupMsgs = [],
   onClose,
 }) {
-  // ফলোয়ারের প্রোফাইলে ক্লিক করলে একই মোডালে দেখানোর জন্য
   const [activeProfile, setActiveProfile] = useState(profileUser);
   const [followers, setFollowers] = useState([]);
   const [followerNames, setFollowerNames] = useState({});
@@ -34,18 +40,22 @@ export default function UserProfileModal({
   const [isEditingBio, setIsEditingBio] = useState(false);
   const [bioInput, setBioInput] = useState('');
   const [coverTheme, setCoverTheme] = useState('default');
+  const [coverText, setCoverText] = useState('');
+  const [coverTextInput, setCoverTextInput] = useState('');
+  const [coverFont, setCoverFont] = useState('serif');
+  const [isEditingCover, setIsEditingCover] = useState(false);
   const [activeTab, setActiveTab] = useState('all'); // 'all' | 'media'
   const [liveRole, setLiveRole] = useState('');
   const [lightboxImg, setLightboxImg] = useState(null);
   const [copiedId, setCopiedId] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // বাইরে থেকে নতুন প্রোফাইল ওপেন হলে সিঙ্ক করা
   useEffect(() => {
     setActiveProfile(profileUser);
     setShowFollowers(false);
     setActiveTab('all');
     setIsEditingBio(false);
+    setIsEditingCover(false);
     setLightboxImg(null);
   }, [profileUser]);
 
@@ -76,7 +86,7 @@ export default function UserProfileModal({
     ? targetName.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, '_')
     : '';
 
-  // ১. লাইভ ফলোয়ার লিস্ট, নাম, বায়ো ও কভার থিম শোনা
+  // ১. লাইভ ফলোয়ার লিস্ট, নাম, বায়ো, কভার থিম ও কভার টেক্সট শোনা
   useEffect(() => {
     if (!db || !activeProfile || !targetDocId) {
       setFollowers([]);
@@ -84,7 +94,11 @@ export default function UserProfileModal({
       setShowFollowers(false);
       setBio('');
       setCoverTheme('default');
+      setCoverText('');
+      setCoverTextInput('');
+      setCoverFont('serif');
       setIsEditingBio(false);
+      setIsEditingCover(false);
       return;
     }
     const ref = doc(db, 'lc_user_profiles', targetDocId);
@@ -101,17 +115,23 @@ export default function UserProfileModal({
         setCoverTheme(
           data.coverTheme && COVER_THEMES[data.coverTheme] ? data.coverTheme : 'default'
         );
+        const savedCoverText = typeof data.coverText === 'string' ? data.coverText : '';
+        setCoverText(savedCoverText);
+        setCoverTextInput(savedCoverText);
+        setCoverFont(data.coverFont && COVER_FONTS[data.coverFont] ? data.coverFont : 'serif');
       } else {
         setFollowers([]);
         setFollowerNames({});
         setBio('');
         setBioInput('');
         setCoverTheme('default');
+        setCoverText('');
+        setCoverTextInput('');
+        setCoverFont('serif');
       }
     });
     return () => unsub();
   }, [db, activeProfile, targetDocId]);
-
   // ২. লাইভ পোর্টাল রোল চেক করা
   useEffect(() => {
     if (!db || !activeProfile || !targetName) {
@@ -159,7 +179,6 @@ export default function UserProfileModal({
     myName.toLowerCase() === targetName.toLowerCase();
   const isFollowing = myId ? followers.includes(myId) : false;
 
-  // ওই ইউজারের পাঠানো সব মেসেজ ফিল্টার করা
   const userMessages = (Array.isArray(groupMsgs) ? groupMsgs : []).filter((m) => {
     const sameUid = activeProfile.uid && m.uid && String(m.uid) === String(activeProfile.uid);
     const sender = (m.userName || m.username || m.senderName || m.authorName || m.name || '')
@@ -169,24 +188,23 @@ export default function UserProfileModal({
     return sameUid || sameName;
   });
 
-  // শুধু ছবি / নোটস থাকা মেসেজ
   const mediaMessages = userMessages.filter(
     (m) => (Array.isArray(m.images) && m.images.length > 0) || m.image || m.imageUrl
   );
 
-  // মোট লাইক সংখ্যা হিসাব করা
   const totalLikes = userMessages.reduce(
     (sum, m) => sum + (Array.isArray(m.likes) ? m.likes.length : 0),
     0
   );
 
-  // অ্যাক্টিভিটি ব্যাজ (Gamification)
   const badges = [];
-  if (userMessages.length >= 10) badges.push({ label: 'Active Learner', color: 'bg-sky-500/20 text-sky-300 border-sky-500/40' });
-  if (totalLikes >= 20) badges.push({ label: 'Top Helper', color: 'bg-amber-500/20 text-amber-300 border-amber-500/40' });
-  if (mediaMessages.length >= 1) badges.push({ label: 'Note Sharer', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' });
+  if (userMessages.length >= 10)
+    badges.push({ label: 'Active Learner', color: 'bg-sky-500/20 text-sky-300 border-sky-500/40' });
+  if (totalLikes >= 20)
+    badges.push({ label: 'Top Helper', color: 'bg-amber-500/20 text-amber-300 border-amber-500/40' });
+  if (mediaMessages.length >= 1)
+    badges.push({ label: 'Note Sharer', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' });
 
-  // রোল ব্যাজ বের করা
   const rolesFromMsgs = userMessages
     .map((m) => (m.senderRole || '').toLowerCase())
     .filter(Boolean);
@@ -202,7 +220,6 @@ export default function UserProfileModal({
     rolesFromMsgs[rolesFromMsgs.length - 1] ||
     'student';
 
-  // ফলোয়ার আইডি থেকে নাম ও ছবি বের করা
   const getFollowerInfo = (fid) => {
     const msgByFollower = (Array.isArray(groupMsgs) ? groupMsgs : []).find(
       (m) => m.uid && String(m.uid) === String(fid) && (m.userName || m.username)
@@ -217,7 +234,6 @@ export default function UserProfileModal({
     return { uid: fid, name, photoURL, role };
   };
 
-  // Follow / Unfollow বাটন ক্লিক
   const handleToggleFollow = async () => {
     if (!db || !myId || loading) return;
     setLoading(true);
@@ -229,7 +245,6 @@ export default function UserProfileModal({
       } else {
         updatedNames[myId] = myName;
       }
-
       await setDoc(
         ref,
         {
@@ -245,20 +260,12 @@ export default function UserProfileModal({
     setLoading(false);
   };
 
-  // বায়ো সেভ করা
   const handleSaveBio = async () => {
     if (!db || !isMe || loading) return;
     setLoading(true);
     try {
       const ref = doc(db, 'lc_user_profiles', targetDocId);
-      await setDoc(
-        ref,
-        {
-          name: targetName,
-          bio: bioInput.trim(),
-        },
-        { merge: true }
-      );
+      await setDoc(ref, { name: targetName, bio: bioInput.trim() }, { merge: true });
       setIsEditingBio(false);
     } catch (err) {
       console.error('Bio save error:', err);
@@ -266,26 +273,34 @@ export default function UserProfileModal({
     setLoading(false);
   };
 
-  // কভার থিম সেভ করা
   const handleSelectTheme = async (themeKey) => {
     if (!db || !isMe || loading) return;
     setCoverTheme(themeKey);
     try {
       const ref = doc(db, 'lc_user_profiles', targetDocId);
-      await setDoc(
-        ref,
-        {
-          name: targetName,
-          coverTheme: themeKey,
-        },
-        { merge: true }
-      );
+      await setDoc(ref, { name: targetName, coverTheme: themeKey }, { merge: true });
     } catch (err) {
       console.error('Theme save error:', err);
     }
   };
 
-  // মেসেজ কপি করা
+  const handleSaveCoverText = async () => {
+    if (!db || !isMe || loading) return;
+    setLoading(true);
+    try {
+      const ref = doc(db, 'lc_user_profiles', targetDocId);
+      await setDoc(
+        ref,
+        { name: targetName, coverText: coverTextInput.trim(), coverFont },
+        { merge: true }
+      );
+      setIsEditingCover(false);
+    } catch (err) {
+      console.error('Cover text save error:', err);
+    }
+    setLoading(false);
+  };
+
   const handleCopyText = async (text, id) => {
     if (!text) return;
     try {
@@ -298,7 +313,6 @@ export default function UserProfileModal({
   };
 
   const displayedMessages = (activeTab === 'media' ? mediaMessages : userMessages).slice().reverse();
-
   return (
     <div
       className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-center justify-center p-3"
@@ -308,21 +322,42 @@ export default function UserProfileModal({
         className="w-full max-w-md max-h-[85vh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700 text-slate-100 overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* কাস্টম গ্র্যাডিয়েন্ট কভার ফটো */}
+        {/* কাস্টম গ্র্যাডিয়েন্ট কভার ও স্টাইলিশ লেখা */}
         <div
           className={`h-24 bg-gradient-to-r ${
             COVER_THEMES[coverTheme] || COVER_THEMES.default
           } relative shrink-0 transition-all duration-300`}
         >
-          {activeProfile !== profileUser && (
+          <div className="absolute inset-0 flex items-center justify-center px-10 text-center pointer-events-none">
+            <span
+              className={`text-white/95 text-lg sm:text-xl drop-shadow-md select-none ${
+                (COVER_FONTS[coverFont] || COVER_FONTS.serif).className
+              }`}
+            >
+              {coverText || targetName}
+            </span>
+          </div>
+
+          {activeProfile !== profileUser ? (
             <button
               type="button"
               onClick={() => setActiveProfile(profileUser)}
-              className="absolute top-2.5 left-2.5 px-2.5 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center text-xs font-semibold"
+              className="absolute top-2.5 left-2.5 px-2.5 h-7 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center text-xs font-semibold"
             >
               ← Back
             </button>
+          ) : (
+            isMe && (
+              <button
+                type="button"
+                onClick={() => setIsEditingCover((prev) => !prev)}
+                className="absolute top-2.5 left-2.5 px-2.5 h-7 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center text-[11px] font-semibold"
+              >
+                ✍️ কভার লেখা
+              </button>
+            )
           )}
+
           <button
             type="button"
             onClick={onClose}
@@ -351,7 +386,6 @@ export default function UserProfileModal({
             <div className="flex items-center gap-2">
               {isMe && !isEditingBio && (
                 <>
-                  {/* কভার কালার থিম পিকার */}
                   <div className="flex items-center gap-1 bg-slate-800/80 px-2 py-1 rounded-full border border-slate-700">
                     {Object.entries(COVER_THEMES).map(([key, gradient]) => (
                       <button
@@ -411,7 +445,6 @@ export default function UserProfileModal({
             )}
           </div>
 
-          {/* অ্যাক্টিভিটি ব্যাজ (Gamification) */}
           {badges.length > 0 && (
             <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
               {badges.map((b) => (
@@ -425,7 +458,45 @@ export default function UserProfileModal({
             </div>
           )}
 
-          {/* বায়ো / স্ট্যাটাস */}
+          {isEditingCover && isMe && (
+            <div className="mt-2 p-2 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  value={coverTextInput}
+                  onChange={(e) => setCoverTextInput(e.target.value)}
+                  maxLength={32}
+                  placeholder="কভারে যা লিখতে চান (যেমন: Dream Big)"
+                  className="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-600 text-xs text-white focus:outline-none focus:border-indigo-500"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveCoverText}
+                  disabled={loading}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white"
+                >
+                  Save
+                </button>
+              </div>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {Object.entries(COVER_FONTS).map(([key, fontObj]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setCoverFont(key)}
+                    className={`px-2.5 py-1 rounded-full text-[10px] border transition ${
+                      coverFont === key
+                        ? 'bg-indigo-600 border-indigo-400 text-white'
+                        : 'bg-slate-900 border-slate-600 text-slate-300'
+                    }`}
+                  >
+                    {fontObj.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {isEditingBio ? (
             <div className="mt-2 flex gap-1.5">
               <input
@@ -459,7 +530,6 @@ export default function UserProfileModal({
             bio && <p className="text-xs text-slate-300 mt-1.5">{bio}</p>
           )}
 
-          {/* ফলোয়ার, মেসেজ ও লাইক কাউন্ট */}
           <div className="flex items-center gap-3 mt-2 text-xs text-slate-400 flex-wrap">
             <button
               type="button"
@@ -478,7 +548,6 @@ export default function UserProfileModal({
             </span>
           </div>
 
-          {/* কে কে ফলো করেছে তার তালিকা (ক্লিক করলে তার প্রোফাইলে যাবে) */}
           {showFollowers && (
             <div className="mt-2.5 p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/80 max-h-32 overflow-y-auto">
               <p className="text-[11px] font-semibold text-blue-400 mb-1.5">
@@ -522,7 +591,6 @@ export default function UserProfileModal({
           )}
         </div>
 
-        {/* ট্যাব: সব মেসেজ | ছবি ও নোটস */}
         <div className="flex border-b border-slate-800 text-xs font-semibold shrink-0">
           <button
             type="button"
@@ -544,11 +612,10 @@ export default function UserProfileModal({
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-          ছবি ও নোটস ({mediaMessages.length})
+            ছবি ও নোটস ({mediaMessages.length})
           </button>
         </div>
 
-        {/* তার পাঠানো মেসেজ / ছবির তালিকা */}
         <div className="p-4 overflow-y-auto space-y-2.5 flex-1">
           {displayedMessages.length === 0 ? (
             <p className="text-xs text-slate-400 text-center py-6">
@@ -612,7 +679,6 @@ export default function UserProfileModal({
         </div>
       </div>
 
-      {/* ছবি বড় করে দেখার Lightbox View */}
       {lightboxImg && (
         <div
           className="fixed inset-0 z-[120] bg-black/90 flex items-center justify-center p-4"
