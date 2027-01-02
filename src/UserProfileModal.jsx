@@ -9,6 +9,14 @@ import {
   getDocs,
 } from 'firebase/firestore';
 
+const COVER_THEMES = {
+  default: 'from-indigo-600 via-purple-600 to-emerald-600',
+  ocean: 'from-cyan-500 via-blue-600 to-indigo-700',
+  sunset: 'from-amber-500 via-orange-600 to-rose-600',
+  emerald: 'from-emerald-500 via-teal-600 to-cyan-700',
+  midnight: 'from-slate-700 via-slate-900 to-indigo-950',
+};
+
 export default function UserProfileModal({
   db,
   appId,
@@ -17,50 +25,66 @@ export default function UserProfileModal({
   groupMsgs = [],
   onClose,
 }) {
+  // ফলোয়ারের প্রোফাইলে ক্লিক করলে একই মোডালে দেখানোর জন্য
+  const [activeProfile, setActiveProfile] = useState(profileUser);
   const [followers, setFollowers] = useState([]);
   const [followerNames, setFollowerNames] = useState({});
   const [showFollowers, setShowFollowers] = useState(false);
   const [bio, setBio] = useState('');
   const [isEditingBio, setIsEditingBio] = useState(false);
   const [bioInput, setBioInput] = useState('');
+  const [coverTheme, setCoverTheme] = useState('default');
   const [activeTab, setActiveTab] = useState('all'); // 'all' | 'media'
   const [liveRole, setLiveRole] = useState('');
+  const [lightboxImg, setLightboxImg] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  // বাইরে থেকে নতুন প্রোফাইল ওপেন হলে সিঙ্ক করা
+  useEffect(() => {
+    setActiveProfile(profileUser);
+    setShowFollowers(false);
+    setActiveTab('all');
+    setIsEditingBio(false);
+    setLightboxImg(null);
+  }, [profileUser]);
 
   const matchedMsg = (Array.isArray(groupMsgs) ? groupMsgs : []).find(
     (m) =>
-      profileUser?.uid &&
+      activeProfile?.uid &&
       m.uid &&
-      String(m.uid) === String(profileUser.uid) &&
+      String(m.uid) === String(activeProfile.uid) &&
       (m.userName || m.username || m.senderName || m.authorName || m.name)
   );
 
   const targetName = (
-    (profileUser?.name && profileUser.name !== 'Student' ? profileUser.name : '') ||
+    (activeProfile?.name && activeProfile.name !== 'Student' ? activeProfile.name : '') ||
     matchedMsg?.userName ||
     matchedMsg?.username ||
     matchedMsg?.senderName ||
     matchedMsg?.authorName ||
     matchedMsg?.name ||
-    (profileUser?.uid && currentUser?.uid && String(profileUser.uid) === String(currentUser.uid)
+    (activeProfile?.uid &&
+    currentUser?.uid &&
+    String(activeProfile.uid) === String(currentUser.uid)
       ? currentUser.name || currentUser.displayName
       : '') ||
     'Student'
   ).trim();
 
-  const targetDocId = profileUser
+  const targetDocId = activeProfile
     ? targetName.toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]+/g, '_')
     : '';
 
-  // ১. লাইভ ফলোয়ার লিস্ট, নাম ও বায়ো শোনা
+  // ১. লাইভ ফলোয়ার লিস্ট, নাম, বায়ো ও কভার থিম শোনা
   useEffect(() => {
-    if (!db || !profileUser || !targetDocId) {
+    if (!db || !activeProfile || !targetDocId) {
       setFollowers([]);
       setFollowerNames({});
       setShowFollowers(false);
       setBio('');
+      setCoverTheme('default');
       setIsEditingBio(false);
-      setActiveTab('all');
       return;
     }
     const ref = doc(db, 'lc_user_profiles', targetDocId);
@@ -74,19 +98,23 @@ export default function UserProfileModal({
         const savedBio = typeof data.bio === 'string' ? data.bio : '';
         setBio(savedBio);
         setBioInput(savedBio);
+        setCoverTheme(
+          data.coverTheme && COVER_THEMES[data.coverTheme] ? data.coverTheme : 'default'
+        );
       } else {
         setFollowers([]);
         setFollowerNames({});
         setBio('');
         setBioInput('');
+        setCoverTheme('default');
       }
     });
     return () => unsub();
-  }, [db, profileUser, targetDocId]);
+  }, [db, activeProfile, targetDocId]);
 
-  // ২. লাইভ পোর্টাল রোল চেক করা (অ্যাপ্রুভড টিচার/হোস্ট শনাক্ত করতে)
+  // ২. লাইভ পোর্টাল রোল চেক করা
   useEffect(() => {
-    if (!db || !profileUser || !targetName) {
+    if (!db || !activeProfile || !targetName) {
       setLiveRole('');
       return;
     }
@@ -103,9 +131,9 @@ export default function UserProfileModal({
         snap.forEach((d) => {
           const data = d.data();
           const dId = d.id;
-          const dName = (data.name || '').trim().toLowerCase();
+          const dName = (data.name || data.userName || data.displayName || '').trim().toLowerCase();
           if (
-            (profileUser.uid && String(dId) === String(profileUser.uid)) ||
+            (activeProfile.uid && String(dId) === String(activeProfile.uid)) ||
             (dName && dName === targetName.toLowerCase())
           ) {
             found = (data.role || '').toLowerCase();
@@ -120,20 +148,20 @@ export default function UserProfileModal({
     return () => {
       active = false;
     };
-  }, [db, appId, profileUser, targetName]);
+  }, [db, appId, activeProfile, targetName]);
 
-  if (!profileUser) return null;
+  if (!activeProfile) return null;
 
   const myId = currentUser?.uid || currentUser?.id || currentUser?.name || '';
   const myName = (currentUser?.name || currentUser?.displayName || 'Student').trim();
   const isMe =
-    (profileUser.uid && myId && String(profileUser.uid) === String(myId)) ||
+    (activeProfile.uid && myId && String(activeProfile.uid) === String(myId)) ||
     myName.toLowerCase() === targetName.toLowerCase();
   const isFollowing = myId ? followers.includes(myId) : false;
 
   // ওই ইউজারের পাঠানো সব মেসেজ ফিল্টার করা
   const userMessages = (Array.isArray(groupMsgs) ? groupMsgs : []).filter((m) => {
-    const sameUid = profileUser.uid && m.uid && String(m.uid) === String(profileUser.uid);
+    const sameUid = activeProfile.uid && m.uid && String(m.uid) === String(activeProfile.uid);
     const sender = (m.userName || m.username || m.senderName || m.authorName || m.name || '')
       .trim()
       .toLowerCase();
@@ -152,15 +180,21 @@ export default function UserProfileModal({
     0
   );
 
-  // রোল ব্যাজ বের করা (liveRole > profileUser.role > currentUser.role > host > teacher)
+  // অ্যাক্টিভিটি ব্যাজ (Gamification)
+  const badges = [];
+  if (userMessages.length >= 10) badges.push({ label: 'Active Learner', color: 'bg-sky-500/20 text-sky-300 border-sky-500/40' });
+  if (totalLikes >= 20) badges.push({ label: 'Top Helper', color: 'bg-amber-500/20 text-amber-300 border-amber-500/40' });
+  if (mediaMessages.length >= 1) badges.push({ label: 'Note Sharer', color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' });
+
+  // রোল ব্যাজ বের করা
   const rolesFromMsgs = userMessages
     .map((m) => (m.senderRole || '').toLowerCase())
     .filter(Boolean);
 
   const detectedRole =
     liveRole ||
-    (profileUser?.role && profileUser.role.toLowerCase() !== 'student'
-      ? profileUser.role.toLowerCase()
+    (activeProfile?.role && activeProfile.role.toLowerCase() !== 'student'
+      ? activeProfile.role.toLowerCase()
       : '') ||
     (isMe && currentUser?.role ? currentUser.role.toLowerCase() : '') ||
     (rolesFromMsgs.includes('host') ? 'host' : '') ||
@@ -168,15 +202,19 @@ export default function UserProfileModal({
     rolesFromMsgs[rolesFromMsgs.length - 1] ||
     'student';
 
-  // ফলোয়ার আইডি থেকে নাম বের করা
-  const getFollowerDisplayName = (fid) => {
-    if (followerNames[fid]) return followerNames[fid];
-    if (fid === myId && myName) return myName;
+  // ফলোয়ার আইডি থেকে নাম ও ছবি বের করা
+  const getFollowerInfo = (fid) => {
     const msgByFollower = (Array.isArray(groupMsgs) ? groupMsgs : []).find(
       (m) => m.uid && String(m.uid) === String(fid) && (m.userName || m.username)
     );
-    if (msgByFollower) return msgByFollower.userName || msgByFollower.username;
-    return fid;
+    const name =
+      followerNames[fid] ||
+      (fid === myId && myName) ||
+      (msgByFollower ? msgByFollower.userName || msgByFollower.username : '') ||
+      fid;
+    const photoURL = msgByFollower?.userPhoto || '';
+    const role = msgByFollower?.senderRole || '';
+    return { uid: fid, name, photoURL, role };
   };
 
   // Follow / Unfollow বাটন ক্লিক
@@ -228,6 +266,37 @@ export default function UserProfileModal({
     setLoading(false);
   };
 
+  // কভার থিম সেভ করা
+  const handleSelectTheme = async (themeKey) => {
+    if (!db || !isMe || loading) return;
+    setCoverTheme(themeKey);
+    try {
+      const ref = doc(db, 'lc_user_profiles', targetDocId);
+      await setDoc(
+        ref,
+        {
+          name: targetName,
+          coverTheme: themeKey,
+        },
+        { merge: true }
+      );
+    } catch (err) {
+      console.error('Theme save error:', err);
+    }
+  };
+
+  // মেসেজ কপি করা
+  const handleCopyText = async (text, id) => {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1500);
+    } catch (err) {
+      console.error('Copy failed:', err);
+    }
+  };
+
   const displayedMessages = (activeTab === 'media' ? mediaMessages : userMessages).slice().reverse();
 
   return (
@@ -239,8 +308,21 @@ export default function UserProfileModal({
         className="w-full max-w-md max-h-[85vh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700 text-slate-100 overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* কভার ফটো */}
-        <div className="h-24 bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-600 relative shrink-0">
+        {/* কাস্টম গ্র্যাডিয়েন্ট কভার ফটো */}
+        <div
+          className={`h-24 bg-gradient-to-r ${
+            COVER_THEMES[coverTheme] || COVER_THEMES.default
+          } relative shrink-0 transition-all duration-300`}
+        >
+          {activeProfile !== profileUser && (
+            <button
+              type="button"
+              onClick={() => setActiveProfile(profileUser)}
+              className="absolute top-2.5 left-2.5 px-2.5 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center text-xs font-semibold"
+            >
+              ← Back
+            </button>
+          )}
           <button
             type="button"
             onClick={onClose}
@@ -250,14 +332,15 @@ export default function UserProfileModal({
           </button>
         </div>
 
-        {/* প্রোফাইল ছবি, নাম, ব্যাজ ও ফলো বাটন */}
+        {/* প্রোফাইল ছবি, নাম, ব্যাজ, থিম পিকার ও ফলো বাটন */}
         <div className="px-4 pb-3 border-b border-slate-800 relative shrink-0">
           <div className="flex items-end justify-between -mt-10 mb-2">
-            {profileUser.photoURL ? (
+            {activeProfile.photoURL ? (
               <img
-                src={profileUser.photoURL}
+                src={activeProfile.photoURL}
                 alt={targetName}
-                className="w-20 h-20 rounded-full object-cover border-4 border-slate-900 bg-slate-800"
+                onClick={() => setLightboxImg(activeProfile.photoURL)}
+                className="w-20 h-20 rounded-full object-cover border-4 border-slate-900 bg-slate-800 cursor-pointer"
               />
             ) : (
               <div className="w-20 h-20 rounded-full border-4 border-slate-900 bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center text-2xl font-bold text-white">
@@ -265,30 +348,48 @@ export default function UserProfileModal({
               </div>
             )}
 
-            {myId && !isMe && (
-              <button
-                type="button"
-                onClick={handleToggleFollow}
-                disabled={loading}
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-transform active:scale-95 ${
-                  isFollowing
-                    ? 'bg-slate-800 text-slate-200 border border-slate-600'
-                    : 'bg-blue-600 hover:bg-blue-500 text-white'
-                }`}
-              >
-                {isFollowing ? 'Following ✓' : '+ Follow'}
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {isMe && !isEditingBio && (
+                <>
+                  {/* কভার কালার থিম পিকার */}
+                  <div className="flex items-center gap-1 bg-slate-800/80 px-2 py-1 rounded-full border border-slate-700">
+                    {Object.entries(COVER_THEMES).map(([key, gradient]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => handleSelectTheme(key)}
+                        title={key}
+                        className={`w-4 h-4 rounded-full bg-gradient-to-r ${gradient} transition-transform ${
+                          coverTheme === key ? 'scale-125 ring-2 ring-white' : 'opacity-70 hover:opacity-100'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingBio(true)}
+                    className="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600"
+                  >
+                    ✏️ Bio
+                  </button>
+                </>
+              )}
 
-            {isMe && !isEditingBio && (
-              <button
-                type="button"
-                onClick={() => setIsEditingBio(true)}
-                className="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600"
-              >
-                ✏️ Edit Bio
-              </button>
-            )}
+              {myId && !isMe && (
+                <button
+                  type="button"
+                  onClick={handleToggleFollow}
+                  disabled={loading}
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-transform active:scale-95 ${
+                    isFollowing
+                      ? 'bg-slate-800 text-slate-200 border border-slate-600'
+                      : 'bg-blue-600 hover:bg-blue-500 text-white'
+                  }`}
+                >
+                  {isFollowing ? 'Following ✓' : '+ Follow'}
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -309,6 +410,20 @@ export default function UserProfileModal({
               </span>
             )}
           </div>
+
+          {/* অ্যাক্টিভিটি ব্যাজ (Gamification) */}
+          {badges.length > 0 && (
+            <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
+              {badges.map((b) => (
+                <span
+                  key={b.label}
+                  className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold ${b.color}`}
+                >
+                  ★ {b.label}
+                </span>
+              ))}
+            </div>
+          )}
 
           {/* বায়ো / স্ট্যাটাস */}
           {isEditingBio ? (
@@ -341,7 +456,7 @@ export default function UserProfileModal({
               </button>
             </div>
           ) : (
-            bio && <p className="text-xs text-slate-300 mt-1">{bio}</p>
+            bio && <p className="text-xs text-slate-300 mt-1.5">{bio}</p>
           )}
 
           {/* ফলোয়ার, মেসেজ ও লাইক কাউন্ট */}
@@ -363,7 +478,7 @@ export default function UserProfileModal({
             </span>
           </div>
 
-          {/* কে কে ফলো করেছে তার তালিকা */}
+          {/* কে কে ফলো করেছে তার তালিকা (ক্লিক করলে তার প্রোফাইলে যাবে) */}
           {showFollowers && (
             <div className="mt-2.5 p-2.5 rounded-xl bg-slate-800/90 border border-slate-700/80 max-h-32 overflow-y-auto">
               <p className="text-[11px] font-semibold text-blue-400 mb-1.5">
@@ -374,17 +489,31 @@ export default function UserProfileModal({
               ) : (
                 <div className="space-y-1">
                   {followers.map((fid, i) => {
-                    const fName = getFollowerDisplayName(fid);
+                    const info = getFollowerInfo(fid);
                     return (
-                      <div
+                      <button
                         key={fid || i}
-                        className="flex items-center gap-2 text-xs text-slate-200 py-1 px-1.5 rounded-lg bg-slate-900/60"
+                        type="button"
+                        onClick={() => {
+                          setActiveProfile(info);
+                          setShowFollowers(false);
+                        }}
+                        className="w-full flex items-center gap-2 text-xs text-slate-200 py-1 px-1.5 rounded-lg bg-slate-900/60 hover:bg-slate-700/80 transition text-left"
                       >
-                        <div className="w-5 h-5 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] font-bold text-white shrink-0">
-                          {fName.charAt(0).toUpperCase()}
-                        </div>
-                        <span className="truncate">{fName}</span>
-                      </div>
+                        {info.photoURL ? (
+                          <img
+                            src={info.photoURL}
+                            alt={info.name}
+                            className="w-5 h-5 rounded-full object-cover shrink-0"
+                          />
+                        ) : (
+                          <div className="w-5 h-5 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] font-bold text-white shrink-0">
+                            {info.name.charAt(0).toUpperCase()}
+                          </div>
+                        )}
+                        <span className="truncate flex-1">{info.name}</span>
+                        <span className="text-[10px] text-slate-400">→</span>
+                      </button>
                     );
                   })}
                 </div>
@@ -415,7 +544,7 @@ export default function UserProfileModal({
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            ছবি ও নোটস ({mediaMessages.length})
+          ছবি ও নোটস ({mediaMessages.length})
           </button>
         </div>
 
@@ -429,6 +558,8 @@ export default function UserProfileModal({
             </p>
           ) : (
             displayedMessages.map((m, idx) => {
+              const msgId = m.id || idx;
+              const msgText = m.text || m.message || '';
               const imgs =
                 Array.isArray(m.images) && m.images.length > 0
                   ? m.images
@@ -438,7 +569,7 @@ export default function UserProfileModal({
 
               return (
                 <div
-                  key={m.id || idx}
+                  key={msgId}
                   className="p-2.5 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs space-y-1.5"
                 >
                   {imgs.length > 0 && (
@@ -448,20 +579,30 @@ export default function UserProfileModal({
                           key={i}
                           src={src}
                           alt="attachment"
-                          className="w-full max-h-36 object-cover rounded-lg border border-slate-700"
+                          onClick={() => setLightboxImg(src)}
+                          className="w-full max-h-36 object-cover rounded-lg border border-slate-700 cursor-zoom-in hover:opacity-90 transition"
                         />
                       ))}
                     </div>
                   )}
-                  {(m.text || m.message) && (
-                    <p className="text-slate-100 whitespace-pre-wrap break-words">
-                      {m.text || m.message}
-                    </p>
+                  {msgText && (
+                    <p className="text-slate-100 whitespace-pre-wrap break-words">{msgText}</p>
                   )}
-                  <div className="flex items-center justify-between text-[10px] text-slate-400">
-                    <span>
-                      {Array.isArray(m.likes) && m.likes.length > 0 ? `👍 ${m.likes.length}` : ''}
-                    </span>
+                  <div className="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
+                    <div className="flex items-center gap-2">
+                      <span>
+                        {Array.isArray(m.likes) && m.likes.length > 0 ? `👍 ${m.likes.length}` : ''}
+                      </span>
+                      {msgText && (
+                        <button
+                          type="button"
+                          onClick={() => handleCopyText(msgText, msgId)}
+                          className="text-slate-400 hover:text-emerald-400 transition"
+                        >
+                          {copiedId === msgId ? 'Copied ✓' : 'Copy'}
+                        </button>
+                      )}
+                    </div>
                     {m.timeStr && <span>{m.timeStr}</span>}
                   </div>
                 </div>
@@ -470,6 +611,34 @@ export default function UserProfileModal({
           )}
         </div>
       </div>
+
+      {/* ছবি বড় করে দেখার Lightbox View */}
+      {lightboxImg && (
+        <div
+          className="fixed inset-0 z-[120] bg-black/90 flex items-center justify-center p-4"
+          onClick={(e) => {
+            e.stopPropagation();
+            setLightboxImg(null);
+          }}
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLightboxImg(null);
+            }}
+            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-base"
+          >
+            ✕
+          </button>
+          <img
+            src={lightboxImg}
+            alt="Full preview"
+            className="max-w-full max-h-[88vh] object-contain rounded-xl shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </div>
   );
 }
