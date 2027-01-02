@@ -1516,7 +1516,6 @@ const handlePublishStudentResult = async (st, rank) => {
 
   }, [messages, isTyping]);
 
-useEffect(() => { commEndRef.current?.scrollIntoView({ behavior: 'instant' }); }, [groupMsgs]);
   useEffect(() => { localStorage.setItem('edunexus_flashcards', JSON.stringify(flashcards)); }, [flashcards]);
   useEffect(() => { localStorage.setItem('edunexus_mistakes', JSON.stringify(mistakes)); }, [mistakes]);
   useEffect(() => { localStorage.setItem('edunexus_todos', JSON.stringify(todos)); }, [todos]);
