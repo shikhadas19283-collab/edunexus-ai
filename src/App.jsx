@@ -3393,7 +3393,6 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
   );
 })()}
               
-              )}
 
               {user && (
                 <form onSubmit={handleJoinGroupByCode} className="flex gap-2">
