@@ -18,7 +18,7 @@ import {
 } from 'firebase/auth';
 import {
   getFirestore, collection, addDoc, setDoc, updateDoc, deleteDoc,
-  doc, query, onSnapshot, serverTimestamp, where, getDocs, getDoc, orderBy, arrayUnion
+  doc, query, onSnapshot, serverTimestamp, where, getDocs, getDoc, orderBy, arrayUnion, limit
 } from 'firebase/firestore';
 import { getMessaging, getToken, onMessage } from 'firebase/messaging';
 import { AiStudioIcon, ClassroomIcon, QuizIcon, ToolsIcon, MyIdIcon } from './NavIcons';
@@ -991,6 +991,35 @@ const handleConfirmDeleteGroup = async () => {
   const [typingUsers, setTypingUsers] = useState([]);
   const [activeUsers, setActiveUsers] = useState([]);
   const [showActiveList, setShowActiveList] = useState(false);
+  const [reactionPickerMsgId, setReactionPickerMsgId] = useState(null);
+  const REACTION_EMOJIS = ['👍', '❤️', '😂', '💡', '✅'];
+  const longPressTimerRef = useRef(null);
+
+  // মেসেজে ইমোজি রিঅ্যাকশন দেওয়া/সরানো
+  const handleToggleReaction = async (msg, emoji) => {
+    const myId = lcUser?.id || user?.uid;
+    if (!db || !myId || !msg?.id) return;
+
+    const currentReactions =
+      msg.reactions && typeof msg.reactions === 'object' ? { ...msg.reactions } : {};
+    const usersList = Array.isArray(currentReactions[emoji]) ? [...currentReactions[emoji]] : [];
+
+    if (usersList.includes(myId)) {
+      currentReactions[emoji] = usersList.filter((id) => id !== myId);
+      if (currentReactions[emoji].length === 0) delete currentReactions[emoji];
+    } else {
+      currentReactions[emoji] = [...usersList, myId];
+    }
+
+    setReactionPickerMsgId(null);
+
+    try {
+      const ref = doc(db, 'group_messages', msg.id);
+      await updateDoc(ref, { reactions: currentReactions });
+    } catch (err) {
+      console.error('Reaction error:', err);
+    }
+  };
 
   // ১. লাইভ "Typing..." ও Active ইউজারদের তালিকা শোনা
   useEffect(() => {
@@ -1411,7 +1440,13 @@ const handlePublishStudentResult = async (st, rank) => {
   useEffect(() => {
     const gid = selectedGroupId || 'global';
        const unsubChat = onSnapshot(
-      query(collection(db, 'group_messages'), where('groupId', '==', gid)),
+            query(
+        collection(db, 'group_messages'),
+        where('groupId', '==', gid),
+        orderBy('clientTime', 'desc'),
+        limit(50)
+      ),
+
       { includeMetadataChanges: true },
       (s) => {
         const list = s.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -3496,22 +3531,88 @@ const cardBg = darkMode ? 'card-matte border-white/10 shadow-lg' : 'bg-white bor
                         </div>
                         <div className="flex items-center gap-2 mt-0.5 px-1">
                           <span className="text-[10px] text-slate-400">{m.timeStr}</span>
-                          {(() => {
-  const myId = lcUser?.id || user?.uid;
-  const isLikedByMe = myId && (m.likes || []).includes(myId);
-  return (
-    <button
-      onClick={() => handleLikeMsg(m)}
-      className={`text-[11px] flex items-center gap-1 font-medium transition-colors ${
-        isLikedByMe
-          ? 'text-sky-400 font-bold'
-          : 'text-slate-400 hover:text-sky-300'
-      }`}
-    >
-      {isLikedByMe ? '👍' : '👍🏻'} Like {(m.likes || []).length}
-    </button>
-  );
-})()}
+                          <div className="relative flex items-center gap-1.5 flex-wrap">
+  {(() => {
+    const myId = lcUser?.id || user?.uid;
+    const isLikedByMe = myId && (m.likes || []).includes(myId);
+    return (
+      <button
+        type="button"
+        onClick={() => handleLikeMsg(m)}
+        onTouchStart={() => {
+          longPressTimerRef.current = setTimeout(() => {
+            setReactionPickerMsgId(m.id);
+          }, 450);
+        }}
+        onTouchEnd={() => clearTimeout(longPressTimerRef.current)}
+        onTouchMove={() => clearTimeout(longPressTimerRef.current)}
+        onMouseDown={() => {
+          longPressTimerRef.current = setTimeout(() => {
+            setReactionPickerMsgId(m.id);
+          }, 450);
+        }}
+        onMouseUp={() => clearTimeout(longPressTimerRef.current)}
+        onMouseLeave={() => clearTimeout(longPressTimerRef.current)}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          setReactionPickerMsgId(m.id);
+        }}
+        className={`text-[11px] flex items-center gap-1 font-medium transition-colors select-none ${
+          isLikedByMe ? 'text-sky-400 font-bold' : 'text-slate-400 hover:text-sky-300'
+        }`}
+      >
+        {isLikedByMe ? '👍' : '👍'} Like {(m.likes || []).length}
+      </button>
+    );
+  })()}
+
+  {/* দেওয়া ইমোজি রিঅ্যাকশনগুলো দেখানো */}
+  {m.reactions &&
+    Object.entries(m.reactions).map(([emoji, users]) => {
+      if (!Array.isArray(users) || users.length === 0) return null;
+      const myId = lcUser?.id || user?.uid;
+      const reacted = myId && users.includes(myId);
+      return (
+        <button
+          key={emoji}
+          type="button"
+          onClick={() => handleToggleReaction(m, emoji)}
+          className={`px-1.5 py-0.5 rounded-full text-[10px] border transition flex items-center gap-0.5 ${
+            reacted
+              ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-semibold'
+              : 'bg-slate-800/80 border-slate-700 text-slate-300'
+          }`}
+        >
+          <span>{emoji}</span>
+          <span>{users.length}</span>
+        </button>
+      );
+    })}
+
+  {/* Long-Press করলে এই ইমোজি বারটি ভাসবে */}
+  {reactionPickerMsgId === m.id && (
+    <div className="absolute bottom-7 left-0 z-40 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 shadow-2xl">
+      {REACTION_EMOJIS.map((emoji) => (
+        <button
+          key={emoji}
+          type="button"
+          onClick={() => handleToggleReaction(m, emoji)}
+          className="text-base hover:scale-125 transition-transform px-0.5"
+        >
+          {emoji}
+        </button>
+      ))}
+      <button
+        type="button"
+        onClick={() => setReactionPickerMsgId(null)}
+        className="text-[10px] text-slate-400 hover:text-white pl-1"
+      >
+        ✕
+      </button>
+    </div>
+  )}
+</div>
+
 
                           <button onClick={(e) => { e.stopPropagation(); setSeenListModal({ title: 'মেসেজ সিন করেছেন', list: m.seenBy || [] }); }} className="text-[10px] text-slate-400 hover:text-indigo-400 underline decoration-dotted flex items-center gap-0.5">
                             <Eye className="w-3 h-3" /> {(m.seenBy || []).length}
